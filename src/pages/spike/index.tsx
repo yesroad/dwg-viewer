@@ -42,7 +42,7 @@ export function SpikePage() {
       <div className="flex min-h-14 items-center gap-3 px-4">
         <label className="flex h-11 shrink-0 cursor-pointer items-center rounded-xl bg-primary px-4 font-semibold text-primary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring">
           파일 열기
-          <input type="file" className="sr-only" onChange={handleFileChange} />
+          <input type="file" accept={page.fileAccept} className="sr-only" onChange={handleFileChange} />
         </label>
         <output className="text-sm text-muted-foreground tabular-nums">
           <span>{isWorking ? '처리 중' : STATUS_TEXT[status]}</span>

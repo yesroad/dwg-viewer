@@ -47,6 +47,21 @@ test('기본색 레이어를 따르는 그러데이션 해치가 한 가지 색�
   expect((await readScreen(page)).gradient).toBeGreaterThan(10_000)
 })
 
+test('도면이 아닌 파일을 고르면 알림만 뜨고 보던 도면은 그대로다', async ({ page }) => {
+  await openFixture(page, 'basic.dxf')
+  await expect(page.getByText('다 그림')).toBeVisible()
+  await expect(page.getByLabel('파일 열기')).toHaveAttribute('accept', '.dwg,.dxf')
+
+  await page.getByLabel('파일 열기').setInputFiles({
+    name: '평면도.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('도면이 아닌 내용'),
+  })
+  await expect(page.getByText('도면 파일이 아님')).toBeVisible()
+  await expect(page.getByText('다 그림')).toBeVisible()
+  expect((await readScreen(page)).text).toBeGreaterThan(5000)
+})
+
 test('깨진 DWG를 열면 DWG 읽기 워커가 답하고 실패로 표시된다', async ({ page }) => {
   const wasm = page.waitForResponse('**/workers/libredwg-web.wasm')
 
