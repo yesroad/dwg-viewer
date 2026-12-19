@@ -74,6 +74,8 @@
 
   body {
     @apply bg-background text-foreground;
+    /* 아이폰 사파리에서 시트의 어두운 바탕이 화면 전체를 덮는 조건 */
+    position: relative;
     font-size: 16px;
     line-height: 1.6;
 

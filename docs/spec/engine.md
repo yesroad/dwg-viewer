@@ -10,7 +10,7 @@
 | 레이어 | 목록, 켜기와 끄기 | 그대로 부름 |
 | 측정 | 거리, 연속 거리, 면적, 각도, 호 길이, 좌표. 결과를 좌표 JSON으로 | 명령은 엔진의 것, 값 표시는 직접 계산 |
 | 마크업 | 화살표, 지시선, 원, 구름, 형광펜, 선, 사각형, 스탬프, 문자. 자료 내보내기와 가져오기 | 저장과 복원에 씀 |
-| 내보내기 | PNG, JPG, DXF, PDF(플러그인) | Blob으로 받아 저장, 공유, ZIP |
+| 내보내기 | PNG, JPG, DXF, PDF(플러그인) | DXF와 PDF는 Blob으로 받아 저장, 공유, ZIP. PNG와 JPG는 직접 캡처 |
 | 가져오기 | PDF → 도면 객체(플러그인) | 실험 기능 |
 | 객체 스냅 | 끝점, 교차점 등. 기본으로 켜져 있음 | 그대로 씀 |
 | 화면 | 자체 툴바, 패널, 명령줄, 뷰 큐브 | 전부 끔 |
@@ -130,7 +130,7 @@ await docManager.curView.waitUntilIdle()
 | 영역으로 이동 | `curView.zoomTo(new AcGeBox2d(...), margin)` |
 | 화면 좌표 | `curView.worldToScreen(p)` |
 | 배경 | `curView.backgroundColor = 0xffffff` → 다시 그리기 |
-| 흑백(인쇄물처럼 검정 선) | `curView.setReadingMode(true)`. 캡처도 그 상태로 나옴 |
+| 흑백(인쇄물처럼 검정 선) | `curView.setReadingMode(true)`. 다시 그리지 않아도 바로 바뀌고, 끄면 보던 바탕으로 돌아감. 캡처도 그 상태로 나옴 |
 
 - 배치를 바꾼 뒤에는 반드시 다시 그림. 배치는 흰 바탕, 모형은 검정 바탕이라 바꿀 때 배경색이 달라지는데, 트루타입 방식 폰트(도면 폰트)로 그린 흰색 문자는 다시 그려야 색이 맞춰짐. 빼면 배치로 열린 도면을 모형으로 바꿨을 때 문자가 검정 바탕에 검정으로 남아 안 보임
 - 배경을 바꾼 뒤에도 다시 그림. 빼면 흰 배경에서 흰색 문자가 안 보임
@@ -139,10 +139,12 @@ await docManager.curView.waitUntilIdle()
 
 ## 측정과 마크업
 
-- 명령 실행: `sendStringToExecute('measuredistance' | 'measurearea' | 'markuprect' | 'markupcloud' ...)`
+- 명령 실행: `await docManager.executeCommandString('measuredistance' | 'measurearea' | 'markuprect' | 'markupcloud' ...)`. 점을 다 찍거나 취소하면 끝남. `sendStringToExecute`는 끝나는 때를 알려 주지 않음
 - 결과 좌표: `measurementexport`, `markupexport` 명령이 JSON으로 내줌
 - 값 표시는 그 좌표로 직접 계산. 엔진의 라벨은 단위 없는 도면에서도 인치 기호가 붙음
 - 휴대폰(터치 기기)에서는 엔진이 입력 패널을 직접 띄움: `.ml-mobile-cmd`(지시문, X/Y), 취소 `.ml-mobile-cmd-cancel`, 확인 `.ml-mobile-cmd-confirm`. 이 패널을 그대로 쓰고 색만 맞춤. 명령 중에는 앱의 도구 막대를 숨김
+- 입력 패널은 화면 맨 아래에 고정되어 뜨고 높이가 약 170px(접으면 56px). 엔진은 도면 영역의 크기가 바뀌면 화면 가운데를 지키므로, 명령 중에 도면 영역의 높이를 바꾸면 도면이 움직임
+- 입력 패널의 도움말 버튼(`.ml-mobile-cmd-help`)은 `src/engine/engine.css`로 숨김. 누르면 바깥 주소의 문서를 불러옴
 - 처음에는 엔진이 "길게 누르면 십자선이 손가락 위에 뜸" 안내 창을 띄움(확인 버튼 `.ml-ui-touch-point-tutorial-ok`). 이 창을 닫아야 누르기가 점으로 들어감
 - 휴대폰에서 문서에 키 이벤트(Enter)를 보내는 것으로는 명령이 끝나지 않음. 확인 버튼으로 끝냄. PC는 Enter로 완료, Esc로 취소
 - 객체 스냅 설정: `AcApSettingManager.instance.osnapModes`
@@ -153,10 +155,11 @@ await docManager.curView.waitUntilIdle()
 
 | 형식 | 방법 | 주의 |
 |---|---|---|
-| PNG, JPG | `new AcApRasterImageConvertor('png' \| 'jpeg').captureToDataUrl(bounds?, longSide?)` | 흰 배경으로 내보낼 때는 배경을 바꾸고 다시 그린 뒤 캡처 |
+| PNG, JPG | 카메라의 `setViewOffset`으로 화면 크기만 한 조각을 하나씩 그려 2D 캔버스에 이어 붙임(`src/engine/capture.ts`) | 엔진의 `AcApRasterImageConvertor`는 배치의 뷰포트 속 내용을 빠뜨리므로 쓰지 않음. 흰 배경으로 내보낼 때는 배경을 바꾸고 다시 그린 뒤 캡처 |
 | PDF | `new AcApPdfConvertor().convert(docManager.context, { colorMode, textMode, exportLayouts, modelSpaceFit })`(`@mlightcad/cad-pdf-plugin`) | `textMode`는 `'vector'`만 씀. `'text'`는 숫자 자간이 벌어짐("1 5 0 X1 5 0"). 용지 크기는 엔진이 정함. 플러그인은 쓸 때만 불러옴 |
 | DXF | `new AcApDxfConvertor().convert()` | R14(AC1014) 형식. 한글은 `\U+XXXX` 표기로 저장됨 |
 
+- 조각으로 나눠 그리므로 이미지가 커도 그래픽 메모리를 더 쓰지 않음. 기기가 만들 수 있는 캔버스 크기를 넘으면 `toBlob`이 `null`을 주며, 이때는 실패로 알림
 - 변환기는 결과를 바로 내려받게 되어 있음. 공유와 ZIP에 쓰려고 결과 Blob을 받는 경로를 `engine/`에 만듦
 - SVG 플러그인은 쓰지 않음(한글 문자 배치가 깨짐)
 
@@ -165,6 +168,7 @@ await docManager.curView.waitUntilIdle()
 - 인쇄 버튼은 브라우저 인쇄 창을 바로 엶. 용지, 방향, 컬러/흑백은 그 창에서 고름
 - WebGL 화면은 그대로 인쇄되지 않음. 보이는 범위를 긴 변 4,000px 이미지로 캡처해 인쇄 전용 영역에 넣고 `window.print()`를 부름
 - 인쇄용 이미지는 흑백(흰 바탕, 검정 선)으로 캡처. 캡처가 끝나면 보던 배경으로 되돌림
+- 인쇄 전용 영역의 이미지는 다음에 인쇄할 때까지 남겨 둠. 인쇄 창을 연 뒤에 내용을 다시 읽는 브라우저가 있음
 - 실척 출력은 PDF로 내보내 100% 크기로 출력하도록 안내 문구로 알림
 
 ## 도면 자료 읽기

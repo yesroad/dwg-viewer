@@ -165,7 +165,7 @@
           "dependsOn": [
             "engine"
           ],
-          "status": "todo",
+          "status": "done",
           "spec": [
             "docs/spec/engine.md",
             "docs/spec/stack.md"
@@ -174,7 +174,8 @@
             {
               "id": "spike-page-ui",
               "title": "버튼과 표시",
-              "status": "todo",
+              "status": "done",
+              "note": "거리 측정의 입력 패널은 도면 위에 겹쳐 띄움. 도면 영역을 패널 높이만큼 줄이면 도면이 약 55px 움직임(PC 크롬의 휴대폰 흉내). 자리의 판정은 작업 `device-check`",
               "checks": [
                 "작업 `engine`의 시험용 화면에 버튼을 더함: 전체 보기, 배치 전환, 거리 측정, PNG 저장, 공유, 인쇄",
                 "걸린 시간(열기, 배치 전환)과 메모리를 화면에 표시",

@@ -1,0 +1,19 @@
+.print-area {
+  display: none;
+}
+
+@media print {
+  body:has(> .print-area) > :not(.print-area) {
+    display: none !important;
+  }
+
+  .print-area {
+    display: block;
+  }
+
+  .print-area img {
+    width: 100%;
+    max-height: 100vh;
+    object-fit: contain;
+  }
+}

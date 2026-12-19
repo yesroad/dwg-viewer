@@ -2,3 +2,8 @@
 .ml-ucs-icon {
   display: none !important;
 }
+
+/* 입력 패널의 도움말 버튼. 누르면 엔진 제작사의 문서를 바깥 주소에서 불러오는 것 방지 */
+.ml-mobile-cmd-help {
+  display: none !important;
+}
