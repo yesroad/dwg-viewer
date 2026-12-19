@@ -1,1 +1,32 @@
 # dwg-viewer
+
+DWG, DXF 도면을 휴대폰과 PC 브라우저에서 보고, 재고, 내보내고, 인쇄하는 웹 앱.
+서버 없이 기기 안에서만 동작하고 도면을 편집하지 않음.
+
+## 실행
+
+Node 26과 pnpm 11이 필요함.
+
+```sh
+pnpm install
+pnpm dev
+```
+
+빌드 결과를 볼 때는 `pnpm build` 다음에 `pnpm preview`.
+
+## 문서
+
+- 무엇을 만드는지: [docs/spec/overview.md](docs/spec/overview.md)
+- 단계와 순서: [docs/plan/plan.md](docs/plan/plan.md)
+
+## 부품과 라이선스
+
+이 저장소는 GPL-3.0-or-later. 전문은 [LICENSE](LICENSE). 부품의 버전은 [docs/spec/stack.md](docs/spec/stack.md).
+
+| 부품                              | 라이선스   |
+| --------------------------------- | ---------- |
+| React, React DOM                  | MIT        |
+| React Router                      | MIT        |
+| Vite, `@vitejs/plugin-react`      | MIT        |
+| Tailwind CSS, `@tailwindcss/vite` | MIT        |
+| TypeScript                        | Apache-2.0 |

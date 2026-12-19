@@ -1,0 +1,2 @@
+/* 훑는 범위를 src로 제한. 기본값(저장소 전체)이면 시안 HTML의 클래스까지 앱에 포함 */
+@import 'tailwindcss' source('.');

@@ -4,3 +4,6 @@ dist/
 samples/
 .vercel/
 CLAUDE.local.md
+playwright-report/
+test-results/
+coverage/

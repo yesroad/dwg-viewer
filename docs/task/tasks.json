@@ -10,7 +10,7 @@
           "title": "프로젝트 뼈대",
           "optional": false,
           "dependsOn": [],
-          "status": "todo",
+          "status": "doing",
           "spec": [
             "docs/spec/stack.md",
             "docs/spec/architecture.md",
@@ -20,7 +20,7 @@
             {
               "id": "setup-app",
               "title": "Vite, React, TypeScript 뼈대",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "시작 전에 `.gitignore`(`.DS_Store`, `node_modules/`, `dist/`, `samples/`, `.vercel/`, `CLAUDE.local.md`)와 `LICENSE`(GPL-3.0 전문을 원문 그대로. 받는 곳은 `docs/spec/deploy.md`)를 만들고 `docs/`와 함께 커밋해 되돌릴 지점을 만듦. `AGENTS.md`와 `CLAUDE.md`는 넣지 않음",
                 "`pnpm create vite`의 React + TypeScript 템플릿을 빈 임시 폴더에 만든 뒤 `src/`, `public/`, `index.html`, `package.json`, `tsconfig` 파일들, `vite.config.ts`만 저장소 맨 위로 옮김. 템플릿의 README, `.gitignore`, ESLint 설정은 옮기지 않음",
@@ -34,7 +34,7 @@
             {
               "id": "setup-repo",
               "title": "저장소 기본 파일",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "`.gitignore`에 테스트 결과물(`playwright-report/`, `test-results/`, `coverage/`)을 더함",
                 "`README.md`: 무엇인지 두 줄, 실행 방법, 부품과 라이선스 표의 자리",
