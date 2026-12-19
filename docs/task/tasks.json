@@ -10,7 +10,7 @@
           "title": "프로젝트 뼈대",
           "optional": false,
           "dependsOn": [],
-          "status": "doing",
+          "status": "done",
           "spec": [
             "docs/spec/stack.md",
             "docs/spec/architecture.md",
@@ -58,7 +58,7 @@
             {
               "id": "setup-ui",
               "title": "shadcn 초기화, 색, 화면 폰트",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "초기화와 뒤처리는 `docs/spec/stack.md`의 \"shadcn 설정\" 순서대로. 여기서는 초기화만 하고 부품은 넣지 않음",
                 "`src/index.css`의 색 변수: 이름은 shadcn, 값은 `docs/spec/stack.md`의 \"색 이름\" 표",
@@ -69,7 +69,7 @@
             {
               "id": "setup-docs",
               "title": "문서 맞춤",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "`AGENTS.md`의 명령 절을 실제 스크립트로 채움",
                 "설치한 부품의 버전을 `docs/spec/stack.md`의 버전 표에 더함",

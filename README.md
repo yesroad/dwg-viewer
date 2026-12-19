@@ -23,13 +23,17 @@ pnpm dev
 
 이 저장소는 GPL-3.0-or-later. 전문은 [LICENSE](LICENSE). 부품의 버전은 [docs/spec/stack.md](docs/spec/stack.md).
 
-| 부품                                    | 라이선스   |
-| --------------------------------------- | ---------- |
-| React, React DOM                        | MIT        |
-| React Router                            | MIT        |
-| Vite, `@vitejs/plugin-react`            | MIT        |
-| Tailwind CSS, `@tailwindcss/vite`       | MIT        |
-| TypeScript                              | Apache-2.0 |
-| oxlint                                  | MIT        |
-| Prettier, `prettier-plugin-tailwindcss` | MIT        |
-| Vitest, Testing Library, jsdom          | MIT        |
+| 부품                                                | 라이선스   |
+| --------------------------------------------------- | ---------- |
+| React, React DOM                                    | MIT        |
+| React Router                                        | MIT        |
+| Tailwind CSS, `@tailwindcss/vite`, `tw-animate-css` | MIT        |
+| shadcn/ui, Base UI, `cn`                            | MIT        |
+| `class-variance-authority`                          | Apache-2.0 |
+| Phosphor Icons                                      | MIT        |
+| Pretendard(폰트)                                    | OFL-1.1    |
+| Vite, `@vitejs/plugin-react`                        | MIT        |
+| TypeScript                                          | Apache-2.0 |
+| oxlint                                              | MIT        |
+| Prettier, `prettier-plugin-tailwindcss`             | MIT        |
+| Vitest, Testing Library, jsdom                      | MIT        |

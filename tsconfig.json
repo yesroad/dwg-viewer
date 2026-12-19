@@ -1,4 +1,8 @@
 {
   "files": [],
-  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }]
+  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }],
+  /* shadcn 명령이 읽는 별칭. 없으면 저장소 맨 위에 `@` 폴더 생성 */
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/*"] }
+  }
 }

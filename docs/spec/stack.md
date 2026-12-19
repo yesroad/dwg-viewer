@@ -69,11 +69,13 @@
 | `class-variance-authority` | 0.7.1 | Apache-2.0 |
 | `tw-animate-css` | 1.5.0 | MIT |
 | `@phosphor-icons/react` | 2.1.10 | MIT |
+| Pretendard | 1.3.9 | OFL-1.1 |
 | Vitest | 5.1.2 | MIT |
 | `@testing-library/react` | 16.3.3 | MIT |
 | `@testing-library/dom` | 10.4.2 | MIT |
 | `@testing-library/jest-dom` | 8.0.0 | MIT |
 | jsdom | 31.3.0 | MIT |
+| `@types/react`, `@types/react-dom`, `@types/node` | 19.3.4, 19.3.0, 26.6.12 | MIT |
 
 - Node 26(`.nvmrc`), pnpm 11(`package.json`의 `packageManager`)
 - 정확히 고정하는 것은 엔진 부품뿐. 그 밖의 부품은 잠금 파일로 맞춤
@@ -92,9 +94,10 @@
 - 넣는 때: 초기화는 작업 `setup`, 시트와 토스트는 작업 `spike-page`, 나머지 부품과 모양 맞추기는 작업 `shell`
 - 초기화: `pnpm dlx shadcn@4.24.1 init --base base --preset nova --yes --no-monorepo`. 프리셋 이름은 `nova`이고 스타일이 `base-nova`로 잡힘
 - 초기화 전에 `@import "tailwindcss"`가 든 CSS 파일을 하나만 둠. 둘이면 다른 파일에 색 변수가 써짐
+- `@/` 별칭은 맨 위 `tsconfig.json`에도 적음. 없으면 shadcn 명령이 파일을 `src/`가 아니라 맨 위의 `@` 폴더에 만듦
 - `components.json`의 `iconLibrary`를 `phosphor`로 바꾼 뒤 부품을 추가. 생성 파일의 아이콘이 Phosphor로 나옴
 - 추가하는 부품: `dialog`, `alert-dialog`, `drawer`, `popover`, `dropdown-menu`, `toast`(버튼은 함께 들어옴). 시트(`drawer`)는 Base UI의 것
-- 초기화가 넣는 `lucide-react`, Geist 폰트, `src/lib/utils.ts`는 지움. 생성 파일은 `cn`을 패키지에서 직접 import
+- 초기화가 넣는 `lucide-react`, Geist 폰트, `src/lib/utils.ts`는 지우고, `components.json`의 `lib`와 `utils` 별칭은 `src/utils/` 쪽으로 바꿈. 생성 파일은 `cn`을 패키지에서 직접 import
 - CSS의 `@custom-variant dark (&:is(.dark *));` 줄은 남김. 지우면 생성 파일의 `dark:` 클래스가 기기 설정에 따라 켜짐. 앱은 어두운 모드를 두지 않음
 - 모서리는 shadcn이 넣는 눈금(`--radius-*`)을 빼고 Tailwind 기본 눈금을 씀(8, 12, 16px)
 - 생성 파일의 크기(버튼 높이 등), 포커스 표시, 배치(확인 창의 버튼이 위아래로 쌓임)는 shadcn 기본값이므로 `docs/spec/screens.md`의 디자인 값으로 고침
@@ -128,7 +131,7 @@
 ## 화면 폰트
 
 - Pretendard 가변 폰트 한 파일(woff2, 약 2.0MB)을 앱에 넣어 직접 올리고 오프라인 캐시에 미리 저장. 밖의 주소(폰트 CDN)에 걸지 않음
-- 받는 곳: npm 패키지 `pretendard`. 설치한 뒤 가변 폰트 파일(`PretendardVariable.woff2`)과 라이선스 파일을 `src/assets/fonts/`로 복사하고 `src/index.css`의 `@font-face`로 씀
+- 받는 곳: npm 패키지 `pretendard`. 임시 폴더에 받아 가변 폰트 파일(`PretendardVariable.woff2`)과 라이선스 파일을 `src/assets/fonts/`로 복사하고 `src/index.css`의 `@font-face`로 씀. `package.json`에는 넣지 않음
 - 첫 방문에서는 파일을 받는 동안 기기 기본 글꼴로 보였다가 바뀜. 폰트가 없으면 시스템 폰트
 - 영문 폰트를 따로 싣지 않음. 영문과 숫자는 Pretendard 안의 것을 씀
 - 비교하는 숫자는 `tabular-nums`로 고정폭
