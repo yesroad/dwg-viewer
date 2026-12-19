@@ -1,0 +1,13 @@
+[
+  {
+    "file": "noto-sans-kr.woff",
+    "name": [
+      "noto-sans-kr", "malgun", "malgungothic", "Malgun Gothic", "맑은고딕", "맑은 고딕",
+      "gulim", "gulimche", "굴림", "굴림체", "dotum", "dotumche", "돋움", "돋움체",
+      "batang", "batangche", "바탕", "바탕체", "gungsuh", "궁서", "궁서체",
+      "nanumgothic", "나눔고딕", "noto sans kr", "noto sans cjk kr", "applegothic", "apple sd gothic neo",
+      "hygothic", "hy견고딕", "hy중고딕", "함초롬돋움", "함초롬바탕", "맑은 고딕 semilight"
+    ],
+    "type": "mesh"
+  }
+]

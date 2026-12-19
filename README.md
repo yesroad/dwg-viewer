@@ -32,6 +32,7 @@ pnpm dev
 | `class-variance-authority`                          | Apache-2.0 |
 | Phosphor Icons                                      | MIT        |
 | Pretendard(폰트)                                    | OFL-1.1    |
+| Noto Sans KR(도면 폰트)                             | OFL-1.1    |
 | Vite, `@vitejs/plugin-react`                        | MIT        |
 | TypeScript                                          | Apache-2.0 |
 | oxlint                                              | MIT        |

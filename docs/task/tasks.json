@@ -85,7 +85,7 @@
           "dependsOn": [
             "setup"
           ],
-          "status": "todo",
+          "status": "done",
           "spec": [
             "docs/spec/stack.md",
             "docs/spec/engine.md",
@@ -95,7 +95,7 @@
             {
               "id": "drawing-font-build",
               "title": "전체 글리프 Noto Sans KR 만들기",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "원본, 굵기, 형식, 만드는 방법은 `docs/spec/stack.md`의 \"도면 폰트\"",
                 "만드는 스크립트를 `scripts/`에 둠",
@@ -106,7 +106,7 @@
             {
               "id": "drawing-font-place",
               "title": "앱에 넣기",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "`public/cad-data/fonts/`에 `noto-sans-kr.woff`와 `fonts.json`. `fonts.json`의 내용은 `docs/spec/engine.md`의 \"폰트 연결\"",
                 "폰트 파일 크기를 `docs/plan/check-results.md`에 적음"
