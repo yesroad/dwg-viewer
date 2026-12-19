@@ -1,0 +1,45 @@
+# 오프라인, 배포, 라이선스
+
+## 오프라인
+
+- 서비스 워커가 앱, 엔진, wasm, 워커, 폰트를 미리 캐시함. 한 번 연 뒤에는 인터넷 없이 실행되고 도면이 열림
+- 캐시 설정(`vite-plugin-pwa`): `registerType: 'prompt'`, workbox의 `globPatterns`는 `['**/*.{js,css,html,wasm,woff,woff2,json}']`, `maximumFileSizeToCacheInBytes`는 15MB(엔진의 wasm이 7.5MB). 도면 폰트가 이보다 크면 그 크기에 맞춰 올림
+- 새 버전이 있으면 "새 버전 적용" 알림을 띄우고 사용자가 누를 때 교체함. 저절로 바꾸지 않음
+- 홈 화면 설치: 안드로이드와 PC는 설치 버튼, 아이폰은 "공유 → 홈 화면에 추가" 안내
+- 앱 정보 파일(manifest)의 이름과 아이콘은 `docs/spec/overview.md`의 앱 표시 이름을 따름
+
+## 바깥으로 나가는 요청
+
+- 외부 주소 요청 0건. 엔진, 워커, wasm, 폰트, 아이콘을 모두 앱 안에 넣어 직접 올림
+- 폰트 CDN, 방문 분석 도구, 오류 수집 도구를 넣지 않음
+- 파일과 기록을 서버로 보내지 않음
+- 확인: 빌드한 앱에서 도면을 열고 내보낼 때까지의 네트워크 요청이 모두 같은 출처
+
+## 배포
+
+- Vercel에 정적 파일만 올림. 명령 도구로 직접 배포함
+- 저장소를 Vercel에 연결하지 않음(대시보드의 저장소 가져오기 포함). 연결하면 저장소의 배포 기록에 주소가 드러남
+- Vercel 프로젝트 이름은 저장소 이름과 다르게 지음. 주소는 추측하기 어려운 vercel.app 이름을 쓰고 직접 산 도메인을 붙이지 않음
+- 모든 경로에 `X-Robots-Tag: noindex, nofollow` 헤더를 붙이고 페이지에도 같은 메타 태그를 넣음
+- `robots.txt`로 막지 않음. 막으면 검색 로봇이 noindex를 읽지 못함
+- 배포 주소를 저장소의 어떤 파일에도 적지 않음(README, 문서, 설정, 커밋 메시지)
+- `.vercel/`은 무시 목록에 넣음
+- 교차 출처 격리 헤더는 필요 없음
+
+## 라이선스 표기
+
+- 저장소 라이선스는 GPL-3.0-or-later. DWG를 읽는 부품(LibreDWG)이 GPL-3.0
+- `LICENSE`: GPL-3.0 전문. GNU 사이트의 원문(`https://www.gnu.org/licenses/gpl-3.0.txt`)을 받아 그대로 넣음
+- `package.json`: `name`은 `dwg-viewer`, `license`는 `GPL-3.0-or-later`
+- README: 쓴 부품과 라이선스 표(`docs/spec/stack.md`의 버전 표가 바탕)
+- 폰트 둘(Pretendard, Noto Sans KR)의 OFL 1.1 전문을 폰트 파일과 함께 실음
+- 앱 설정 화면: 소스 코드 링크, 오픈소스 라이선스 목록, "DWG는 Autodesk의 파일 형식이며 이 앱은 Autodesk와 관계없음"
+- 앱 표시 이름과 아이콘에 AutoCAD, Autodesk, DWG를 쓰지 않음. 저장소 이름은 해당하지 않음
+- 앱 주소를 다른 사람에게 주기 전에 저장소가 공개 상태이고 앱의 소스 코드 링크가 열리는지 확인함
+
+## 저장소에 넣지 않는 것
+
+- 시험 도면과 사용자의 도면. 두는 자리는 무시 목록의 `samples/`
+- 엔진의 폰트 저장소에 있는 폰트 파일(romans.shx, arial.woff 등)
+- 배포 주소, 계정 이름, `.vercel/`
+- 빌드 결과(`dist/`), 테스트 결과물

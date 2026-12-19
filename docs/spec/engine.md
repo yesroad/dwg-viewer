@@ -1,0 +1,172 @@
+# 엔진
+
+엔진은 `@mlightcad/cad-simple-viewer`와 LibreDWG(WASM). 버전은 `docs/spec/stack.md`. 엔진의 자체 화면은 전부 끄고 앱 화면이 엔진 함수를 부름. 엔진에 기대는 코드는 `src/engine/`에만 둠.
+
+## 엔진이 맡는 것
+
+| 구분 | 엔진이 가진 것 | 앱에서 |
+|---|---|---|
+| 보기 | 확대, 이동, 전체 보기, 영역으로 이동, 모형/배치 전환, 배경 전환 | 그대로 부름 |
+| 레이어 | 목록, 켜기와 끄기 | 그대로 부름 |
+| 측정 | 거리, 연속 거리, 면적, 각도, 호 길이, 좌표. 결과를 좌표 JSON으로 | 명령은 엔진의 것, 값 표시는 직접 계산 |
+| 마크업 | 화살표, 지시선, 원, 구름, 형광펜, 선, 사각형, 스탬프, 문자. 자료 내보내기와 가져오기 | 저장과 복원에 씀 |
+| 내보내기 | PNG, JPG, DXF, PDF(플러그인) | Blob으로 받아 저장, 공유, ZIP |
+| 가져오기 | PDF → 도면 객체(플러그인) | 실험 기능 |
+| 객체 스냅 | 끝점, 교차점 등. 기본으로 켜져 있음 | 그대로 씀 |
+| 화면 | 자체 툴바, 패널, 명령줄, 뷰 큐브 | 전부 끔 |
+| 편집 | 그리기, 수정 명령 | 쓰지 않음 |
+
+## 초기화 순서
+
+```ts
+import {
+  AcApDocManager, AcApSettingManager, AcEdOpenMode,
+  LIBREDWG_PARSER_WORKER_FILE, MTEXT_RENDERER_WORKER_FILE,
+} from '@mlightcad/cad-simple-viewer'
+import { AcDbDatabaseConverterManager, AcDbFileType } from '@mlightcad/data-model'
+import { AcDbLibreDwgConverter } from '@mlightcad/libredwg-converter'
+import { AcTrMTextRenderer } from '@mlightcad/three-renderer'
+
+const parserWorkerUrl = `/workers/${LIBREDWG_PARSER_WORKER_FILE}`
+const mtextWorkerUrl = `/workers/${MTEXT_RENDERER_WORKER_FILE}`
+
+AcApSettingManager.instance.apply(
+  { isShowCommandLine: false, isShowToolbar: false, isShowRibbon: false, isShowShortCutToolbar: false,
+    isShowViewCubeCompass: false, isShowCoordinate: false, isShowEntityInfo: false, isShowStats: false,
+    isShowLanguageSelector: false, isShowMainMenu: false, isShowFileName: false },
+  { persist: false }
+)
+AcDbDatabaseConverterManager.instance.register(
+  AcDbFileType.DWG,
+  new AcDbLibreDwgConverter({ convertByEntityType: false, useWorker: true, parserWorkerUrl })
+)
+AcApDocManager.createInstance({
+  container, autoResize: true, useMainThreadDraw: true,
+  baseUrl: new URL('/cad-data/', location.href).href,
+  webworkerFileUrls: { dwgParser: parserWorkerUrl, mtextRender: mtextWorkerUrl },
+  simpleUi: false, notificationCenter: false, builtinOpenFileDialog: false
+})
+await AcTrMTextRenderer.getInstance().setDefaultFonts(['noto-sans-kr'])
+await AcApDocManager.instance.openDocument(name, buffer, { mode: AcEdOpenMode.Review, progressiveRendering: true })
+```
+
+- 엔진은 도면을 처음 열 때 `import()`로 불러옴. 첫 화면 묶음에 넣지 않음
+- 주소는 `/workers/`, `/cad-data/`처럼 맨 위에서 시작하게 적음. 화면 주소가 바뀌어도 같은 자리를 가리키게
+- 그 밖에 쓰는 것의 출처: `AcApRasterImageConvertor`, `AcApDxfConvertor`, `AcApI18n`은 뷰어(`@mlightcad/cad-simple-viewer`), `AcGeBox2d`, `AcGePoint2d`, `acdbHostApplicationServices`는 `@mlightcad/data-model`, `AcApPdfConvertor`는 `@mlightcad/cad-pdf-plugin`
+- 일부 옵션(화면 숨김 등)은 엔진의 타입 선언과 맞지 않음. 타입을 맞추는 코드는 `src/engine/`의 한 파일에 모음
+- 엔진 언어는 `AcApI18n.setCurrentLocale('ko')`
+- 교차 출처 격리 헤더(COOP, COEP) 없이 동작함
+- UCS 아이콘은 `db.ucsicon = 0`으로 꺼지지 않음. 끄는 방법은 작업 `engine`에서 찾고, 없으면 그대로 둠
+
+## 정적 파일
+
+워커 둘과 wasm은 설치된 부품에서 복사해 `public/workers/`에 둠.
+
+| 파일 | 원본 자리(`node_modules/@mlightcad/` 아래) |
+|---|---|
+| `libredwg-parser-worker.js` | `libredwg-converter/dist/` |
+| `libredwg-web.wasm` | `libredwg-converter/dist/` |
+| `mtext-renderer-worker.js` | `cad-simple-viewer/dist/` |
+
+- 워커 파일 이름은 뷰어가 내보내는 상수(`LIBREDWG_PARSER_WORKER_FILE`, `MTEXT_RENDERER_WORKER_FILE`)로 적음
+- 복사는 `scripts/`의 스크립트가 하고 `dev`와 `build` 앞에서 돌게 함. 복사한 파일은 저장소에 넣지 않음(무시 목록에 `public/workers/`)
+- 도면 폰트는 `public/cad-data/fonts/`에 두고 저장소에 넣음
+
+## 폰트 연결
+
+- `setDefaultFonts(['noto-sans-kr'])` 한 줄로 도면별 폰트 설정 없이 한글이 표시됨. `AcTrMTextRenderer`는 `@mlightcad/three-renderer`에서 import
+- 이 설정이 없으면 기본 대체 폰트가 중국어 폰트라 한글이 깨짐
+- 프리셋 `'korean'`은 쓰지 않음. 싣지 않는 SHX 파일을 가리킴
+- 폰트 파일 자리: `baseUrl` 아래 `fonts/fonts.json`(배열. 항목은 `{ file, name: [별칭], type: 'mesh' | 'shx' }`)과 폰트 파일. 주소는 `baseUrl + file`로 이어 붙이며 절대 주소는 쓸 수 없음
+- 폰트 목록에는 직접 만든 Noto Sans KR 하나만 둠(`docs/spec/stack.md`의 "도면 폰트"). `fonts.json`의 내용은 아래와 같음
+
+```json
+[
+  {
+    "file": "noto-sans-kr.woff",
+    "name": [
+      "noto-sans-kr", "malgun", "malgungothic", "Malgun Gothic", "맑은고딕", "맑은 고딕",
+      "gulim", "gulimche", "굴림", "굴림체", "dotum", "dotumche", "돋움", "돋움체",
+      "batang", "batangche", "바탕", "바탕체", "gungsuh", "궁서", "궁서체",
+      "nanumgothic", "나눔고딕", "noto sans kr", "noto sans cjk kr", "applegothic", "apple sd gothic neo",
+      "hygothic", "hy견고딕", "hy중고딕", "함초롬돋움", "함초롬바탕", "맑은 고딕 semilight"
+    ],
+    "type": "mesh"
+  }
+]
+```
+
+- `name`은 별칭. 흔한 한글 폰트 이름을 넣어, 그 이름을 가리키는 문자 스타일이 이 폰트로 그려지게 함
+- 도면 정보와 도면 검사에서는 도면이 가리키는 폰트가 Noto Sans KR이 아니면 별칭으로 이어진 이름도 모두 대체로 봄
+- 기호용 폰트의 기본값은 simplex, amgdt이고 `setSymbolFonts`로 바꿀 수 있음. 싣지 않아도 `%%P`(±), `%%C`(Ø)는 도면 폰트로 그려짐
+- 엔진은 받은 폰트와 폰트 연결 값을 브라우저 저장소에 남김. 폰트 설정을 바꿔 가며 확인할 때는 브라우저 프로필을 새로 씀
+
+## 조작
+
+| 동작 | 방법 |
+|---|---|
+| 레이어 켜기와 끄기 | `curDocument.layerStore.setLayerOn(name, on)` |
+| 배치 목록 | `db.objects.layout.newIterator()` |
+| 배치 전환 | `acdbHostApplicationServices().layoutManager.setCurrentLayoutBtrId(id)` → 다시 그리기 → 전체 보기 |
+| 다시 그리기 | `sendStringToExecute('regen')` |
+| 전체 보기 | `curView.zoomToFitDrawing()` |
+| 영역으로 이동 | `curView.zoomTo(new AcGeBox2d(...), margin)` |
+| 화면 좌표 | `curView.worldToScreen(p)` |
+| 배경 | `curView.backgroundColor = 0xffffff` → 다시 그리기 |
+| 흑백(인쇄물처럼 검정 선) | `curView.setReadingMode(true)`. 캡처도 그 상태로 나옴 |
+
+- 배치를 바꾼 뒤에는 반드시 다시 그림. 배치는 흰 바탕, 모형은 검정 바탕이라 바꿀 때 배경색이 달라지는데, 트루타입 방식 폰트(도면 폰트)로 그린 흰색 문자는 다시 그려야 색이 맞춰짐. 빼면 배치로 열린 도면을 모형으로 바꿨을 때 문자가 검정 바탕에 검정으로 남아 안 보임
+- 배경을 바꾼 뒤에도 다시 그림. 빼면 흰 배경에서 흰색 문자가 안 보임
+- 문자 검색은 직접 만듦. 모형 공간을 돌며 `textString ?? contents ?? text`를 읽고, MTEXT 서식 코드(`{\fGulim|b0|i0|c129|p50;...}`)와 공백을 지운 뒤 비교, `geometricExtents`로 이동. 글자 사이에 공백을 넣은 문자("사 무 실")가 흔함. 엔진의 `find` 명령은 엔진 패널에 묶여 있어 쓰지 않음
+
+## 측정과 마크업
+
+- 명령 실행: `sendStringToExecute('measuredistance' | 'measurearea' | 'markuprect' | 'markupcloud' ...)`
+- 결과 좌표: `measurementexport`, `markupexport` 명령이 JSON으로 내줌
+- 값 표시는 그 좌표로 직접 계산. 엔진의 라벨은 단위 없는 도면에서도 인치 기호가 붙음
+- 휴대폰(터치 기기)에서는 엔진이 입력 패널을 직접 띄움: `.ml-mobile-cmd`(지시문, X/Y), 취소 `.ml-mobile-cmd-cancel`, 확인 `.ml-mobile-cmd-confirm`. 이 패널을 그대로 쓰고 색만 맞춤. 명령 중에는 앱의 도구 막대를 숨김
+- 처음에는 엔진이 "길게 누르면 십자선이 손가락 위에 뜸" 안내 창을 띄움(확인 버튼 `.ml-ui-touch-point-tutorial-ok`). 이 창을 닫아야 누르기가 점으로 들어감
+- 휴대폰에서 문서에 키 이벤트(Enter)를 보내는 것으로는 명령이 끝나지 않음. 확인 버튼으로 끝냄. PC는 Enter로 완료, Esc로 취소
+- 객체 스냅 설정: `AcApSettingManager.instance.osnapModes`
+- 마크업 저장: `getMarkupStore().toSidecar()`로 자료를 뽑음
+- 마크업 복원: `getMarkupStore().replaceAll(records)` 다음에 `getMarkupPresenter().republishAll(curView)`. `restore()`만으로는 화면에 그려지지 않음
+
+## 내보내기
+
+| 형식 | 방법 | 주의 |
+|---|---|---|
+| PNG, JPG | `new AcApRasterImageConvertor('png' \| 'jpeg').captureToDataUrl(bounds?, longSide?)` | 흰 배경으로 내보낼 때는 배경을 바꾸고 다시 그린 뒤 캡처 |
+| PDF | `new AcApPdfConvertor().convert(docManager.context, { colorMode, textMode, exportLayouts, modelSpaceFit })`(`@mlightcad/cad-pdf-plugin`) | `textMode`는 `'vector'`만 씀. `'text'`는 숫자 자간이 벌어짐("1 5 0 X1 5 0"). 용지 크기는 엔진이 정함. 플러그인은 쓸 때만 불러옴 |
+| DXF | `new AcApDxfConvertor().convert()` | R14(AC1014) 형식. 한글은 `\U+XXXX` 표기로 저장됨 |
+
+- 변환기는 결과를 바로 내려받게 되어 있음. 공유와 ZIP에 쓰려고 결과 Blob을 받는 경로를 `engine/`에 만듦
+- SVG 플러그인은 쓰지 않음(한글 문자 배치가 깨짐)
+
+## 인쇄
+
+- 인쇄 버튼은 브라우저 인쇄 창을 바로 엶. 용지, 방향, 컬러/흑백은 그 창에서 고름
+- WebGL 화면은 그대로 인쇄되지 않음. 보이는 범위를 긴 변 4,000px 이미지로 캡처해 인쇄 전용 영역에 넣고 `window.print()`를 부름
+- 인쇄용 이미지는 흑백(흰 바탕, 검정 선)으로 캡처. 캡처가 끝나면 보던 배경으로 되돌림
+- 실척 출력은 PDF로 내보내 100% 크기로 출력하도록 안내 문구로 알림
+
+## 도면 자료 읽기
+
+| 쓰는 곳 | 읽는 것 |
+|---|---|
+| 도면 정보 | 버전(파일 머리글 AC10xx), 단위, 객체 수, 배치, 문자 스타일의 폰트, Xref, 표시 못 한 객체 |
+| 썸네일 | 파일 속 썸네일은 없는 파일이 많아 쓰지 않고 열 때 직접 캡처 |
+| 블록 수량 | INSERT의 이름별 개수와 ATTRIB. 이름이 `A$C26F80365` 같은 자동 생성 이름인 도면이 많음 |
+| 길이, 면적 | LINE과 LWPOLYLINE의 길이, 닫힌 폴리선의 면적. LWPOLYLINE의 닫힘은 `flag & 512`. 해치의 면적은 읽는 방법을 작업 `qty-extract`에서 찾음 |
+| 도곽 인식 | 용지 비율(1.15~2.25)이고 축에 맞는 닫힌 LWPOLYLINE. 도곽이 닫힌 폴리선이 아닌 도면은 인식하지 못하므로 영역 지정을 함께 둠 |
+| 도면 검사 | 문자 스타일의 폰트 이름(Noto Sans KR이 아니면 대체), 미사용 레이어, 0 레이어 객체, 익명 블록 |
+| 하위 버전 저장(실험) | `acad-ts`로 다시 저장. 2007 형식 이상은 객체 수와 한글이 유지되고 2004 형식 이하는 한글이 사라짐 |
+
+## 참고 값
+
+PC에서의 값. 휴대폰의 기준은 작업 `device-check`의 결과로 정함.
+
+| 항목 | 값 | 쓰는 곳 |
+|---|---|---|
+| 메모리 | 8MB 도면(객체 14.6만 개)에서 약 760MB | 큰 도면을 열기 전에 경고하는 이유 |
+| 빌드 크기 | wasm 7.5MB, 뷰어 5.4MB, PDF 플러그인 묶음 4.6MB, 워커 1.6MB | 오프라인 캐시의 파일 크기 한도 |
+| 하위 버전 저장 | 객체 14.6만 개 도면에서 255초 | 그 기능에 진행 표시가 필요한 이유 |

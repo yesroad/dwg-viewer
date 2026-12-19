@@ -1,0 +1,156 @@
+# 기술 스택
+
+## 스택
+
+| 영역 | 선택 | 쓰임 |
+|---|---|---|
+| 앱 형태 | 정적 단일 페이지 앱 + PWA | 서버 없음. 오프라인 실행과 홈 화면 설치 |
+| 빌드 | Vite | 워커와 wasm을 정적 파일로 둠 |
+| 화면 | React + TypeScript | |
+| 라우팅 | React Router | 휴대폰 뒤로 가기, 주소로 화면 복원 |
+| 상태 | 전역 스토어 없음 | 저장된 자료는 쿼리 캐시, 엔진 상태는 구독 훅(`useSyncExternalStore`), 화면 상태는 주소와 컴포넌트 |
+| 저장 자료 조회 | TanStack Query | IndexedDB 읽기와 쓰기를 queries → services 순서로 둠 |
+| 스타일 | Tailwind CSS v4 | 값은 시안, 색 이름은 shadcn(아래 "색 이름") |
+| 겹쳐 뜨는 부품 | shadcn/ui(스타일 `base-nova`) + Base UI(`@base-ui/react`) | 다이얼로그, 확인 창, 시트, 누른 자리 메뉴, 낱말 설명, 토스트 |
+| 아이콘 | Phosphor(`@phosphor-icons/react`), 선형 한 굵기 | shadcn 설정의 아이콘도 Phosphor |
+| 화면 폰트 | Pretendard 가변 폰트 | 버튼, 목록, 표 같은 화면 글자 |
+| 도면 폰트 | Noto Sans KR | 엔진이 도면 속 글자를 그릴 때 |
+| 저장 | IndexedDB(`idb`) | 파일 사본, 폴더, 썸네일, 마크업, 설정 |
+| ZIP | `fflate` | 일괄 내보내기와 백업 |
+| 엑셀 | `write-excel-file` | 수량산출을 진행할 때 추가 |
+| PWA | `vite-plugin-pwa` | 오프라인 캐시, 설치 정보 |
+| 테스트 | Vitest, Testing Library, Playwright | 순수 함수 단위 테스트, 화면 조각 테스트, 도면을 여는 화면 흐름 테스트 |
+| 린트 | oxlint, Prettier | 폴더 경계 규칙을 린트로 강제 |
+| 패키지 관리 | pnpm | |
+| 배포 | Vercel 정적 배포 | `docs/spec/deploy.md` |
+
+뼈대는 `pnpm create vite`의 React + TypeScript 템플릿으로 만들고, 템플릿의 ESLint는 지우고 oxlint를 씀.
+
+쓰지 않는 것
+- Next.js와 서버 렌더링, 서버 함수. 서버 DB는 5단계를 시작하기 전까지 없음
+- 전역 스토어
+- shadcn의 입력 칸, 드롭다운, 탭, 전환. 이 넷은 직접 만듦(밑줄 입력 칸, 회색 띠 전환). 드롭다운은 기기의 기본 선택 창을 씀
+- 버튼은 shadcn이 함께 넣는 파일 하나를 시안 모양으로 고쳐 앱 전체에서 씀
+
+## 버전
+
+엔진 부품은 아래 버전으로 정확히 고정(`^` 없이). 뷰어 1.8.8은 `data-model` 1.16.21을 정확히 요구하고, 범위 지정으로 다른 버전이 설치되면 플러그인 설치가 충돌함.
+
+| 엔진 부품 | 버전 | 라이선스 |
+|---|---|---|
+| `@mlightcad/cad-simple-viewer` | 1.8.8 | MIT |
+| `@mlightcad/data-model` | 1.16.21 | MIT |
+| `@mlightcad/libredwg-converter` | 3.16.21 | GPL-3.0 |
+| `@mlightcad/libredwg-web` | 0.9.11 | GPL-3.0 |
+| `@mlightcad/cad-pdf-plugin` | 1.8.8 | MIT |
+| `@mlightcad/three-renderer` | 1.8.8 | MIT |
+| `@mlightcad/mtext-renderer` | 0.13.17 | MIT |
+
+- 직접 import하는 것은 앞의 다섯(뷰어, `data-model`, `libredwg-converter`, PDF 플러그인, `three-renderer`). 나머지는 함께 설치되는 것
+- 엔진 부품은 한 묶음으로 올림. 올릴 때마다 한글 표시, PDF 숫자 자간, DXF 다시 열기를 확인
+
+아래 조합으로 빌드와 실행이 됨. 새로 설치할 때의 기준.
+
+| 부품 | 버전 | 라이선스 |
+|---|---|---|
+| React | 19.3.1 | MIT |
+| React Router | 8.5.5 | MIT |
+| Vite | 8.4.4 | MIT |
+| TypeScript | 7.1.2 | Apache-2.0 |
+| Tailwind CSS, `@tailwindcss/vite` | 4.3.5 | MIT |
+| `@vitejs/plugin-react` | 6.3.1 | MIT |
+| `vite-plugin-pwa` | 2.0.0 | MIT |
+| oxlint | 1.93.0 | MIT |
+| Prettier | 3.10.1 | MIT |
+| `prettier-plugin-tailwindcss` | 0.8.1 | MIT |
+| `shadcn`(명령 도구이자 함께 쓰는 CSS) | 4.24.1 | MIT |
+| `@base-ui/react` | 1.9.0 | MIT |
+| `cn` | 0.5.2 | MIT |
+| `class-variance-authority` | 0.7.1 | Apache-2.0 |
+| `tw-animate-css` | 1.5.0 | MIT |
+| `@phosphor-icons/react` | 2.1.10 | MIT |
+
+- Node 26(`.nvmrc`), pnpm 11(`package.json`의 `packageManager`)
+- 정확히 고정하는 것은 엔진 부품뿐. 그 밖의 부품은 잠금 파일로 맞춤
+- 위 표에 버전이 없는 부품(TanStack Query, `idb`, `fflate`, Vitest, Testing Library, Playwright)은 설치할 때의 최신을 쓰고, 설치한 버전을 이 표에 더함
+- TypeScript 7은 `baseUrl` 옵션이 없음. `@/` 별칭은 `paths`만 적음
+- 새 부품을 넣을 때는 라이선스가 GPL-3.0과 함께 쓸 수 있는지 확인하고 README의 표에 더함
+
+## 용량 기준
+
+- 첫 화면은 엔진 없이 뜸. 엔진은 도면을 열 때 따로 불러옴
+- PDF 플러그인, 백업 코드, 엑셀 부품은 쓸 때만 불러옴
+- 참고 값(같은 조합의 시험 빌드에서 잰 압축 크기): 첫 화면 스크립트 약 80KB, 겹쳐 뜨는 부품 여섯 종류를 더하면 약 166KB, 엔진 약 1.4MB. 실제 값은 작업 `setup`에서 다시 재서 `docs/plan/check-results.md`에 적음
+
+## shadcn 설정
+
+- 넣는 때: 초기화는 작업 `setup`, 시트와 토스트는 작업 `spike-page`, 나머지 부품과 모양 맞추기는 작업 `shell`
+- 초기화: `pnpm dlx shadcn@4.24.1 init --base base --preset nova --yes --no-monorepo`. 프리셋 이름은 `nova`이고 스타일이 `base-nova`로 잡힘
+- 초기화 전에 `@import "tailwindcss"`가 든 CSS 파일을 하나만 둠. 둘이면 다른 파일에 색 변수가 써짐
+- `components.json`의 `iconLibrary`를 `phosphor`로 바꾼 뒤 부품을 추가. 생성 파일의 아이콘이 Phosphor로 나옴
+- 추가하는 부품: `dialog`, `alert-dialog`, `drawer`, `popover`, `dropdown-menu`, `toast`(버튼은 함께 들어옴). 시트(`drawer`)는 Base UI의 것
+- 초기화가 넣는 `lucide-react`, Geist 폰트, `src/lib/utils.ts`는 지움. 생성 파일은 `cn`을 패키지에서 직접 import
+- CSS의 `@custom-variant dark (&:is(.dark *));` 줄은 남김. 지우면 생성 파일의 `dark:` 클래스가 기기 설정에 따라 켜짐. 앱은 어두운 모드를 두지 않음
+- 모서리는 shadcn이 넣는 눈금(`--radius-*`)을 빼고 Tailwind 기본 눈금을 씀(8, 12, 16px)
+- 생성 파일의 크기(버튼 높이 등), 포커스 표시, 배치(확인 창의 버튼이 위아래로 쌓임)는 shadcn 기본값이므로 `docs/spec/screens.md`의 디자인 값으로 고침
+- `AlertDialogAction`은 창을 저절로 닫지 않음. 누른 뒤 직접 닫음
+- 시트를 쓰는 화면은 `body { position: relative }`를 둠(아이폰 사파리의 화면 고정)
+- shadcn은 컴포넌트 파일을 저장소에 복사해 두는 방식. 명령 도구의 버전을 올려도 이미 받은 파일은 바뀌지 않음
+- 생성 파일의 자리와 린트 예외는 `docs/spec/architecture.md`
+
+## 색 이름
+
+앱은 shadcn의 색 이름을 쓰고 값만 시안의 것으로 둠. 시안 파일의 이름은 바꾸지 않음.
+
+| 시안의 이름 | 앱에서의 이름 | 값 | 쓰는 곳 |
+|---|---|---|---|
+| 흰색 | background, popover, primary-foreground | #fff | 화면 바탕, 떠 있는 창의 바탕, 주 버튼의 글자 |
+| accent | primary | #2563eb | 주 버튼, 선택 표시, 지금 쓰는 도구의 아이콘 |
+| fill | muted, secondary, accent | #f3f4f6 | 회색 바탕, 보조 버튼, 메뉴 항목에 올렸을 때 |
+| ink | foreground, popover-foreground, secondary-foreground, accent-foreground | #191c20 | 글자 |
+| sub | muted-foreground | #5b6470 | 보조 글자 |
+| line | border | #e2e5e9 | 선 |
+| edge | input | sub 70%에 흰색 30% | 입력 칸의 밑줄, 체크박스의 테두리 |
+| error | destructive | #c62828 | 오류 |
+| ok, warn, canvas | ok, warn, canvas(앱에서 추가) | #0e7f57, #a16207, #15171a | 성공, 경고, 도면 바탕 |
+| 포커스 테두리(ink) | ring | #191c20 | 포커스 표시 |
+
+- 시안의 `accent`(파랑)와 shadcn의 `accent`(올렸을 때의 옅은 바탕)는 뜻이 다름. 시안의 `bg-accent`는 앱에서 `bg-primary`
+- `edge`의 값은 `color-mix(in srgb, #5b6470 70%, white)`
+- shadcn이 넣는 `card`, `chart`, `sidebar` 색 변수는 쓰지 않으므로 지움
+- 포커스 표시의 기본은 `:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }`
+
+## 화면 폰트
+
+- Pretendard 가변 폰트 한 파일(woff2, 약 2.0MB)을 앱에 넣어 직접 올리고 오프라인 캐시에 미리 저장. 밖의 주소(폰트 CDN)에 걸지 않음
+- 받는 곳: npm 패키지 `pretendard`. 설치한 뒤 가변 폰트 파일(`PretendardVariable.woff2`)과 라이선스 파일을 `src/assets/fonts/`로 복사하고 `src/index.css`의 `@font-face`로 씀
+- 첫 방문에서는 파일을 받는 동안 기기 기본 글꼴로 보였다가 바뀜. 폰트가 없으면 시스템 폰트
+- 영문 폰트를 따로 싣지 않음. 영문과 숫자는 Pretendard 안의 것을 씀
+- 비교하는 숫자는 `tabular-nums`로 고정폭
+- 글자 폭이 같아야 하는 곳(좌표 → 스크립트의 결과)은 기기의 고정폭 글꼴
+- Pretendard에 없는 글자(⌀, ∅, µ, 한자 대부분)는 기기 기본 글꼴로 보임
+- 라이선스: OFL 1.1. 전문을 함께 실음(`docs/spec/deploy.md`)
+
+## 도면 폰트
+
+도면은 문자 스타일마다 폰트 이름을 정해 둠. 앱이 싣는 것은 그 폰트가 없을 때 대신 쓰는 폰트 하나(Noto Sans KR).
+
+| 도면이 가리키는 폰트 | 예 | 앱에서 |
+|---|---|---|
+| 한글 트루타입 | 굴림, HY울릉도, H2GTRM | 싣지 않음. 한글과 영문 모두 도면 폰트로 대체 |
+| 캐드 전용 영문(SHX) | romans, simplex, txt, romanc, romand | 싣지 않음. 영문과 숫자가 도면 폰트로 대체 |
+| 캐드 전용 한글 큰글꼴(SHX) | ghs, hsw, whtgtxt | 싣지 않음. 한글이 도면 폰트로 대체 |
+| 그 밖 | Arial, Times | 싣지 않음. 도면 폰트로 대체 |
+
+- 엔진의 폰트 저장소에 있는 파일(romans.shx, arial.woff 등)은 싣지 않고, 실행 중에 그 주소에서 받지도 않음
+- 대체해도 영문, 숫자, 공차 기호(`%%P` → ±), 지름 기호(`%%C` → Ø)가 그려짐
+- 엔진이 주는 Noto Sans KR 파일(205KB)은 한글 2,350자만 들어 있어 쓰지 않음. 전체 글리프 판을 직접 만듦
+  - 원본: Google Fonts의 Noto Sans KR. 굵기 400 하나만 씀(가변 폰트면 굵기를 400으로 고정)
+  - 만드는 방법: fonttools로 원본의 글자를 모두 남긴 채 형식만 바꿈. 글자를 골라 내지 않음
+  - 형식: 엔진이 주는 파일과 같게(굵기 하나, 트루타입 윤곽의 WOFF)
+  - 결과: `public/cad-data/fonts/noto-sans-kr.woff`. 만드는 스크립트는 `scripts/`에 둠
+  - 들어 있어야 하는 글자: 한글 11,172자, 한자, 영문과 숫자, 문장 부호, ° ± Ø × ² ³ µ, 그리스 문자(φ Φ Ω 등), 지름 기호(∅ ⌀), ≤ ≥ ≠, ㎡ ㎜ ㎝ ㎏ ℃, ※, →, ○ □ △, ∠ ⊥ ∥
+  - 위 글자가 결과 파일에 실제로 있는지는 글자 목록을 읽는 스크립트로 확인하고, 없는 글자는 이 문서에 적음
+- 폰트를 더 넣는 기능과 도면 위의 폰트 대체 알림은 두지 않음. 도면 폰트 하나로 표시하고, 대체된 폰트는 도면 정보에 보여 줌
+- 라이선스: OFL 1.1. 전문을 함께 실음
+- 엔진에 폰트를 연결하는 방법은 `docs/spec/engine.md`

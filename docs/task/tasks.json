@@ -1,0 +1,1491 @@
+{
+  "updatedAt": "2026-12-19",
+  "phases": [
+    {
+      "id": 0,
+      "title": "실기기 확인",
+      "tasks": [
+        {
+          "id": "setup",
+          "title": "프로젝트 뼈대",
+          "optional": false,
+          "dependsOn": [],
+          "status": "todo",
+          "spec": [
+            "docs/spec/stack.md",
+            "docs/spec/architecture.md",
+            "docs/spec/deploy.md"
+          ],
+          "steps": [
+            {
+              "id": "setup-app",
+              "title": "Vite, React, TypeScript 뼈대",
+              "status": "todo",
+              "checks": [
+                "시작 전에 `.gitignore`(`.DS_Store`, `node_modules/`, `dist/`, `samples/`, `.vercel/`, `CLAUDE.local.md`)와 `LICENSE`(GPL-3.0 전문을 원문 그대로. 받는 곳은 `docs/spec/deploy.md`)를 만들고 `docs/`와 함께 커밋해 되돌릴 지점을 만듦. `AGENTS.md`와 `CLAUDE.md`는 넣지 않음",
+                "`pnpm create vite`의 React + TypeScript 템플릿을 빈 임시 폴더에 만든 뒤 `src/`, `public/`, `index.html`, `package.json`, `tsconfig` 파일들, `vite.config.ts`만 저장소 맨 위로 옮김. 템플릿의 README, `.gitignore`, ESLint 설정은 옮기지 않음",
+                "저장소 폴더에서 바로 만들지 않고 덮어쓰기 옵션도 쓰지 않음. 옮긴 뒤 `AGENTS.md`, `CLAUDE.md`, `docs/`가 그대로인지 확인",
+                "Tailwind CSS v4와 React Router를 더함. 버전은 `docs/spec/stack.md`의 표가 기준",
+                "`@/` 별칭은 `paths`만(`baseUrl` 없음)",
+                "주소 둘(`/` 도면, `/tools` 도구)이 빈 화면으로 열리고, 없는 주소는 안내와 도면 목록으로 가는 버튼. 화면은 `src/pages/`의 `library/`, `tools/`, `not-found/`에 둠",
+                "템플릿의 데모 코드를 지움"
+              ]
+            },
+            {
+              "id": "setup-repo",
+              "title": "저장소 기본 파일",
+              "status": "todo",
+              "checks": [
+                "`.gitignore`에 테스트 결과물(`playwright-report/`, `test-results/`, `coverage/`)을 더함",
+                "`README.md`: 무엇인지 두 줄, 실행 방법, 부품과 라이선스 표의 자리",
+                "`.nvmrc`(Node 26)와 `package.json`(`name`은 `dwg-viewer`, `license`는 `GPL-3.0-or-later`, `packageManager`에 pnpm 버전 고정)"
+              ]
+            },
+            {
+              "id": "setup-lint",
+              "title": "oxlint, Prettier, Vitest",
+              "status": "todo",
+              "checks": [
+                "`package.json`에서 템플릿의 ESLint 부품과 스크립트를 뺌",
+                "`.oxlintrc.json`, `.prettierrc.json`, `.prettierignore`는 `docs/spec/architecture.md`의 내용 그대로",
+                "Vitest와 Testing Library 설정(`src/test/setup.ts`)과 스모크 테스트 하나",
+                "스크립트: dev, build, preview, lint, format, format:check, test",
+                "`pnpm lint`, `pnpm format:check`, `pnpm exec tsc -b`, `pnpm test`, `pnpm build` 통과",
+                "페이지 폴더끼리 import하는 줄을 임시로 넣으면 린트 오류(확인 뒤 지움)"
+              ]
+            },
+            {
+              "id": "setup-ui",
+              "title": "shadcn 초기화, 색, 화면 폰트",
+              "status": "todo",
+              "checks": [
+                "초기화와 뒤처리는 `docs/spec/stack.md`의 \"shadcn 설정\" 순서대로. 여기서는 초기화만 하고 부품은 넣지 않음",
+                "`src/index.css`의 색 변수: 이름은 shadcn, 값은 `docs/spec/stack.md`의 \"색 이름\" 표",
+                "Pretendard 가변 폰트 파일과 OFL 전문을 앱에 넣고 밖의 주소에 걸지 않음. 받는 곳은 `docs/spec/stack.md`의 \"화면 폰트\"",
+                "기준 글자 크기(휴대폰 16px, PC 13px)와 줄 간격 1.6"
+              ]
+            },
+            {
+              "id": "setup-docs",
+              "title": "문서 맞춤",
+              "status": "todo",
+              "checks": [
+                "`AGENTS.md`의 명령 절을 실제 스크립트로 채움",
+                "설치한 부품의 버전을 `docs/spec/stack.md`의 버전 표에 더함",
+                "첫 화면 스크립트의 압축 크기와 첫 방문에서 화면 폰트가 바뀌는 시간을 `docs/plan/check-results.md`에 적음"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "drawing-font",
+          "title": "도면 폰트",
+          "optional": false,
+          "dependsOn": [
+            "setup"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/stack.md",
+            "docs/spec/engine.md",
+            "docs/spec/deploy.md"
+          ],
+          "steps": [
+            {
+              "id": "drawing-font-build",
+              "title": "전체 글리프 Noto Sans KR 만들기",
+              "status": "todo",
+              "checks": [
+                "원본, 굵기, 형식, 만드는 방법은 `docs/spec/stack.md`의 \"도면 폰트\"",
+                "만드는 스크립트를 `scripts/`에 둠",
+                "글자 목록을 읽어 한글 11,172자, 한자, 그 문서에 적힌 기호가 있는지 확인. 없는 글자는 `docs/spec/stack.md`에 적음",
+                "OFL 전문을 폰트 파일과 함께 둠"
+              ]
+            },
+            {
+              "id": "drawing-font-place",
+              "title": "앱에 넣기",
+              "status": "todo",
+              "checks": [
+                "`public/cad-data/fonts/`에 `noto-sans-kr.woff`와 `fonts.json`. `fonts.json`의 내용은 `docs/spec/engine.md`의 \"폰트 연결\"",
+                "폰트 파일 크기를 `docs/plan/check-results.md`에 적음"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "engine",
+          "title": "엔진 연결",
+          "optional": false,
+          "dependsOn": [
+            "drawing-font"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/engine.md",
+            "docs/spec/stack.md",
+            "docs/spec/architecture.md"
+          ],
+          "steps": [
+            {
+              "id": "engine-init",
+              "title": "초기화",
+              "status": "todo",
+              "checks": [
+                "엔진 부품을 `docs/spec/stack.md`의 버전으로 정확히 고정(`^` 없이)",
+                "워커 둘과 wasm을 `public/workers/`에 복사하는 스크립트. 원본 자리는 `docs/spec/engine.md`의 \"정적 파일\". `dev`와 `build` 앞에서 돌게 하고, 복사한 파일은 무시 목록에 넣음",
+                "초기화는 `docs/spec/engine.md`의 순서 그대로. 엔진의 툴바, 뷰 큐브, 명령줄이 보이지 않음",
+                "엔진은 도면을 열 때 `import()`로 불러옴. 첫 화면 묶음에 엔진이 없음",
+                "엔진에 기대는 코드는 `src/engine/`에만 있고 React를 import하지 않음"
+              ]
+            },
+            {
+              "id": "engine-open",
+              "title": "열기, 전체 보기, 캡처",
+              "status": "todo",
+              "checks": [
+                "시험용 화면 하나: 파일 고르기와 도면 영역만. 버튼은 작업 `spike-page`에서 더함",
+                "직접 만든 작은 DXF(`src/test/fixtures/`): 선, 레이어 2개, 한글, 드문 한글(됬, 똠), 한자, 기호(※, ㎡, φ, ±, Ø)",
+                "그 DXF가 열리고 전체 보기가 되며, 캡처에서 글자가 모두 보임",
+                "도면을 열 때까지의 네트워크 요청이 모두 같은 출처",
+                "Playwright 설정(`playwright.config.ts`, 테스트는 `e2e/`)과 그 DXF를 열어 캡처가 비어 있지 않은지 보는 테스트 하나(`pnpm test:e2e`). `AGENTS.md`의 명령 절에 더함",
+                "`samples/`에 실제 도면을 둠. 없으면 사용자에게 요청",
+                "(수동) `samples/`의 한글 도면이 열리고 깨진 글자가 없음",
+                "UCS 아이콘을 끄는 방법을 찾음. 없으면 그대로 두고 `docs/spec/engine.md`에 적음"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "spike-page",
+          "title": "시험 페이지",
+          "optional": false,
+          "dependsOn": [
+            "engine"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/engine.md",
+            "docs/spec/stack.md"
+          ],
+          "steps": [
+            {
+              "id": "spike-page-ui",
+              "title": "버튼과 표시",
+              "status": "todo",
+              "checks": [
+                "작업 `engine`의 시험용 화면에 버튼을 더함: 전체 보기, 배치 전환, 거리 측정, PNG 저장, 공유, 인쇄",
+                "걸린 시간(열기, 배치 전환)과 메모리를 화면에 표시",
+                "shadcn의 drawer와 toast를 넣고, 도면 위에 아래 시트와 토스트가 하나씩 뜸",
+                "PC에서 버튼이 모두 동작"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "offline",
+          "title": "오프라인 설정",
+          "optional": false,
+          "dependsOn": [
+            "spike-page"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/deploy.md",
+            "docs/spec/overview.md"
+          ],
+          "steps": [
+            {
+              "id": "offline-cache",
+              "title": "서비스 워커와 앱 정보 파일",
+              "status": "todo",
+              "checks": [
+                "서비스 워커가 앱, 엔진, wasm, 워커, 폰트를 미리 캐시. 설정은 `docs/spec/deploy.md`의 \"오프라인\"",
+                "앱 정보 파일의 이름은 `docs/spec/overview.md`의 앱 표시 이름. 이름과 아이콘에 AutoCAD, Autodesk, DWG가 없음",
+                "오프라인으로 바꾼 뒤에도 첫 화면과 도면이 열림",
+                "새 버전 알림이 뜨고 눌러야 교체됨",
+                "빌드한 앱의 네트워크 요청이 모두 같은 출처",
+                "오프라인 캐시 합계를 `docs/plan/check-results.md`에 적음"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "deploy",
+          "title": "배포",
+          "optional": false,
+          "dependsOn": [
+            "offline"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/deploy.md",
+            "docs/spec/stack.md"
+          ],
+          "steps": [
+            {
+              "id": "deploy-prepare",
+              "title": "배포 준비",
+              "status": "todo",
+              "checks": [
+                "모든 경로에 `X-Robots-Tag: noindex, nofollow` 헤더, 페이지에 같은 메타 태그. `robots.txt`로 막지 않음",
+                "README에 부품과 라이선스 표",
+                "배포 주소가 저장소의 어떤 파일에도 없음"
+              ]
+            },
+            {
+              "id": "deploy-run",
+              "title": "배포",
+              "status": "todo",
+              "checks": [
+                "(수동) 사용자가 Vercel에 로그인. 저장소 연결은 하지 않음",
+                "명령 도구로 배포. Vercel 프로젝트 이름은 저장소 이름과 다르게",
+                "(수동) 받은 주소가 휴대폰에서 열림",
+                "응답에 `X-Robots-Tag` 헤더가 있음"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "device-check",
+          "title": "실기기 확인",
+          "optional": false,
+          "dependsOn": [
+            "deploy"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/plan/plan.md",
+            "docs/plan/check-results.md"
+          ],
+          "steps": [
+            {
+              "id": "device-check-run",
+              "title": "안드로이드, 아이폰, PC에서 확인",
+              "status": "todo",
+              "checks": [
+                "(수동) 한글 표시: 평소 쓰는 도면에서 한글이 깨지는지 봄",
+                "(수동) 열기 시간을 잼. 기준은 1MB 이하 5초 안, 8MB 30초 안",
+                "(수동) 큰 도면: 탭이 꺼지지 않는 최대 파일 크기를 잼",
+                "(수동) 터치: 두 손가락 확대와 한 손가락 이동이 끊기는지 봄",
+                "(수동) 터치 측정: 화면을 눌러 거리 측정, 길게 눌러 끝점에 정확히 찍기가 되는지 봄",
+                "(수동) 측정 입력 패널: 도면 아래 막대 자리에 놓이는지, 측정을 시작하고 끝내는 순간 도면이 움직이는지 봄",
+                "(수동) PNG 저장: 4,000px과 8,000px 저장이 되는지 봄",
+                "(수동) 공유: 공유 창으로 PNG가 넘어가는지 봄",
+                "(수동) 인쇄: 인쇄 창이 열리고 도면이 흰 바탕에 나오는지 봄",
+                "(수동) 파일 선택: DWG를 고를 수 있는지 봄(아이폰에서 회색으로 막히는지)",
+                "(수동) 홈 화면 설치: 설치한 뒤 인터넷을 끄고 실행되는지 봄",
+                "(수동) 배치 전환: 가장 큰 도면에서 다시 그리기까지 걸리는 시간을 잼",
+                "(수동) 시트와 토스트: 도면 위에 가려지지 않고 뜨는지, 시트를 끌어내려 닫을 수 있는지, 시트가 열린 동안 뒤의 도면이 따라 움직이는지 봄"
+              ]
+            },
+            {
+              "id": "device-check-apply",
+              "title": "결과 반영",
+              "status": "todo",
+              "checks": [
+                "결과를 `docs/plan/check-results.md`의 표에 적음",
+                "기준에 못 미친 항목은 `docs/plan/plan.md`의 \"0단계 결과에 따른 분기\"대로 처리하고, 처리한 내용을 이 세부 단계의 `note`에 적음",
+                "큰 도면 경고 기준과 이미지 최대 크기를 `docs/spec/overview.md`의 비기능 요구에 숫자로 적음",
+                "측정 입력 패널의 자리(아래 막대 자리 또는 도면 위)를 `docs/spec/screens.md`에 적음",
+                "배치 전환이 1초를 넘으면 전환 중 표시를 넣기로 하고 작업 `layouts`의 확인 항목에 더함"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "title": "뷰어 기본",
+      "tasks": [
+        {
+          "id": "shell",
+          "title": "화면 틀과 공용 조각",
+          "optional": false,
+          "dependsOn": [
+            "device-check"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/screens.md",
+            "docs/spec/mockup.html",
+            "docs/spec/stack.md",
+            "docs/spec/architecture.md"
+          ],
+          "steps": [
+            {
+              "id": "shell-layout",
+              "title": "휴대폰 2단 구조와 PC 작업 공간",
+              "status": "todo",
+              "checks": [
+                "주 메뉴 2개(도면, 도구): 휴대폰은 아래 탭, PC는 왼쪽 목록 위의 전환",
+                "1024px에서 배치 전환, 1280px부터 오른쪽 패널 고정",
+                "360~1920px에서 가로 넘침 없음",
+                "넓은 터치 화면은 PC 배치에 44px 이상의 버튼과 행(`pointer: coarse`)"
+              ]
+            },
+            {
+              "id": "shell-ui",
+              "title": "겹쳐 뜨는 부품",
+              "status": "todo",
+              "checks": [
+                "`components/ui/`에 dialog, alert-dialog, drawer, popover, dropdown-menu, toast, button",
+                "크기, 모서리, 포커스 표시, 확인 창의 버튼 배치를 시안과 `docs/spec/screens.md`의 디자인 값에 맞춤",
+                "여섯 종류가 열리고 닫히며 포커스가 연 버튼으로 돌아옴. Esc로 닫힘",
+                "시트 위에 확인 창이 겹쳐 뜨고, 토스트가 다이얼로그에 가려지지 않음"
+              ]
+            },
+            {
+              "id": "shell-common",
+              "title": "공용 조각",
+              "status": "todo",
+              "checks": [
+                "`components/common/`: AppLayout, Sheet(휴대폰은 아래 시트, PC는 누른 자리 메뉴나 옆 패널), ConfirmDialog, ListRow, Tabs",
+                "밑줄 입력 칸, 회색 띠 전환, 밑줄 탭은 직접 만듦",
+                "휴대폰에서 누르는 영역 44px 이상, 글자 대비 4.5:1 이상"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "storage",
+          "title": "저장",
+          "optional": false,
+          "dependsOn": [
+            "device-check"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/storage.md",
+            "docs/spec/architecture.md"
+          ],
+          "steps": [
+            {
+              "id": "storage-db",
+              "title": "IndexedDB 구조",
+              "status": "todo",
+              "checks": [
+                "저장소와 필드는 `docs/spec/storage.md` 그대로(files, folders, annotations, blockNames, settings)",
+                "폴더 ID는 UUID, 도면 ID는 내용 해시, 기록마다 만든 시각과 고친 시각, 구조 버전",
+                "기록에서 Blob 필드만 빼면 그대로 JSON이 됨(백업 형식과 같은 모양)",
+                "저장 유지 요청(`navigator.storage.persist()`)"
+              ]
+            },
+            {
+              "id": "storage-services",
+              "title": "서비스와 쿼리",
+              "status": "todo",
+              "checks": [
+                "`services/storage/`의 `drawingService`, `folderService`, `settingService`와 `queries/`의 훅. 모양은 `docs/spec/architecture.md`의 \"조회와 변경\"",
+                "저장, 읽기, 삭제 테스트 통과",
+                "내용이 같은 파일을 다시 넣어도 기록이 늘지 않음",
+                "폴더를 지우면 안의 폴더와 도면, 그 도면의 마크업과 측정 기록이 한 트랜잭션에서 함께 지워짐"
+              ]
+            },
+            {
+              "id": "storage-tree",
+              "title": "폴더 트리 함수",
+              "status": "todo",
+              "checks": [
+                "`utils/folderTree.ts`: 경로, 안의 개수, 옮길 수 있는 위치, 이름 검사. 테스트 포함",
+                "폴더를 자기 자신이나 그 아래로 옮길 수 없음",
+                "같은 위치의 같은 이름, 빈 이름, 40자 초과를 막음"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "library",
+          "title": "도면 목록과 폴더",
+          "optional": false,
+          "dependsOn": [
+            "shell",
+            "storage"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/screens.md",
+            "docs/spec/features.md",
+            "docs/spec/storage.md",
+            "docs/spec/mockup.html"
+          ],
+          "steps": [
+            {
+              "id": "library-list",
+              "title": "목록과 파일 열기",
+              "status": "todo",
+              "checks": [
+                "파일 열기(여러 개), PC는 끌어다 놓기. 파일 선택 창에 형식 제한이 없고 확장자와 파일 머리글로 판별",
+                "행: 썸네일, 파일명, 크기와 날짜. 빈 상태, 저장 안내 한 줄, 열기 실패 표시",
+                "연 도면이 다시 실행해도 목록에 남음",
+                "이름 검색: 폴더와 무관하게 전체에서 찾고 폴더가 먼저",
+                "목록에서 삭제. 원본은 그대로"
+              ]
+            },
+            {
+              "id": "library-folders",
+              "title": "폴더",
+              "status": "todo",
+              "checks": [
+                "폴더와 최근 두 탭. 마지막으로 본 탭을 기억",
+                "폴더로 들어가기와 위치 줄. 폴더 위치는 주소에 있고 뷰어에서 돌아오면 같은 폴더가 보임",
+                "새 폴더와 이름 바꾸기(이름 한 칸짜리 창)",
+                "도면과 폴더 이동. 이동할 위치 목록에서 지금 위치는 표시만. \"새 폴더에 넣기\"",
+                "폴더 삭제 확인 창에 폴더 이름과 안의 폴더 수, 도면 수",
+                "폴더 안에서 연 도면이 그 폴더에 들어감",
+                "폴더에 넣은 도면과 같은 파일을 맨 위에서 다시 열면 새 항목이 생기지 않고 있던 도면이 열리며 어디에 있는지 토스트로 알림",
+                "최근 탭과 검색 결과에 폴더 경로. 폭이 모자라면 앞쪽만 줄임",
+                "키보드로 폴더에 들어가거나 올라가면 포커스가 위치 줄의 상위 폴더 버튼으로 감"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "viewer",
+          "title": "뷰어 틀",
+          "optional": false,
+          "dependsOn": [
+            "library"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/screens.md",
+            "docs/spec/engine.md",
+            "docs/spec/overview.md",
+            "docs/spec/mockup.html"
+          ],
+          "steps": [
+            {
+              "id": "viewer-frame",
+              "title": "캔버스와 막대",
+              "status": "todo",
+              "checks": [
+                "상태 4종: 도면 표시, 빈 상태, 읽는 중(진행률), 오류(상황, 이유, 해결)",
+                "휴대폰: 위 막대(뒤로, 파일명, 더 보기)와 아래 도구 막대. 막대가 도면을 덮지 않음",
+                "PC: 위 도구 막대와 아래 상태 줄(좌표, 배율). 단축키 F로 전체 보기",
+                "가로 모드: 도구 막대는 오른쪽에 세로로",
+                "전체 보기에서 도면이 막대에 가려지지 않음",
+                "기준 크기를 넘는 도면은 열기 전에 경고",
+                "시험 페이지를 지움"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "layers",
+          "title": "레이어",
+          "optional": false,
+          "dependsOn": [
+            "viewer"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/screens.md",
+            "docs/spec/engine.md"
+          ],
+          "steps": [
+            {
+              "id": "layers-panel",
+              "title": "레이어 목록",
+              "status": "todo",
+              "checks": [
+                "목록, 이름 검색, 전체 켜기와 끄기. PC는 옆 패널(단축키 L), 휴대폰은 시트",
+                "레이어 100개 도면에서 검색으로 찾아 끔"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "layouts",
+          "title": "모형/배치, 배경",
+          "optional": false,
+          "dependsOn": [
+            "viewer"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/screens.md",
+            "docs/spec/engine.md"
+          ],
+          "steps": [
+            {
+              "id": "layouts-switch",
+              "title": "배치 전환과 배경",
+              "status": "todo",
+              "checks": [
+                "배치 전환: 휴대폰은 위 막대 아래의 줄, PC는 아래 탭",
+                "양방향 전환 뒤 다시 그리기와 전체 보기",
+                "배치로 열린 도면을 모형으로 바꿨을 때 문자가 모두 보임",
+                "배경 세 가지(검정, 흰색, 흑백). 흰 배경에서 흰색 문자가 검정으로 보임"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "text-search",
+          "title": "문자 검색",
+          "optional": false,
+          "dependsOn": [
+            "viewer"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/engine.md",
+            "docs/spec/screens.md"
+          ],
+          "steps": [
+            {
+              "id": "text-search-find",
+              "title": "검색과 이동",
+              "status": "todo",
+              "checks": [
+                "문자 정규화 함수(`utils/searchText.ts`)와 테스트: 서식 코드와 공백 제거",
+                "결과 목록, 위치 이동, 일치한 글자 강조. PC는 Ctrl+F로 열고 Enter로 다음 결과",
+                "공백 섞인 문자(\"사 무 실\")를 찾음"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "measure",
+          "title": "측정",
+          "optional": false,
+          "dependsOn": [
+            "viewer"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/engine.md",
+            "docs/spec/screens.md"
+          ],
+          "steps": [
+            {
+              "id": "measure-basic",
+              "title": "거리와 면적",
+              "status": "todo",
+              "checks": [
+                "거리, 면적(㎡와 평), 객체 스냅. PC는 단축키 M으로 열고 Enter로 완료, Esc로 취소",
+                "단위 지정(기본 mm). 값은 좌표로 직접 계산해 도면 위에 크게 표시. PC는 ΔX, ΔY도 표시",
+                "거리와 면적 계산 함수 테스트",
+                "끝점에 붙어 측정되고 값이 mm로 표시됨",
+                "휴대폰은 엔진의 입력 패널을 한국어로 쓰고 명령 중 도구 막대를 숨김",
+                "측정 선택 화면에 \"측정값은 참고용\" 고지",
+                "(수동) 휴대폰에서 키보드 없이 면적 측정을 끝냄"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "drawing-info",
+          "title": "도면 정보",
+          "optional": false,
+          "dependsOn": [
+            "viewer"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/engine.md",
+            "docs/spec/screens.md"
+          ],
+          "steps": [
+            {
+              "id": "drawing-info-panel",
+              "title": "정보 패널",
+              "status": "todo",
+              "checks": [
+                "버전(형식 이름과 AutoCAD 연도), 단위, 객체 수, 배치, 폰트(대체 여부), Xref, 표시 못 한 객체",
+                "`constants/dwgFormat.ts`의 형식 표가 `docs/spec/screens.md`의 \"DWG 형식 표기\"와 같음",
+                "시험 도면의 값이 직접 센 값과 일치"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "export-image",
+          "title": "이미지 저장과 공유",
+          "optional": false,
+          "dependsOn": [
+            "viewer"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/engine.md",
+            "docs/spec/screens.md",
+            "docs/spec/features.md"
+          ],
+          "steps": [
+            {
+              "id": "export-image-save",
+              "title": "PNG, JPG 저장과 공유",
+              "status": "todo",
+              "checks": [
+                "PNG, JPG. 범위는 전체와 현재 화면. 해상도 선택",
+                "배경 선택(검정, 흰색, 흑백). 흰 배경 이미지에서 흰색 문자가 검정으로 보임",
+                "뷰어의 내보내기에서 형식을 누르면 기본값으로 바로 저장",
+                "공유가 되는 기기에서는 공유 창, 아니면 내려받기",
+                "같은 이름에 번호를 붙이는 함수(`utils/fileName.ts`)와 테스트"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "print",
+          "title": "인쇄",
+          "optional": false,
+          "dependsOn": [
+            "export-image"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/engine.md"
+          ],
+          "steps": [
+            {
+              "id": "print-run",
+              "title": "브라우저 인쇄",
+              "status": "todo",
+              "checks": [
+                "흑백으로 캡처해 인쇄 전용 영역에 넣고 브라우저 인쇄 창을 엶. PC는 Ctrl+P",
+                "인쇄 미리보기에 도면만 흰 바탕에 검정 선으로 나옴",
+                "캡처가 끝나면 보던 배경으로 돌아옴"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "settings-help",
+          "title": "설정, 도움말",
+          "optional": false,
+          "dependsOn": [
+            "library",
+            "viewer"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/screens.md",
+            "docs/spec/mockup.html"
+          ],
+          "steps": [
+            {
+              "id": "settings-help-settings",
+              "title": "설정",
+              "status": "todo",
+              "checks": [
+                "저장 공간(사용량)과 전체 삭제, 기본값(측정 단위, 배경색), 단축키(PC), 앱 정보(홈 화면에 추가, 소스 코드, 오픈소스 라이선스, 버전, 고지)",
+                "전체 삭제 뒤 목록이 비고 원본은 그대로"
+              ]
+            },
+            {
+              "id": "settings-help-help",
+              "title": "도움말과 낱말 설명",
+              "status": "todo",
+              "checks": [
+                "각 화면의 ? 버튼이 그 화면의 주제를 엶. 휴대폰은 시트, PC는 누른 자리의 창",
+                "전체 도움말(주제 목록)로 넘어감",
+                "낱말 설명(ⓘ)이 시트 위에서도 뜸",
+                "1단계 주제: 시작하기, 도면 보기, 측정과 마크업(측정 부분), 내보내기와 인쇄(이미지와 인쇄 부분), 알아둘 것, 용어. 문구는 `constants/help.ts`에 두고 실제 동작과 같게 씀"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "phase1-check",
+          "title": "1단계 마무리",
+          "optional": false,
+          "dependsOn": [
+            "layers",
+            "layouts",
+            "text-search",
+            "measure",
+            "drawing-info",
+            "print",
+            "settings-help"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/architecture.md",
+            "docs/spec/overview.md",
+            "docs/plan/plan.md"
+          ],
+          "steps": [
+            {
+              "id": "phase1-check-auto",
+              "title": "자동 확인",
+              "status": "todo",
+              "checks": [
+                "화면 흐름 테스트(Playwright): 열기 → 폴더로 이동 → 레이어 → 측정 → 저장",
+                "화면 폭 8가지(360, 390, 가로 모드, 768, 1024, 1280, 1440, 1920px)에서 넘침과 오류 없음",
+                "키보드만으로 주요 동작 가능. 포커스 표시, 아이콘 버튼의 이름, 상태 변화 알림",
+                "외부 주소 요청 0건",
+                "README에 \"코드를 나눈 기준과 이유\""
+              ]
+            },
+            {
+              "id": "phase1-check-device",
+              "title": "실기기 확인",
+              "status": "todo",
+              "checks": [
+                "(수동) 안드로이드, 아이폰, PC에서 1단계 기능을 써 봄"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "내보내기 확장과 편의",
+      "tasks": [
+        {
+          "id": "export-pdf",
+          "title": "PDF 저장",
+          "optional": false,
+          "dependsOn": [
+            "phase1-check"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/engine.md",
+            "docs/spec/screens.md"
+          ],
+          "steps": [
+            {
+              "id": "export-pdf-save",
+              "title": "벡터 PDF",
+              "status": "todo",
+              "checks": [
+                "PDF 플러그인은 쓸 때만 불러옴",
+                "문자는 외곽선(`textMode: 'vector'`). 컬러와 흑백",
+                "결과를 Blob으로 받아 저장과 공유",
+                "(수동) `samples/`의 도면에서 숫자 자간이 벌어지지 않음(예: \"150X150X3.2X6\")"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "export-dxf",
+          "title": "DXF 저장",
+          "optional": false,
+          "dependsOn": [
+            "phase1-check"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/engine.md"
+          ],
+          "steps": [
+            {
+              "id": "export-dxf-save",
+              "title": "R14 형식 DXF",
+              "status": "todo",
+              "checks": [
+                "R14 형식 DXF로 저장",
+                "다시 열어 원본과 같은 표시, 치수 개수 일치"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "export-area",
+          "title": "범위: 영역 지정",
+          "optional": false,
+          "dependsOn": [
+            "export-pdf"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/screens.md",
+            "docs/spec/engine.md"
+          ],
+          "steps": [
+            {
+              "id": "export-area-pick",
+              "title": "사각형으로 범위 고르기",
+              "status": "todo",
+              "checks": [
+                "도면에서 사각형으로 범위를 고름",
+                "고른 범위만 저장됨"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "export-sheets",
+          "title": "범위: 도곽별, 배치별",
+          "optional": false,
+          "dependsOn": [
+            "export-pdf"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/engine.md",
+            "docs/spec/screens.md"
+          ],
+          "steps": [
+            {
+              "id": "export-sheets-frame",
+              "title": "도곽 인식",
+              "status": "todo",
+              "checks": [
+                "도곽 인식 함수(`utils/sheetFrame.ts`)와 테스트",
+                "인식 결과를 확인하는 목록. 인식 실패 시 영역 지정으로 안내",
+                "(수동) 도곽 16장 도면에서 16장이 인식되고 장별 파일이 나옴"
+              ]
+            },
+            {
+              "id": "export-sheets-layout",
+              "title": "배치별",
+              "status": "todo",
+              "checks": [
+                "배치마다 한 장씩 나옴"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "batch",
+          "title": "선택 모드와 일괄 내보내기",
+          "optional": false,
+          "dependsOn": [
+            "export-pdf",
+            "export-dxf"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/screens.md",
+            "docs/spec/features.md",
+            "docs/spec/mockup.html"
+          ],
+          "steps": [
+            {
+              "id": "batch-select",
+              "title": "선택 모드",
+              "status": "todo",
+              "checks": [
+                "지금 보이는 목록의 도면만 고름. 폴더 행은 흐리게 하고 누를 수 없음",
+                "탭, 폴더 위치, 검색어를 바꿔 목록이 달라지면 안 보이게 된 도면의 선택이 풀림",
+                "고른 도면을 한꺼번에 삭제, 다른 폴더로 이동"
+              ]
+            },
+            {
+              "id": "batch-export",
+              "title": "일괄 내보내기",
+              "status": "todo",
+              "checks": [
+                "내보내기 옵션 화면: 대상 목록, 형식, 옵션",
+                "도면별 상태(대기, 변환 중, 완료, 실패)와 실패 사유, 다시 시도",
+                "ZIP 하나로 저장. 같은 이름에 번호",
+                "8개 중 1개가 실패해도 나머지는 완료",
+                "(수동) 휴대폰에서 ZIP이 저장되고 공유 창으로 넘어감"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "measure-more",
+          "title": "측정 추가",
+          "optional": false,
+          "dependsOn": [
+            "phase1-check"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/engine.md",
+            "docs/spec/screens.md"
+          ],
+          "steps": [
+            {
+              "id": "measure-more-kinds",
+              "title": "연속 거리, 각도, 좌표",
+              "status": "todo",
+              "checks": [
+                "연속 거리(구간별 길이와 합계), 각도, 좌표",
+                "(수동) 휴대폰에서 꺾인 경로의 길이 합계가 나옴"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tools",
+          "title": "도구",
+          "optional": false,
+          "dependsOn": [
+            "phase1-check"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/screens.md",
+            "docs/spec/features.md",
+            "docs/spec/mockup.html"
+          ],
+          "steps": [
+            {
+              "id": "tools-calc",
+              "title": "계산 도구",
+              "status": "todo",
+              "checks": [
+                "축척 계산, 단위 환산, 좌표 → 스크립트. 결과를 맨 위에 크게 표시하고 입력 즉시 갱신",
+                "계산 함수(`utils/scale.ts`, `utils/unit.ts`, `utils/script.ts`) 테스트 통과"
+              ]
+            },
+            {
+              "id": "tools-version",
+              "title": "DWG 버전",
+              "status": "todo",
+              "checks": [
+                "여러 파일의 버전을 한 번에 보는 화면. 형식 이름과 AutoCAD 연도를 함께 표시",
+                "도구 주제 도움말"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "open-more",
+          "title": "기기 폴더 열기, 공유로 받기",
+          "optional": false,
+          "dependsOn": [
+            "phase1-check"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/features.md",
+            "docs/spec/screens.md"
+          ],
+          "steps": [
+            {
+              "id": "open-more-folder",
+              "title": "기기 폴더 열기",
+              "status": "todo",
+              "checks": [
+                "되는 기기에서만 버튼 표시",
+                "고른 폴더와 같은 이름의 폴더가 생기고 하위 폴더 구조 그대로 들어감"
+              ]
+            },
+            {
+              "id": "open-more-share",
+              "title": "공유로 받기",
+              "status": "todo",
+              "checks": [
+                "안드로이드 공유 대상 등록. 받은 도면은 폴더 없이 들어감",
+                "(수동) 다른 앱에서 받은 도면을 공유로 보내면 열림. 안 되면 안내 문구로 대신함"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "backup",
+          "title": "백업 내보내기와 가져오기",
+          "optional": false,
+          "dependsOn": [
+            "batch"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/storage.md",
+            "docs/spec/screens.md"
+          ],
+          "steps": [
+            {
+              "id": "backup-format",
+              "title": "형식과 합치는 계획",
+              "status": "todo",
+              "checks": [
+                "`utils/backupFormat.ts`: 형식 검사, 가져올 때 합치는 계획 세우기. 테스트 포함",
+                "틀린 파일이나 더 높은 구조 버전은 아무것도 넣지 않고 거부",
+                "같은 백업을 두 번 가져와도 결과가 같음",
+                "일부만 든 백업도 같은 규칙으로 들어가고, 상위 폴더가 없는 폴더는 맨 위에 놓임"
+              ]
+            },
+            {
+              "id": "backup-export",
+              "title": "내보내기",
+              "status": "todo",
+              "checks": [
+                "설정의 \"백업 내보내기\": 범위(도면 파일까지, 목록만)와 예상 용량",
+                "도면을 하나씩 읽어 ZIP에 흘려 넣음. 원본 파일은 다시 압축하지 않음",
+                "마지막으로 백업한 날짜 표시",
+                "백업 코드는 쓸 때만 불러옴"
+              ]
+            },
+            {
+              "id": "backup-import",
+              "title": "가져오기",
+              "status": "todo",
+              "checks": [
+                "미리보기: 든 것, 새로 추가되는 것, 이미 있는 것, 필요한 공간과 남은 공간",
+                "목록만 가져온 도면은 \"파일 필요\" 행. 원본 파일을 고르면 보통 도면이 됨",
+                "빈 브라우저에서 가져와 폴더와 도면이 같음",
+                "(수동) 휴대폰에서 만든 백업 파일을 PC에서 가져옴"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "phase2-check",
+          "title": "2단계 마무리",
+          "optional": false,
+          "dependsOn": [
+            "export-area",
+            "export-sheets",
+            "batch",
+            "measure-more",
+            "tools",
+            "open-more",
+            "backup"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/architecture.md",
+            "docs/plan/plan.md"
+          ],
+          "steps": [
+            {
+              "id": "phase2-check-auto",
+              "title": "자동 확인",
+              "status": "todo",
+              "checks": [
+                "화면 흐름 테스트에 PDF와 DXF 저장, 일괄 내보내기, 백업 내보냈다 가져오기 추가",
+                "화면 폭 8가지에서 넘침과 오류 없음. 외부 주소 요청 0건",
+                "도움말 주제(내보내기와 인쇄, 도구, 알아둘 것)가 2단계 기능과 같음"
+              ]
+            },
+            {
+              "id": "phase2-check-device",
+              "title": "실기기 확인",
+              "status": "todo",
+              "checks": [
+                "(수동) PDF와 DXF를 실제 캐드와 프린터로 확인",
+                "(수동) 안드로이드, 아이폰, PC에서 2단계 기능을 써 봄",
+                "(수동) 수량산출을 진행할지 사용자가 정함",
+                "진행하면 `qty-` 작업 셋의 `optional`을 `false`로 바꾸고 작업 `phase3-check`의 `dependsOn`에 `qty-export`를 더함",
+                "진행하지 않으면 `qty-` 작업 셋과 스펙의 수량산출을 같은 변경에서 지움"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "수량산출, 도면 검사, 마크업",
+      "tasks": [
+        {
+          "id": "qty-extract",
+          "title": "수량산출 추출",
+          "optional": true,
+          "dependsOn": [
+            "phase2-check"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/features.md",
+            "docs/spec/engine.md",
+            "docs/spec/screens.md"
+          ],
+          "steps": [
+            {
+              "id": "qty-extract-utils",
+              "title": "추출 함수",
+              "status": "todo",
+              "checks": [
+                "블록, 길이/면적, 좌표, 문자 추출 함수(`utils/takeoff/`)와 테스트. 모형 공간 기준, 중첩 블록과 Xref 제외",
+                "해치의 면적을 읽는 방법을 찾음. 읽을 수 없으면 `docs/spec/features.md`의 길이, 면적에서 해치를 뺌",
+                "(수동) 도면 속 일람표와 블록 수량이 일치하는 도면 1개 이상"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "qty-screen",
+          "title": "수량산출 화면",
+          "optional": true,
+          "dependsOn": [
+            "qty-extract"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/screens.md",
+            "docs/spec/storage.md",
+            "docs/spec/mockup.html"
+          ],
+          "steps": [
+            {
+              "id": "qty-screen-tables",
+              "title": "탭과 표",
+              "status": "todo",
+              "checks": [
+                "탭(블록, 길이/면적, 문자, 좌표), 표, 고른 탭의 합계, 기준 한 줄",
+                "익명 블록과 자동 이름 블록에 이름 지정. 붙인 이름이 다시 열어도 남음",
+                "백업 형식에 블록 이름을 넣고 구조 버전을 올림. 내보냈다 가져와도 남음",
+                "수량산출 주제 도움말"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "qty-export",
+          "title": "CSV, 엑셀 저장",
+          "optional": true,
+          "dependsOn": [
+            "qty-screen"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/screens.md",
+            "docs/spec/stack.md"
+          ],
+          "steps": [
+            {
+              "id": "qty-export-files",
+              "title": "CSV와 XLSX",
+              "status": "todo",
+              "checks": [
+                "CSV와 XLSX(`write-excel-file`) 쓰기. 엑셀 부품은 쓸 때만 불러옴",
+                "(수동) 엑셀에서 한글이 깨지지 않게 열림"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "audit",
+          "title": "도면 검사",
+          "optional": false,
+          "dependsOn": [
+            "phase2-check"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/features.md",
+            "docs/spec/engine.md"
+          ],
+          "steps": [
+            {
+              "id": "audit-check",
+              "title": "검사 항목",
+              "status": "todo",
+              "checks": [
+                "폰트 대체, Xref 누락, 표시 못 한 객체, 미사용 레이어, 0 레이어 객체, 익명 블록",
+                "검사 함수(`utils/drawingCheck.ts`)와 테스트",
+                "시험 도면의 결과가 직접 센 값과 일치"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "markup",
+          "title": "마크업",
+          "optional": false,
+          "dependsOn": [
+            "phase2-check"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/engine.md",
+            "docs/spec/storage.md",
+            "docs/spec/screens.md"
+          ],
+          "steps": [
+            {
+              "id": "markup-draw",
+              "title": "그리기",
+              "status": "todo",
+              "checks": [
+                "구름, 화살표, 문자, 사각형, 원, 형광펜",
+                "표시 전환, 모두 지우기",
+                "마크업 중에 지시문과 취소, 확인이 항상 보임"
+              ]
+            },
+            {
+              "id": "markup-store",
+              "title": "저장과 복원",
+              "status": "todo",
+              "checks": [
+                "마크업과 측정 기록을 도면별로 저장(`services/storage/annotation.ts`의 `annotationService`)",
+                "앱을 닫았다 열어도 마크업과 측정 기록이 남음",
+                "원본 파일의 해시가 바뀌지 않음",
+                "백업 형식에 마크업과 측정 기록을 넣고 구조 버전을 올림. 내보냈다 다른 브라우저에서 가져와도 남음",
+                "백업 가져오기의 미리보기에 마크업이 바뀌는 도면 수와 \"기기 것을 그대로 두는 선택\"을 더함",
+                "측정과 마크업 주제 도움말"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "markup-export",
+          "title": "마크업 포함 내보내기",
+          "optional": false,
+          "dependsOn": [
+            "markup"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/engine.md",
+            "docs/spec/features.md"
+          ],
+          "steps": [
+            {
+              "id": "markup-export-out",
+              "title": "결과에 마크업 넣기",
+              "status": "todo",
+              "checks": [
+                "이미지, PDF, 인쇄에 마크업과 측정 표시를 넣음",
+                "내보낸 결과에 마크업이 보임"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "phase3-check",
+          "title": "3단계 마무리",
+          "optional": false,
+          "dependsOn": [
+            "audit",
+            "markup-export"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/plan/plan.md"
+          ],
+          "steps": [
+            {
+              "id": "phase3-check-device",
+              "title": "실기기 확인",
+              "status": "todo",
+              "checks": [
+                "(수동) 안드로이드, 아이폰, PC에서 3단계 기능을 써 봄",
+                "(수동) 수량산출을 진행했다면 결과를 실제 물량과 대조"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "실험 기능",
+      "tasks": [
+        {
+          "id": "phase4-plan",
+          "title": "실험 기능 정하기",
+          "optional": false,
+          "dependsOn": [
+            "phase3-check"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/features.md",
+            "docs/plan/plan.md"
+          ],
+          "steps": [
+            {
+              "id": "phase4-plan-pick",
+              "title": "시험할 것 정하기",
+              "status": "todo",
+              "checks": [
+                "(수동) 실험 기능 넷(도면 비교, PDF → DXF, DWG 하위 버전 저장, 도면 내 문자로 파일 찾기) 가운데 시험할 것을 사용자가 정함",
+                "시험할 작업은 `optional`을 `false`로 바꾸고 작업 `finish`의 `dependsOn`에 더함",
+                "시험하지 않는 작업은 작업 파일과 `docs/spec/features.md`에서 같은 변경으로 지움"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "compare",
+          "title": "도면 비교",
+          "optional": true,
+          "dependsOn": [
+            "phase4-plan"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/features.md",
+            "docs/spec/engine.md"
+          ],
+          "steps": [
+            {
+              "id": "compare-trial",
+              "title": "시험",
+              "status": "todo",
+              "checks": [
+                "실제 도면 두 판으로 엔진의 비교 부품을 실행",
+                "통과 조건: 추가된 것과 삭제된 것이 맞게 표시됨",
+                "통과하지 못하면 여기서 끝내고 `docs/spec/features.md`에서 지움"
+              ]
+            },
+            {
+              "id": "compare-build",
+              "title": "통과하면 만들기",
+              "status": "todo",
+              "checks": [
+                "도구에서 두 도면을 골라 겹쳐 보고, 추가된 것과 삭제된 것을 구분해 표시",
+                "화면과 확인 항목은 시험 결과를 보고 정해 이 세부 단계에 더한 뒤 시작"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pdf-to-dxf",
+          "title": "PDF → DXF",
+          "optional": true,
+          "dependsOn": [
+            "phase4-plan"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/features.md",
+            "docs/spec/engine.md"
+          ],
+          "steps": [
+            {
+              "id": "pdf-to-dxf-trial",
+              "title": "시험",
+              "status": "todo",
+              "checks": [
+                "벡터 PDF 3개로 엔진의 PDF 가져오기를 실행",
+                "통과 조건: 선과 문자로 변환됨",
+                "통과하지 못하면 여기서 끝내고 `docs/spec/features.md`에서 지움"
+              ]
+            },
+            {
+              "id": "pdf-to-dxf-build",
+              "title": "통과하면 만들기",
+              "status": "todo",
+              "checks": [
+                "도구에서 PDF를 고르면 도면 객체로 바꿔 DXF로 저장",
+                "화면과 확인 항목은 시험 결과를 보고 정해 이 세부 단계에 더한 뒤 시작"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "dwg-downgrade",
+          "title": "DWG 하위 버전 저장",
+          "optional": true,
+          "dependsOn": [
+            "phase4-plan"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/features.md",
+            "docs/spec/engine.md",
+            "docs/spec/screens.md"
+          ],
+          "steps": [
+            {
+              "id": "dwg-downgrade-trial",
+              "title": "시험",
+              "status": "todo",
+              "checks": [
+                "연 파일보다 낮은 형식(2007 이상)으로 다시 저장",
+                "(수동) 통과 조건: 저장한 파일이 실제 캐드에서 열림",
+                "통과하지 못하면 여기서 끝내고 `docs/spec/features.md`에서 지움"
+              ]
+            },
+            {
+              "id": "dwg-downgrade-build",
+              "title": "통과하면 만들기",
+              "status": "todo",
+              "checks": [
+                "형식 목록의 규칙은 `docs/spec/screens.md`의 \"도구와 설정\". 저장이 오래 걸리므로 진행 표시를 둠",
+                "화면과 확인 항목은 시험 결과를 보고 정해 이 세부 단계에 더한 뒤 시작"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "text-index",
+          "title": "도면 내 문자로 파일 찾기",
+          "optional": true,
+          "dependsOn": [
+            "phase4-plan"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/spec/features.md",
+            "docs/spec/storage.md"
+          ],
+          "steps": [
+            {
+              "id": "text-index-trial",
+              "title": "시험",
+              "status": "todo",
+              "checks": [
+                "목록의 모든 도면에서 문자 색인을 만들고 저장 용량을 잼",
+                "(수동) 통과 조건: 잰 용량을 보고 사용자가 넣기로 함",
+                "통과하지 못하면 여기서 끝내고 `docs/spec/features.md`에서 지움"
+              ]
+            },
+            {
+              "id": "text-index-build",
+              "title": "통과하면 만들기",
+              "status": "todo",
+              "checks": [
+                "도면 목록의 검색에서 도면 안의 문자도 찾음",
+                "색인을 백업 형식에 넣을지 정해 `docs/spec/storage.md`에 적음",
+                "화면과 확인 항목은 시험 결과를 보고 정해 이 세부 단계에 더한 뒤 시작"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "finish",
+          "title": "지시 파일 정리와 커밋",
+          "optional": false,
+          "dependsOn": [
+            "phase4-plan"
+          ],
+          "status": "todo",
+          "spec": [
+            "AGENTS.md",
+            "docs/plan/plan.md"
+          ],
+          "steps": [
+            {
+              "id": "finish-agents",
+              "title": "지시 파일 정리",
+              "status": "todo",
+              "checks": [
+                "시험하기로 한 실험 기능 작업이 모두 `done`",
+                "(수동) 사용자가 `AGENTS.md`의 불필요한 내용을 지우고 지금 코드에 맞게 고침. 이전 자료 절도 지움",
+                "(수동) 사용자가 `AGENTS.md`와 `CLAUDE.md`를 커밋"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "로그인과 클라우드 저장",
+      "tasks": [
+        {
+          "id": "cloud-backup",
+          "title": "로그인과 클라우드 저장",
+          "optional": true,
+          "dependsOn": [
+            "backup",
+            "finish"
+          ],
+          "status": "todo",
+          "spec": [
+            "docs/plan/plan.md",
+            "docs/spec/storage.md"
+          ],
+          "steps": [
+            {
+              "id": "cloud-backup-scope",
+              "title": "범위 정하기",
+              "status": "todo",
+              "checks": [
+                "로그인 방식, 본인 것만 읽는 접근 규칙, 서버가 멈췄을 때의 동작, 화면의 \"업로드 없음\" 문구를 정해 스펙에 적음",
+                "로그인하면 누를 때만 백업을 서버에 올리고 가져옴. 합치는 규칙은 백업 가져오기와 같음",
+                "로그인하지 않으면 지금과 똑같이 동작"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
