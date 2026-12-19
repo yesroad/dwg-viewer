@@ -1,4 +1,4 @@
-import { AcApDocManager } from '@mlightcad/cad-simple-viewer'
+import { AcApDocManager, AcEdCorsorType } from '@mlightcad/cad-simple-viewer'
 import { AcTrLineMaterialManager } from '@mlightcad/three-renderer'
 import { DRAW_TIMEOUT_MS } from '@/constants/limits'
 
@@ -34,9 +34,12 @@ export function releaseGeometries(): void {
 }
 
 export async function waitUntilDrawn(): Promise<void> {
-  const isDrawn = await AcApDocManager.instance.curView.waitUntilIdle(DRAW_TIMEOUT_MS)
+  const { curView } = AcApDocManager.instance
+  const isDrawn = await curView.waitUntilIdle(DRAW_TIMEOUT_MS)
   if (!isDrawn) throw new Error(`${DRAW_TIMEOUT_MS / 60_000}분 안에 도면을 다 그리지 못함`)
   relinkLinetypeZoom()
+  // 도면을 열거나 배치를 바꿀 때마다 커서가 화살표로 돌아가는 문제
+  curView.setCursor(AcEdCorsorType.Grab)
   // 처리가 끝난 객체가 화면에 나오는 다음 프레임까지 대기
   await new Promise(requestAnimationFrame)
 }

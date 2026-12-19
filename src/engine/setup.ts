@@ -9,6 +9,7 @@ import {
 import { AcDbDatabaseConverterManager, AcDbFileType } from '@mlightcad/data-model'
 import { AcDbLibreDwgConverter } from '@mlightcad/libredwg-converter'
 import { AcTrMTextRenderer } from '@mlightcad/three-renderer'
+import { setupNavigation } from './navigation'
 import './engine.css'
 
 const PARSER_WORKER_URL = `/workers/${LIBREDWG_PARSER_WORKER_FILE}`
@@ -52,7 +53,9 @@ async function createEngine(): Promise<AcApDocManager> {
     notificationCenter: false,
     builtinOpenFileDialog: false,
     openFileProgressShowBrand: false,
+    entityHoverEnabled: false,
   })
+  setupNavigation(host)
   await AcTrMTextRenderer.getInstance().setDefaultFonts([DRAWING_FONT])
   return AcApDocManager.instance
 }

@@ -143,6 +143,14 @@ await docManager.curView.waitUntilIdle()
 - 다시 그리기에 명령 `regen`은 쓰지 않음. 일을 시작하기 전에 끝난 것으로 답해서 기다릴 수 없음
 - 문자 검색은 직접 만듦. 모형 공간을 돌며 `textString ?? contents ?? text`를 읽고, MTEXT 서식 코드(`{\fGulim|b0|i0|c129|p50;...}`)와 공백을 지운 뒤 비교, `geometricExtents`로 이동. 글자 사이에 공백을 넣은 문자("사 무 실")가 흔함. 엔진의 `find` 명령은 엔진 패널에 묶여 있어 쓰지 않음
 
+## 이동과 확대
+
+- 엔진의 기본은 왼쪽 버튼으로 끌면 선택 상자를 그리는 방식. 앱은 끌면 늘 이동으로 바꿔 씀(`src/engine/navigation.ts`)
+- 이동 방식(`curView.mode = AcEdViewMode.PAN`)은 누르는 순간마다 정함. 도면을 열거나 배치를 바꿀 때, 측정을 시작할 때 엔진이 선택 방식으로 되돌림
+- 측정 중에 끈 뒤의 `click`은 막음. 막지 않으면 손을 뗀 자리에 점이 찍힘
+- 두 손가락 확대의 속도(`zoomSpeed`)는 1. 엔진은 휠에 맞춘 5를 손가락에도 써서, 2배로 벌리면 32배로 커짐
+- 객체 선택과 마우스를 올렸을 때의 강조(`entityHoverEnabled`)는 끔. 휴대폰에서 길게 눌러 끌 때의 선택 상자도 끔
+
 ## 측정과 마크업
 
 - 명령 실행: `await docManager.executeCommandString('measuredistance' | 'measurearea' | 'markuprect' | 'markupcloud' ...)`. 점을 다 찍거나 취소하면 끝남. `sendStringToExecute`는 끝나는 때를 알려 주지 않음

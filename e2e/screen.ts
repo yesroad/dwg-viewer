@@ -1,0 +1,41 @@
+import type { Page } from '@playwright/test'
+
+export async function openFixture(page: Page, fileName: string) {
+  await page.goto('/spike')
+  await page.getByLabel('파일 열기').setInputFiles(`src/test/fixtures/${fileName}`)
+}
+
+// 시험 도면의 선은 빨간색, 문자는 노란색, 그러데이션은 회색에서 흰색. 가장자리 처리로 색이 옅어져 값 대신 비율로 구분
+export async function readPixels(page: Page, png: Buffer) {
+  return page.evaluate(async (base64) => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob())
+    const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+    context.drawImage(image, 0, 0)
+    const { data } = context.getImageData(0, 0, image.width, image.height)
+    const pixels = {
+      background: data.slice(0, 3).join(),
+      line: 0,
+      text: 0,
+      gradient: 0,
+      left: image.width,
+      top: image.height,
+    }
+    for (let i = 0; i < data.length; i += 4) {
+      const red = data[i]
+      if (red > 100 && red < 240 && data[i + 2] >= red) pixels.gradient += 1
+      if (red < 60 || data[i + 2] > red / 2) continue
+      if (data[i + 1] > red / 2) {
+        pixels.text += 1
+        continue
+      }
+      pixels.line += 1
+      pixels.left = Math.min(pixels.left, (i / 4) % image.width)
+      pixels.top = Math.min(pixels.top, Math.floor(i / 4 / image.width))
+    }
+    return pixels
+  }, png.toString('base64'))
+}
+
+export async function readScreen(page: Page) {
+  return readPixels(page, await page.locator('canvas').first().screenshot())
+}
