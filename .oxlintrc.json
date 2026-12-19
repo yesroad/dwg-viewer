@@ -62,7 +62,9 @@
                   "@/pages/tools",
                   "@/pages/tools/**",
                   "@/pages/not-found",
-                  "@/pages/not-found/**"
+                  "@/pages/not-found/**",
+                  "@/pages/spike",
+                  "@/pages/spike/**"
                 ],
                 "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로"
               }
@@ -90,7 +92,9 @@
                   "@/pages/tools",
                   "@/pages/tools/**",
                   "@/pages/not-found",
-                  "@/pages/not-found/**"
+                  "@/pages/not-found/**",
+                  "@/pages/spike",
+                  "@/pages/spike/**"
                 ],
                 "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로"
               }
@@ -118,7 +122,9 @@
                   "@/pages/tools",
                   "@/pages/tools/**",
                   "@/pages/not-found",
-                  "@/pages/not-found/**"
+                  "@/pages/not-found/**",
+                  "@/pages/spike",
+                  "@/pages/spike/**"
                 ],
                 "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로"
               }
@@ -146,7 +152,9 @@
                   "@/pages/tools",
                   "@/pages/tools/**",
                   "@/pages/not-found",
-                  "@/pages/not-found/**"
+                  "@/pages/not-found/**",
+                  "@/pages/spike",
+                  "@/pages/spike/**"
                 ],
                 "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로"
               }
@@ -174,7 +182,9 @@
                   "@/pages/takeoff",
                   "@/pages/takeoff/**",
                   "@/pages/not-found",
-                  "@/pages/not-found/**"
+                  "@/pages/not-found/**",
+                  "@/pages/spike",
+                  "@/pages/spike/**"
                 ],
                 "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로"
               }
@@ -202,7 +212,39 @@
                   "@/pages/takeoff",
                   "@/pages/takeoff/**",
                   "@/pages/tools",
-                  "@/pages/tools/**"
+                  "@/pages/tools/**",
+                  "@/pages/spike",
+                  "@/pages/spike/**"
+                ],
+                "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/pages/spike/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" },
+              {
+                "group": [
+                  "@/pages/library",
+                  "@/pages/library/**",
+                  "@/pages/viewer",
+                  "@/pages/viewer/**",
+                  "@/pages/export",
+                  "@/pages/export/**",
+                  "@/pages/takeoff",
+                  "@/pages/takeoff/**",
+                  "@/pages/tools",
+                  "@/pages/tools/**",
+                  "@/pages/not-found",
+                  "@/pages/not-found/**"
                 ],
                 "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로"
               }

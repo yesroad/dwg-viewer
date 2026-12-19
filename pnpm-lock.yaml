@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  '@mlightcad/common': 1.16.26
+  '@mlightcad/geometry-engine': 3.16.26
+  '@mlightcad/graphic-interface': 3.16.26
+
 importers:
 
   .:
@@ -11,6 +16,18 @@ importers:
       '@base-ui/react':
         specifier: ^1.9.0
         version: 1.9.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@mlightcad/cad-simple-viewer':
+        specifier: 1.8.8
+        version: 1.8.8(@mlightcad/data-model@1.16.21)(@mlightcad/mtext-parser@1.5.8)(@mlightcad/mtext-renderer@0.13.17(@mlightcad/mtext-parser@1.5.8)(three@0.186.1))(@mlightcad/three-renderer@1.8.8(@mlightcad/data-model@1.16.21)(@mlightcad/mtext-parser@1.5.8)(@mlightcad/mtext-renderer@0.13.17(@mlightcad/mtext-parser@1.5.8)(three@0.186.1))(@velipso/polybool@1.1.1)(three@0.186.1))(lodash-es@4.17.21)(three@0.186.1)
+      '@mlightcad/data-model':
+        specifier: 1.16.21
+        version: 1.16.21
+      '@mlightcad/libredwg-converter':
+        specifier: 3.16.21
+        version: 3.16.21(@mlightcad/data-model@1.16.21)
+      '@mlightcad/three-renderer':
+        specifier: 1.8.8
+        version: 1.8.8(@mlightcad/data-model@1.16.21)(@mlightcad/mtext-parser@1.5.8)(@mlightcad/mtext-renderer@0.13.17(@mlightcad/mtext-parser@1.5.8)(three@0.186.1))(@velipso/polybool@1.1.1)(three@0.186.1)
       '@phosphor-icons/react':
         specifier: ^2.1.10
         version: 2.1.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -36,6 +53,9 @@ importers:
         specifier: ^1.5.0
         version: 1.5.0
     devDependencies:
+      '@playwright/test':
+        specifier: ^1.66.1
+        version: 1.66.1
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0))
@@ -300,6 +320,67 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
+  '@lukeed/csprng@1.1.0':
+    resolution: {integrity: sha512-Z7C/xXCiGWsg0KuKsHTKJxbWhpI3Vs5GwLfOean7MGyVFGqdRgBbAjOCh6u4bbjPc/8MJ2pZmK/0DLdCbivLDA==}
+    engines: {node: '>=8'}
+
+  '@mlightcad/cad-simple-viewer@1.8.8':
+    resolution: {integrity: sha512-PfFzJg9f6oFywrMIHW6gqxozhpf4PADwdUNR+W6MsrpcQP8fvM/luOSweAtNH0kEIU9K3POVLXXx+fes5XnUhA==}
+    peerDependencies:
+      '@mlightcad/data-model': 1.16.21
+      '@mlightcad/mtext-parser': 1.5.8
+      '@mlightcad/mtext-renderer': 0.13.17
+      '@mlightcad/three-renderer': ^1.8.8
+      lodash-es: 4.17.21
+      three: ^0.186.1
+
+  '@mlightcad/common@1.16.26':
+    resolution: {integrity: sha512-cWbXW1lk7M1qD6sYc7Df70XVQFFIGPZzdR+FfwXBqY/f2YyurDos0GUtE0ssArIFVjIqdy/gZDY3Dok0lk9AKw==}
+
+  '@mlightcad/data-model@1.16.21':
+    resolution: {integrity: sha512-2LyCf/OwIsmDnd4gsZKotttKt5De4tqayxs0j5medHblpcTJPUROWl+uYNKkfrPfXfT5eH71W55EzzHYya5Ocw==}
+
+  '@mlightcad/geometry-engine@3.16.26':
+    resolution: {integrity: sha512-LmNpuR0xfaItPz2FZrIB+YsS+Hn5Atv71YswnvXAHW50CoEE/krruErRimhZH+mT+gvxg+O/qZd+S+ZHhOghbw==}
+    peerDependencies:
+      '@mlightcad/common': 1.16.26
+
+  '@mlightcad/graphic-interface@3.16.26':
+    resolution: {integrity: sha512-xvwnu8N/l2o0w7ka3yRR1+uCPe57w/Hz+LpcOMlSVGdyyiP2gp///4s0oyPjZeFCO4da6yHuMgOfGRkXaNGWuA==}
+    peerDependencies:
+      '@mlightcad/common': 1.16.26
+      '@mlightcad/geometry-engine': 3.16.26
+
+  '@mlightcad/libredwg-converter@3.16.21':
+    resolution: {integrity: sha512-Czu7LAkBN7aPZMlKInC0ODjAwiXy8h6kFa36sk73kr4StwDaTctE6cMaEZbBFjiBE8GhaX/DtuswBfVNi9f56Q==}
+    peerDependencies:
+      '@mlightcad/data-model': ^1.16.21
+
+  '@mlightcad/libredwg-web@0.9.11':
+    resolution: {integrity: sha512-Dc7RRotH3am4V0f+1yAbpZgZNEd9W6yVWy3dgLCJI+f7q60w2nNrqqczGYhSX5YQ+5SLMti8cg6HyKCFYRr9ag==}
+    engines: {node: '>=20'}
+
+  '@mlightcad/mtext-parser@1.5.8':
+    resolution: {integrity: sha512-aXSSSnYm0+aUGlEkYsKGWpmddd/I5zlT+fbTGWubGkXkUT6P5qbE080FGcRlGUHPdD+9zJS0UF1lE0UBL4Kg6g==}
+
+  '@mlightcad/mtext-renderer@0.13.17':
+    resolution: {integrity: sha512-VWrMwi4Q9auzzFk0OHUIVtJpei+jMRCipYrf7O5yhUaxKBMs1IJA3T1jQM2XSPrT/zx2J2vMQ9qIFBtbdkIEgA==}
+    peerDependencies:
+      '@mlightcad/mtext-parser': ^1.5.8
+      three: '>=0.185.1'
+
+  '@mlightcad/shx-parser@1.4.6':
+    resolution: {integrity: sha512-zwLVdRAUIH+Ud4/r695XhdRYLoPKhek0wXp/Cc+sDotXAHtDQFb5JcDqrmREtAW8viNPPgP6Y/LB00VjxR77AQ==}
+
+  '@mlightcad/three-renderer@1.8.8':
+    resolution: {integrity: sha512-qAX3E92axVSvXcU/f2YJDEfnrJo3YSVlm0F8QREySEbbLlda/BQLuDFzHCLuOMobj/aR4eqqx+cMGpLCvQcSiw==}
+    peerDependencies:
+      '@mlightcad/data-model': 1.16.21
+      '@mlightcad/mtext-parser': 1.5.8
+      '@mlightcad/mtext-renderer': 0.13.17
+      '@velipso/polybool': ^1.1.1
+      three: ^0.186.1
+
   '@modelcontextprotocol/core@2.6.0':
     resolution: {integrity: sha512-FQ6rdYfD52Nn+wQCUYi+QpHNvFfiBobEcWyUYsWCo4gbmwHoaDwaTTjRQccRW7d4MtfQgdG1JlNlkGh5OzR5bA==}
     engines: {node: '>=20'}
@@ -455,6 +536,11 @@ packages:
     peerDependencies:
       react: '>= 16.8'
       react-dom: '>= 16.8'
+
+  '@playwright/test@1.66.1':
+    resolution: {integrity: sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   '@remix-run/route-pattern@0.22.1':
     resolution: {integrity: sha512-czdGJWh09Lapvcqt7Vb09KlrU2PhRJ8xQaI+AItTuD9aDJ5MAgxnS38lnys6Ll+6RJEqPiaUqTwIQhVLwFvv+w==}
@@ -851,6 +937,9 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@velipso/polybool@1.1.1':
+    resolution: {integrity: sha512-HlWrm/wloLkUDHPQ1AgUdXysKL3y+rqV94udU5CVTtEPci5v6WjEfozNJTOOSwCsz50ySIxJK4gABqfbx1sD7A==}
+
   '@vitejs/plugin-react@6.3.1':
     resolution: {integrity: sha512-kYc/mQZ8hnpFXNJXdrbm6kUbLya+V+Q5o3V2j06tR+4lVSyY9Pgx0eBw+eYTVseNUiMY2hr/3PM/EHVOYNKuHw==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -1106,6 +1195,15 @@ packages:
   electron-to-chromium@1.5.513:
     resolution: {integrity: sha512-JVZ/CPo464h3W7kSoNzxEa4ddkBcHN+7g7Fb0TggXL/pWBDrAVqs01AH3eYrvUIsRxARl05Y2C42QYVVqFgYvA==}
 
+  emf-converter@5.0.18:
+    resolution: {integrity: sha512-UEFMOxJt/wsKhysfAvsge6atYq3aq/PANW4iL1hHP6gkFaWaI2qliRowYrGjZG5uRQcKbULRkttzJeS8FMq96A==}
+    hasBin: true
+    peerDependencies:
+      '@napi-rs/canvas': ^1.0.9
+    peerDependenciesMeta:
+      '@napi-rs/canvas':
+        optional: true
+
   emoji-regex@10.6.0:
     resolution: {integrity: sha512-toUI84YS5YmxW219erniWD0CIVOo46xGKColeNQRgOzDorgBi1v4D71/OFzgD9GO2UGKIv1C3Sp8DAn0+j5w7A==}
 
@@ -1236,6 +1334,13 @@ packages:
   human-signals@8.0.1:
     resolution: {integrity: sha512-eKCa6bwnJhvxj14kZk5NCPc6Hb6BdsU9DZcOnmQKSnO1VKrfV0zCvtttPZUsBvjmNDn8rpcJfpwSYnHBjc95MQ==}
     engines: {node: '>=18.18.0'}
+
+  iconv-lite@0.7.3:
+    resolution: {integrity: sha512-IKXpvIzjnC9XTAUbVBcMfGS0EPaIXtW6v+zr+RRp+hqULEpo0owZax6wyRwPOJbWbzjYspQwusTsfVr0ifh4uQ==}
+    engines: {node: '>=0.10.0'}
+
+  idb@8.0.4:
+    resolution: {integrity: sha512-jd0ITCrN+Zah4J7R/Z2jnR3W7A4BXDAjmo62MwWuSjxCiueUAf7X5rbodEdidWzeknwXHmLpdZkoiiCppNi30Q==}
 
   ignore@5.3.2:
     resolution: {integrity: sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g==}
@@ -1464,9 +1569,16 @@ packages:
     resolution: {integrity: sha512-7AO748wWnIhNqAuaty2ZWHkQHRSNfPVIsPIfwEOWO22AmaoVrWavlOcMR5nzTLNYvp36X220/maaRsrec1G65A==}
     engines: {node: '>=6'}
 
+  lodash-es@4.17.21:
+    resolution: {integrity: sha512-mKnC+QJ9pWVzv+C4/U3rRsHapFfHvQFoFB92e52xeyGMcX6/OlIl78je1u8vePzYZSkkogMPJ2yjxxsb89cxyw==}
+
   log-symbols@6.0.0:
     resolution: {integrity: sha512-i24m8rpwhmPIS4zscNzK6MSEhk0DUWa/8iYQWxhffV8jkI4Phvs3F+quL5xvS0gdQR0FyTCMMH33Y78dDTzzIw==}
     engines: {node: '>=18'}
+
+  loglevel@1.9.2:
+    resolution: {integrity: sha512-HgMmCqIJSAKqo68l0rS2AanEWfkxaZ5wNiEFb5ggm08lDs9Xl2KxBlX3PTcaD2chBM1gXAYf491/M2Rv8Jwayg==}
+    engines: {node: '>= 0.6.0'}
 
   lru-cache@11.6.0:
     resolution: {integrity: sha512-YkzBl7mf6lJnQyG73hQg/cP4ScPVne3glI5MWlBRdHawpugolNHSQE6hQQ98JhSLldiMpC0JC38DUgZsKqXrDQ==}
@@ -1566,6 +1678,10 @@ packages:
     resolution: {integrity: sha512-7x81NCL719oNbsq/3mh+hVrAWmFuEYUqrq/Iw3kUzH8ReypT9QQ0BLoJS7/G9k6N81XjW4qHWtjWwe/9eLy1EQ==}
     engines: {node: '>=12'}
 
+  opentype.js@2.0.2:
+    resolution: {integrity: sha512-LliKRkSHBh8+muxnIv+d+C09WDH8KOJWttdsbRDpekgfSet0KkhbVVFPci+W8D+ijV52VhPvTipL+6FuYL0F+w==}
+    hasBin: true
+
   ora@8.2.0:
     resolution: {integrity: sha512-weP+BZ8MVNnlCm8c0Qdc1WSWq4Qn7I+9CJGm7Qali6g44e/PUzbjNqJX5NJ9ljlNMosfJvg1fKEGILklK9cwnw==}
     engines: {node: '>=18'}
@@ -1634,6 +1750,16 @@ packages:
   pkg-up@3.1.0:
     resolution: {integrity: sha512-nDywThFk1i4BQK4twPQ6TA4RT8bDY96yeuCVBWL3ePARCiEKDRSrNGbFIgUJpLp+XeIR65v8ra7WuJOFUBtkMA==}
     engines: {node: '>=8'}
+
+  playwright-core@1.66.1:
+    resolution: {integrity: sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  playwright@1.66.1:
+    resolution: {integrity: sha512-dc9JMi1mUPTn0lNKkxLZQBFbFV3pU2xJjjCKx6mNi20ipII36WjWGsf+Yh/J7HrL5dxl4QtR3G892K/FLabMPw==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   postcss-selector-parser@7.2.1:
     resolution: {integrity: sha512-GwxlMgTTXwIom+ebC7an3k6RaJDwklRQQnfiXsLPGicu8FYV/k/+1/9YY2OU2+r938H2t4X0TDxoif+HP2rjzQ==}
@@ -1789,6 +1915,9 @@ packages:
   run-parallel@1.2.0:
     resolution: {integrity: sha512-5l4VyZR86LZ/lDxZTR6jqL8AFE2S0IFLMP26AbjsLVADxHdhB/c0GUsH+y39UfCi3dzz8OlQuPmnaJOMoDHQBA==}
 
+  safer-buffer@2.1.2:
+    resolution: {integrity: sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==}
+
   saxes@6.0.0:
     resolution: {integrity: sha512-xAg7SOnEhrm5zI3puOOKyy1OMcMlIJZYNJY7xLBwSze0UjhPLnWfj2GF2EpT0jmzaJKIWKHLsaSSajf35bcYnA==}
     engines: {node: '>=v12.22.7'}
@@ -1896,6 +2025,9 @@ packages:
     resolution: {integrity: sha512-PLvwBVHOkT+I3o03s88ZTNf9xid1+7kS5qGKxIXUsC8iEfpmvRYCzptLiajDcpbS8tVmMUlAFQk9NdgF1UUQWA==}
     engines: {node: '>=6'}
 
+  three@0.186.1:
+    resolution: {integrity: sha512-blFeqb49wRCSGUGj7gtpfnSGHy2lwDk94RhUmS1c/hTby70kvChbWpkJ4Pm1390LqzzvTmzgXKHPEafJwCb8jA==}
+
   tiny-invariant@1.3.3:
     resolution: {integrity: sha512-+FbBPE1o9QAYvviau/qC5SE3caw21q3xkvWKBtja5vgqOWIHHJ3ioaq1VPfn/Szqctz2bU/oYeKd9/z5BL+PVg==}
 
@@ -1951,6 +2083,10 @@ packages:
     resolution: {integrity: sha512-cdQgy9zeZD9/O33DgeCRmRCC2Krndfwy28I/iE3smiIe94nXIxVHOHTWDa/uVFOXVjsUlc6IWAgtn7cGAVIEog==}
     engines: {node: '>=16.20.0'}
     hasBin: true
+
+  uid@2.0.2:
+    resolution: {integrity: sha512-u3xV3X7uzvi5b1MncmZo3i2Aw222Zk1keqLA1YkHldREkAhAqi65wuPfe7lHx8H/Wzy+8CE7S7uS3jekIM5s8g==}
+    engines: {node: '>=8'}
 
   undici-types@8.9.0:
     resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
@@ -2406,6 +2542,68 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
+  '@lukeed/csprng@1.1.0': {}
+
+  '@mlightcad/cad-simple-viewer@1.8.8(@mlightcad/data-model@1.16.21)(@mlightcad/mtext-parser@1.5.8)(@mlightcad/mtext-renderer@0.13.17(@mlightcad/mtext-parser@1.5.8)(three@0.186.1))(@mlightcad/three-renderer@1.8.8(@mlightcad/data-model@1.16.21)(@mlightcad/mtext-parser@1.5.8)(@mlightcad/mtext-renderer@0.13.17(@mlightcad/mtext-parser@1.5.8)(three@0.186.1))(@velipso/polybool@1.1.1)(three@0.186.1))(lodash-es@4.17.21)(three@0.186.1)':
+    dependencies:
+      '@mlightcad/data-model': 1.16.21
+      '@mlightcad/mtext-parser': 1.5.8
+      '@mlightcad/mtext-renderer': 0.13.17(@mlightcad/mtext-parser@1.5.8)(three@0.186.1)
+      '@mlightcad/three-renderer': 1.8.8(@mlightcad/data-model@1.16.21)(@mlightcad/mtext-parser@1.5.8)(@mlightcad/mtext-renderer@0.13.17(@mlightcad/mtext-parser@1.5.8)(three@0.186.1))(@velipso/polybool@1.1.1)(three@0.186.1)
+      lodash-es: 4.17.21
+      three: 0.186.1
+
+  '@mlightcad/common@1.16.26':
+    dependencies:
+      loglevel: 1.9.2
+
+  '@mlightcad/data-model@1.16.21':
+    dependencies:
+      '@mlightcad/common': 1.16.26
+      '@mlightcad/geometry-engine': 3.16.26(@mlightcad/common@1.16.26)
+      '@mlightcad/graphic-interface': 3.16.26(@mlightcad/common@1.16.26)(@mlightcad/geometry-engine@3.16.26(@mlightcad/common@1.16.26))
+      emf-converter: 5.0.18
+      uid: 2.0.2
+    transitivePeerDependencies:
+      - '@napi-rs/canvas'
+
+  '@mlightcad/geometry-engine@3.16.26(@mlightcad/common@1.16.26)':
+    dependencies:
+      '@mlightcad/common': 1.16.26
+
+  '@mlightcad/graphic-interface@3.16.26(@mlightcad/common@1.16.26)(@mlightcad/geometry-engine@3.16.26(@mlightcad/common@1.16.26))':
+    dependencies:
+      '@mlightcad/common': 1.16.26
+      '@mlightcad/geometry-engine': 3.16.26(@mlightcad/common@1.16.26)
+
+  '@mlightcad/libredwg-converter@3.16.21(@mlightcad/data-model@1.16.21)':
+    dependencies:
+      '@mlightcad/data-model': 1.16.21
+      '@mlightcad/libredwg-web': 0.9.11
+
+  '@mlightcad/libredwg-web@0.9.11': {}
+
+  '@mlightcad/mtext-parser@1.5.8': {}
+
+  '@mlightcad/mtext-renderer@0.13.17(@mlightcad/mtext-parser@1.5.8)(three@0.186.1)':
+    dependencies:
+      '@mlightcad/mtext-parser': 1.5.8
+      '@mlightcad/shx-parser': 1.4.6
+      iconv-lite: 0.7.3
+      idb: 8.0.4
+      opentype.js: 2.0.2
+      three: 0.186.1
+
+  '@mlightcad/shx-parser@1.4.6': {}
+
+  '@mlightcad/three-renderer@1.8.8(@mlightcad/data-model@1.16.21)(@mlightcad/mtext-parser@1.5.8)(@mlightcad/mtext-renderer@0.13.17(@mlightcad/mtext-parser@1.5.8)(three@0.186.1))(@velipso/polybool@1.1.1)(three@0.186.1)':
+    dependencies:
+      '@mlightcad/data-model': 1.16.21
+      '@mlightcad/mtext-parser': 1.5.8
+      '@mlightcad/mtext-renderer': 0.13.17(@mlightcad/mtext-parser@1.5.8)(three@0.186.1)
+      '@velipso/polybool': 1.1.1
+      three: 0.186.1
+
   '@modelcontextprotocol/core@2.6.0':
     dependencies:
       zod: 4.6.7
@@ -2493,6 +2691,10 @@ snapshots:
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
+
+  '@playwright/test@1.66.1':
+    dependencies:
+      playwright: 1.66.1
 
   '@remix-run/route-pattern@0.22.1': {}
 
@@ -2775,6 +2977,10 @@ snapshots:
   '@typescript/typescript-win32-x64@7.1.2':
     optional: true
 
+  '@velipso/polybool@1.1.1':
+    dependencies:
+      tslib: 2.9.1
+
   '@vitejs/plugin-react@6.3.1(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0))':
     dependencies:
       '@rolldown/pluginutils': 1.1.2
@@ -2963,6 +3169,8 @@ snapshots:
 
   electron-to-chromium@1.5.513: {}
 
+  emf-converter@5.0.18: {}
+
   emoji-regex@10.6.0: {}
 
   enhanced-resolve@5.27.3:
@@ -3089,6 +3297,12 @@ snapshots:
   human-signals@2.1.0: {}
 
   human-signals@8.0.1: {}
+
+  iconv-lite@0.7.3:
+    dependencies:
+      safer-buffer: 2.1.2
+
+  idb@8.0.4: {}
 
   ignore@5.3.2: {}
 
@@ -3255,10 +3469,14 @@ snapshots:
       p-locate: 3.0.0
       path-exists: 3.0.0
 
+  lodash-es@4.17.21: {}
+
   log-symbols@6.0.0:
     dependencies:
       chalk: 5.6.2
       is-unicode-supported: 1.3.0
+
+  loglevel@1.9.2: {}
 
   lru-cache@11.6.0: {}
 
@@ -3341,6 +3559,8 @@ snapshots:
       is-docker: 2.2.1
       is-wsl: 2.2.0
 
+  opentype.js@2.0.2: {}
+
   ora@8.2.0:
     dependencies:
       chalk: 5.6.2
@@ -3412,6 +3632,12 @@ snapshots:
   pkg-up@3.1.0:
     dependencies:
       find-up: 3.0.0
+
+  playwright-core@1.66.1: {}
+
+  playwright@1.66.1:
+    dependencies:
+      playwright-core: 1.66.1
 
   postcss-selector-parser@7.2.1:
     dependencies:
@@ -3520,6 +3746,8 @@ snapshots:
   run-parallel@1.2.0:
     dependencies:
       queue-microtask: 1.2.3
+
+  safer-buffer@2.1.2: {}
 
   saxes@6.0.0:
     dependencies:
@@ -3632,6 +3860,8 @@ snapshots:
 
   tapable@2.3.6: {}
 
+  three@0.186.1: {}
+
   tiny-invariant@1.3.3: {}
 
   tinybench@6.2.5: {}
@@ -3701,6 +3931,10 @@ snapshots:
       '@typescript/typescript-sunos-x64': 7.1.2
       '@typescript/typescript-win32-arm64': 7.1.2
       '@typescript/typescript-win32-x64': 7.1.2
+
+  uid@2.0.2:
+    dependencies:
+      '@lukeed/csprng': 1.1.0
 
   undici-types@8.9.0: {}
 

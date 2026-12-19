@@ -8,6 +8,8 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  // 따로 불러오는 엔진 묶음이 5.7MB
+  build: { chunkSizeWarningLimit: 6000 },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],

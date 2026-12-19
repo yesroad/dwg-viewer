@@ -1,0 +1,4 @@
+/* 시스템 변수 UCSICON은 도면을 읽는 동안과 이미 꺼진 도면에서 듣지 않기 때문에 스타일로 숨김 */
+.ml-ucs-icon {
+  display: none !important;
+}

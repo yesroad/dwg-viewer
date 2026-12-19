@@ -121,7 +121,7 @@
           "dependsOn": [
             "drawing-font"
           ],
-          "status": "todo",
+          "status": "doing",
           "spec": [
             "docs/spec/engine.md",
             "docs/spec/stack.md",
@@ -131,7 +131,7 @@
             {
               "id": "engine-init",
               "title": "초기화",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "엔진 부품을 `docs/spec/stack.md`의 버전으로 정확히 고정(`^` 없이)",
                 "워커 둘과 wasm을 `public/workers/`에 복사하는 스크립트. 원본 자리는 `docs/spec/engine.md`의 \"정적 파일\". `dev`와 `build` 앞에서 돌게 하고, 복사한 파일은 무시 목록에 넣음",
@@ -143,7 +143,8 @@
             {
               "id": "engine-open",
               "title": "열기, 전체 보기, 캡처",
-              "status": "todo",
+              "status": "doing",
+              "note": "(수동) 항목만 남음. `pnpm dev` 뒤 크롬 시크릿 창에서 `/spike`를 열고 `samples/`의 도면을 골라 한글을 봄",
               "checks": [
                 "시험용 화면 하나: 파일 고르기와 도면 영역만. 버튼은 작업 `spike-page`에서 더함",
                 "직접 만든 작은 DXF(`src/test/fixtures/`): 선, 레이어 2개, 한글, 드문 한글(됬, 똠), 한자, 기호(※, ㎡, φ, ±, Ø)",
@@ -468,7 +469,7 @@
                 "가로 모드: 도구 막대는 오른쪽에 세로로",
                 "전체 보기에서 도면이 막대에 가려지지 않음",
                 "기준 크기를 넘는 도면은 열기 전에 경고",
-                "시험 페이지를 지움"
+                "시험 페이지(`/spike`)를 지움. 주소, 린트의 경계 줄, `docs/spec/architecture.md`의 줄도 함께. `e2e/`의 테스트는 뷰어 화면으로 옮김"
               ]
             }
           ]

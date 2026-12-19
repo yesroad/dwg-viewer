@@ -20,7 +20,7 @@
 
 ```ts
 import {
-  AcApDocManager, AcApSettingManager, AcEdOpenMode,
+  AcApDocManager, AcApI18n, AcApSettingManager, AcEdOpenMode,
   LIBREDWG_PARSER_WORKER_FILE, MTEXT_RENDERER_WORKER_FILE,
 } from '@mlightcad/cad-simple-viewer'
 import { AcDbDatabaseConverterManager, AcDbFileType } from '@mlightcad/data-model'
@@ -30,10 +30,11 @@ import { AcTrMTextRenderer } from '@mlightcad/three-renderer'
 const parserWorkerUrl = `/workers/${LIBREDWG_PARSER_WORKER_FILE}`
 const mtextWorkerUrl = `/workers/${MTEXT_RENDERER_WORKER_FILE}`
 
+AcApI18n.setCurrentLocale('ko')
 AcApSettingManager.instance.apply(
   { isShowCommandLine: false, isShowToolbar: false, isShowRibbon: false, isShowShortCutToolbar: false,
     isShowViewCubeCompass: false, isShowCoordinate: false, isShowEntityInfo: false, isShowStats: false,
-    isShowLanguageSelector: false, isShowMainMenu: false, isShowFileName: false },
+    isShowLanguageSelector: false },
   { persist: false }
 )
 AcDbDatabaseConverterManager.instance.register(
@@ -44,19 +45,31 @@ AcApDocManager.createInstance({
   container, autoResize: true, useMainThreadDraw: true,
   baseUrl: new URL('/cad-data/', location.href).href,
   webworkerFileUrls: { dwgParser: parserWorkerUrl, mtextRender: mtextWorkerUrl },
-  simpleUi: false, notificationCenter: false, builtinOpenFileDialog: false
+  simpleUi: false, notificationCenter: false, builtinOpenFileDialog: false, openFileProgressShowBrand: false
 })
 await AcTrMTextRenderer.getInstance().setDefaultFonts(['noto-sans-kr'])
-await AcApDocManager.instance.openDocument(name, buffer, { mode: AcEdOpenMode.Review, progressiveRendering: true })
 ```
 
 - 엔진은 도면을 처음 열 때 `import()`로 불러옴. 첫 화면 묶음에 넣지 않음
 - 주소는 `/workers/`, `/cad-data/`처럼 맨 위에서 시작하게 적음. 화면 주소가 바뀌어도 같은 자리를 가리키게
-- 그 밖에 쓰는 것의 출처: `AcApRasterImageConvertor`, `AcApDxfConvertor`, `AcApI18n`은 뷰어(`@mlightcad/cad-simple-viewer`), `AcGeBox2d`, `AcGePoint2d`, `acdbHostApplicationServices`는 `@mlightcad/data-model`, `AcApPdfConvertor`는 `@mlightcad/cad-pdf-plugin`
-- 일부 옵션(화면 숨김 등)은 엔진의 타입 선언과 맞지 않음. 타입을 맞추는 코드는 `src/engine/`의 한 파일에 모음
-- 엔진 언어는 `AcApI18n.setCurrentLocale('ko')`
+- 그 밖에 쓰는 것의 출처: `AcApRasterImageConvertor`, `AcApDxfConvertor`는 뷰어(`@mlightcad/cad-simple-viewer`), `AcGeBox2d`, `AcGePoint2d`, `acdbHostApplicationServices`는 `@mlightcad/data-model`, `AcApPdfConvertor`는 `@mlightcad/cad-pdf-plugin`
+- 엔진은 하나만 만들고 없애지 않음. 엔진이 그리는 자리(`div`)도 하나만 두고, 화면이 바뀌면 그 화면으로 옮겨 붙임. 없앴다 다시 만들면 이전 엔진의 구독이 남음
 - 교차 출처 격리 헤더(COOP, COEP) 없이 동작함
-- UCS 아이콘은 `db.ucsicon = 0`으로 꺼지지 않음. 끄는 방법은 작업 `engine`에서 찾고, 없으면 그대로 둠
+- 읽는 동안의 회전 표시와 문구("파일 구문 분석 중 ...")는 엔진의 것. 엔진 로고는 `openFileProgressShowBrand: false`로 끔
+- UCS 아이콘은 `src/engine/engine.css`의 스타일로 숨김. 시스템 변수 `UCSICON`은 도면을 읽는 동안과 이미 꺼진 도면에서 듣지 않음
+
+## 열기
+
+```ts
+await docManager.closeDocument()
+const isOpened = await docManager.openDocument(name, buffer, { mode: AcEdOpenMode.Review, progressiveRendering: true })
+await docManager.curView.waitUntilIdle()
+```
+
+- 새 도면을 열기 전과 화면을 떠날 때 `closeDocument()`를 부름. 부르지 않으면 이전 도면이 메모리에 쌓임
+- `openDocument()`는 깨진 파일과 도면이 아닌 파일에도 빈 도면을 주고 `true`로 답함. 모형과 배치에 객체가 하나도 없으면 열기 실패로 처리
+- 그리기는 `openDocument()`가 끝난 뒤에도 이어짐. 시간을 재거나 캡처할 때는 `curView.waitUntilIdle()`로 기다림
+- DXF는 뷰어가 직접 읽음. 파서 워커와 wasm은 DWG를 열 때만 불러옴
 
 ## 정적 파일
 
@@ -76,6 +89,7 @@ await AcApDocManager.instance.openDocument(name, buffer, { mode: AcEdOpenMode.Re
 
 - `setDefaultFonts(['noto-sans-kr'])` 한 줄로 도면별 폰트 설정 없이 한글이 표시됨. `AcTrMTextRenderer`는 `@mlightcad/three-renderer`에서 import
 - 이 설정이 없으면 기본 대체 폰트가 중국어 폰트라 한글이 깨짐
+- 도면 폰트에 없는 글자는 `?`로 그려짐. 없는 글자는 `docs/spec/stack.md`의 "도면 폰트"
 - 프리셋 `'korean'`은 쓰지 않음. 싣지 않는 SHX 파일을 가리킴
 - 폰트 파일 자리: `baseUrl` 아래 `fonts/fonts.json`(배열. 항목은 `{ file, name: [별칭], type: 'mesh' | 'shx' }`)과 폰트 파일. 주소는 `baseUrl + file`로 이어 붙이며 절대 주소는 쓸 수 없음
 - 폰트 목록에는 직접 만든 Noto Sans KR 하나만 둠(`docs/spec/stack.md`의 "도면 폰트"). `fonts.json`의 내용은 아래와 같음

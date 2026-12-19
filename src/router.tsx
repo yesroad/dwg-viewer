@@ -7,6 +7,11 @@ import { ToolsPage } from '@/pages/tools'
 export const routes: RouteObject[] = [
   { path: ROUTES.library, element: <LibraryPage /> },
   { path: ROUTES.tools, element: <ToolsPage /> },
+  {
+    path: ROUTES.spike,
+    lazy: { Component: async () => (await import('@/pages/spike')).SpikePage },
+    hydrateFallbackElement: <p>읽는 중</p>,
+  },
   { path: '*', element: <NotFoundPage /> },
 ]
 

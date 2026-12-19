@@ -45,8 +45,12 @@
 | `@mlightcad/cad-pdf-plugin` | 1.8.8 | MIT |
 | `@mlightcad/three-renderer` | 1.8.8 | MIT |
 | `@mlightcad/mtext-renderer` | 0.13.17 | MIT |
+| `@mlightcad/common` | 1.16.26 | MIT |
+| `@mlightcad/geometry-engine` | 3.16.26 | MIT |
+| `@mlightcad/graphic-interface` | 3.16.26 | MIT |
 
-- 직접 import하는 것은 앞의 다섯(뷰어, `data-model`, `libredwg-converter`, PDF 플러그인, `three-renderer`). 나머지는 함께 설치되는 것
+- 직접 import하는 것은 다섯(뷰어, `data-model`, `libredwg-converter`, PDF 플러그인, `three-renderer`). 나머지는 함께 설치되는 것
+- 마지막 셋은 `data-model`이 범위로 요구하므로 `pnpm-workspace.yaml`의 `overrides`로 고정
 - 엔진 부품은 한 묶음으로 올림. 올릴 때마다 한글 표시, PDF 숫자 자간, DXF 다시 열기를 확인
 
 아래 조합으로 빌드와 실행이 됨. 새로 설치할 때의 기준.
@@ -75,12 +79,14 @@
 | `@testing-library/dom` | 10.4.2 | MIT |
 | `@testing-library/jest-dom` | 8.0.0 | MIT |
 | jsdom | 31.3.0 | MIT |
+| `@playwright/test` | 1.66.1 | Apache-2.0 |
 | `@types/react`, `@types/react-dom`, `@types/node` | 19.3.4, 19.3.0, 26.6.12 | MIT |
 
 - Node 26(`.nvmrc`), pnpm 11(`package.json`의 `packageManager`)
 - 정확히 고정하는 것은 엔진 부품뿐. 그 밖의 부품은 잠금 파일로 맞춤
-- 위 표에 버전이 없는 부품(TanStack Query, `idb`, `fflate`, Playwright)은 설치할 때의 최신을 쓰고, 설치한 버전을 이 표에 더함
+- 위 표에 버전이 없는 부품(TanStack Query, `idb`, `fflate`)은 설치할 때의 최신을 쓰고, 설치한 버전을 이 표에 더함
 - TypeScript 7은 `baseUrl` 옵션이 없음. `@/` 별칭은 `paths`만 적음
+- Playwright는 브라우저를 따로 받지 않고 컴퓨터에 설치된 크롬으로 돌림
 - 새 부품을 넣을 때는 라이선스가 GPL-3.0과 함께 쓸 수 있는지 확인하고 README의 표에 더함
 
 ## 용량 기준
