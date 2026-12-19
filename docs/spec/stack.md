@@ -19,12 +19,12 @@
 | ZIP | `fflate` | 일괄 내보내기와 백업 |
 | 엑셀 | `write-excel-file` | 수량산출을 진행할 때 추가 |
 | PWA | `vite-plugin-pwa` | 오프라인 캐시, 설치 정보 |
-| 테스트 | Vitest, Testing Library, Playwright | 순수 함수 단위 테스트, 화면 조각 테스트, 도면을 여는 화면 흐름 테스트 |
+| 테스트 | Vitest, Testing Library, jsdom, Playwright | 순수 함수 단위 테스트, 화면 조각 테스트(jsdom이 브라우저를 대신함), 도면을 여는 화면 흐름 테스트 |
 | 린트 | oxlint, Prettier | 폴더 경계 규칙을 린트로 강제 |
 | 패키지 관리 | pnpm | |
 | 배포 | Vercel 정적 배포 | `docs/spec/deploy.md` |
 
-뼈대는 `pnpm create vite`의 React + TypeScript 템플릿으로 만들고, 템플릿의 ESLint는 지우고 oxlint를 씀.
+뼈대는 `pnpm create vite`의 React + TypeScript 템플릿으로 만듦. 템플릿의 린트 설정은 쓰지 않고 `docs/spec/architecture.md`의 oxlint 설정을 씀.
 
 쓰지 않는 것
 - Next.js와 서버 렌더링, 서버 함수. 서버 DB는 5단계를 시작하기 전까지 없음
@@ -69,10 +69,15 @@
 | `class-variance-authority` | 0.7.1 | Apache-2.0 |
 | `tw-animate-css` | 1.5.0 | MIT |
 | `@phosphor-icons/react` | 2.1.10 | MIT |
+| Vitest | 5.1.2 | MIT |
+| `@testing-library/react` | 16.3.3 | MIT |
+| `@testing-library/dom` | 10.4.2 | MIT |
+| `@testing-library/jest-dom` | 8.0.0 | MIT |
+| jsdom | 31.3.0 | MIT |
 
 - Node 26(`.nvmrc`), pnpm 11(`package.json`의 `packageManager`)
 - 정확히 고정하는 것은 엔진 부품뿐. 그 밖의 부품은 잠금 파일로 맞춤
-- 위 표에 버전이 없는 부품(TanStack Query, `idb`, `fflate`, Vitest, Testing Library, Playwright)은 설치할 때의 최신을 쓰고, 설치한 버전을 이 표에 더함
+- 위 표에 버전이 없는 부품(TanStack Query, `idb`, `fflate`, Playwright)은 설치할 때의 최신을 쓰고, 설치한 버전을 이 표에 더함
 - TypeScript 7은 `baseUrl` 옵션이 없음. `@/` 별칭은 `paths`만 적음
 - 새 부품을 넣을 때는 라이선스가 GPL-3.0과 함께 쓸 수 있는지 확인하고 README의 표에 더함
 

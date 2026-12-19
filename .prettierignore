@@ -1,0 +1,7 @@
+docs/
+dist/
+public/
+samples/
+pnpm-lock.yaml
+AGENTS.md
+CLAUDE.md

@@ -44,7 +44,8 @@
             {
               "id": "setup-lint",
               "title": "oxlint, Prettier, Vitest",
-              "status": "todo",
+              "status": "done",
+              "note": "템플릿이 ESLint 대신 oxlint를 넣어 주어 지울 ESLint가 없었음. 템플릿의 oxlint 설정은 옮기지 않음",
               "checks": [
                 "`package.json`에서 템플릿의 ESLint 부품과 스크립트를 뺌",
                 "`.oxlintrc.json`, `.prettierrc.json`, `.prettierignore`는 `docs/spec/architecture.md`의 내용 그대로",

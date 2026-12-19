@@ -1,0 +1,287 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "react", "jsx-a11y", "import", "unicorn", "oxc", "vitest"],
+  "env": { "browser": true },
+  "categories": { "correctness": "error", "suspicious": "warn", "perf": "warn" },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+    "react/hooks": "off",
+    "react/exhaustive-effect-dependencies": "off",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    "react/react-in-jsx-scope": "off",
+    "react/no-array-index-key": "warn",
+    "react/button-has-type": "warn",
+    "eqeqeq": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "no-console": ["warn", { "allow": ["warn", "error"] }],
+    "no-alert": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/ban-ts-comment": "error",
+    "typescript/consistent-type-imports": "error",
+    "import/no-cycle": "error",
+    "import/no-duplicates": "error",
+    "import/no-self-import": "error",
+    "import/first": "error",
+    "import/no-default-export": "error",
+    "import/no-unassigned-import": ["warn", { "allow": ["**/*.css", "@testing-library/jest-dom/vitest"] }],
+    "no-restricted-imports": [
+      "error",
+      { "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }] }
+    ],
+    "max-lines": ["warn", { "max": 200, "skipBlankLines": true, "skipComments": true }]
+  },
+  "overrides": [
+    { "files": ["*.config.ts"], "rules": { "import/no-default-export": "off" } },
+    {
+      "files": ["**/*.tsx"],
+      "rules": { "max-lines": ["warn", { "max": 150, "skipBlankLines": true, "skipComments": true }] }
+    },
+    {
+      "files": ["**/use*.ts"],
+      "rules": { "max-lines": ["warn", { "max": 100, "skipBlankLines": true, "skipComments": true }] }
+    },
+    { "files": ["src/constants/help.ts", "**/*.test.ts", "**/*.test.tsx"], "rules": { "max-lines": "off" } },
+    {
+      "files": ["src/pages/library/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" },
+              {
+                "group": [
+                  "@/pages/viewer",
+                  "@/pages/viewer/**",
+                  "@/pages/export",
+                  "@/pages/export/**",
+                  "@/pages/takeoff",
+                  "@/pages/takeoff/**",
+                  "@/pages/tools",
+                  "@/pages/tools/**",
+                  "@/pages/not-found",
+                  "@/pages/not-found/**"
+                ],
+                "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/pages/viewer/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" },
+              {
+                "group": [
+                  "@/pages/library",
+                  "@/pages/library/**",
+                  "@/pages/export",
+                  "@/pages/export/**",
+                  "@/pages/takeoff",
+                  "@/pages/takeoff/**",
+                  "@/pages/tools",
+                  "@/pages/tools/**",
+                  "@/pages/not-found",
+                  "@/pages/not-found/**"
+                ],
+                "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/pages/export/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" },
+              {
+                "group": [
+                  "@/pages/library",
+                  "@/pages/library/**",
+                  "@/pages/viewer",
+                  "@/pages/viewer/**",
+                  "@/pages/takeoff",
+                  "@/pages/takeoff/**",
+                  "@/pages/tools",
+                  "@/pages/tools/**",
+                  "@/pages/not-found",
+                  "@/pages/not-found/**"
+                ],
+                "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/pages/takeoff/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" },
+              {
+                "group": [
+                  "@/pages/library",
+                  "@/pages/library/**",
+                  "@/pages/viewer",
+                  "@/pages/viewer/**",
+                  "@/pages/export",
+                  "@/pages/export/**",
+                  "@/pages/tools",
+                  "@/pages/tools/**",
+                  "@/pages/not-found",
+                  "@/pages/not-found/**"
+                ],
+                "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/pages/tools/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" },
+              {
+                "group": [
+                  "@/pages/library",
+                  "@/pages/library/**",
+                  "@/pages/viewer",
+                  "@/pages/viewer/**",
+                  "@/pages/export",
+                  "@/pages/export/**",
+                  "@/pages/takeoff",
+                  "@/pages/takeoff/**",
+                  "@/pages/not-found",
+                  "@/pages/not-found/**"
+                ],
+                "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/pages/not-found/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" },
+              {
+                "group": [
+                  "@/pages/library",
+                  "@/pages/library/**",
+                  "@/pages/viewer",
+                  "@/pages/viewer/**",
+                  "@/pages/export",
+                  "@/pages/export/**",
+                  "@/pages/takeoff",
+                  "@/pages/takeoff/**",
+                  "@/pages/tools",
+                  "@/pages/tools/**"
+                ],
+                "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/components/ui/**"],
+      "rules": {
+        "eqeqeq": ["error", "always", { "null": "ignore" }],
+        "max-lines": "off",
+        "react/only-export-components": "off",
+        "react/no-object-type-as-default-prop": "off",
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" },
+              {
+                "group": ["@/pages/**", "@/components/common/**"],
+                "message": "ui 조각은 페이지와 common을 import하지 않음"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/components/common/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" },
+              { "group": ["@/pages/**"], "message": "공용 조각은 페이지를 import하지 않음" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/engine/**",
+        "src/services/**",
+        "src/queries/**",
+        "src/hooks/**",
+        "src/utils/**",
+        "src/constants/**",
+        "src/types/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" },
+              { "group": ["@/components/**", "@/pages/**"], "message": "화면 조각을 거꾸로 import하지 않음" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/engine/**", "src/utils/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [{ "name": "react", "message": "엔진과 순수 함수는 React를 import하지 않음" }],
+            "patterns": [
+              { "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" },
+              { "group": ["@/components/**", "@/pages/**"], "message": "화면 조각을 거꾸로 import하지 않음" }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
