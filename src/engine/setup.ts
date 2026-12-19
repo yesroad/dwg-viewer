@@ -10,6 +10,7 @@ import { AcDbDatabaseConverterManager, AcDbFileType } from '@mlightcad/data-mode
 import { AcDbLibreDwgConverter } from '@mlightcad/libredwg-converter'
 import { AcTrMTextRenderer } from '@mlightcad/three-renderer'
 import { setupNavigation } from './navigation'
+import { redrawOnContextRestored } from './view'
 import './engine.css'
 
 const PARSER_WORKER_URL = `/workers/${LIBREDWG_PARSER_WORKER_FILE}`
@@ -56,6 +57,7 @@ async function createEngine(): Promise<AcApDocManager> {
     entityHoverEnabled: false,
   })
   setupNavigation(host)
+  redrawOnContextRestored()
   await AcTrMTextRenderer.getInstance().setDefaultFonts([DRAWING_FONT])
   return AcApDocManager.instance
 }

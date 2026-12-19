@@ -44,6 +44,19 @@ export async function waitUntilDrawn(): Promise<void> {
   await new Promise(requestAnimationFrame)
 }
 
+// 다른 앱에 다녀오거나 메모리가 모자랄 때 휴대폰의 브라우저가 그래픽 연결을 끊었다가 다시 잇기 때문. 엔진에 알리지 않으면 도면이 사라진 채로 남고, 움직여도 바탕색이 풀려 있는 문제
+export function redrawOnContextRestored(): void {
+  const { curView } = AcApDocManager.instance
+  let background = curView.backgroundColor
+  curView.canvas.addEventListener('webglcontextlost', () => {
+    background = curView.backgroundColor
+  })
+  curView.canvas.addEventListener('webglcontextrestored', () => {
+    curView.renderer.setClearColor(background)
+    curView.isDirty = true
+  })
+}
+
 export function fitDrawing(): void {
   AcApDocManager.instance.curView.zoomToFitDrawing()
 }

@@ -47,6 +47,28 @@ test('기본색 레이어를 따르는 그러데이션 해치가 한 가지 색�
   expect((await readScreen(page)).gradient).toBeGreaterThan(10_000)
 })
 
+test('브라우저가 그래픽 연결을 잃었다가 되찾으면 도면이 그대로 다시 나온다', async ({ page }) => {
+  await openFixture(page, 'paper.dxf')
+  await expect(page.getByText('다 그림')).toBeVisible()
+  const before = await readScreen(page)
+
+  await page
+    .locator('canvas')
+    .first()
+    .evaluate(async (canvas: HTMLCanvasElement) => {
+      const connection = canvas.getContext('webgl2')!.getExtension('WEBGL_lose_context')!
+      const waitFor = (type: string) =>
+        new Promise((resolve) => canvas.addEventListener(type, () => setTimeout(resolve), { once: true }))
+      const lost = waitFor('webglcontextlost')
+      connection.loseContext()
+      await lost
+      const restored = waitFor('webglcontextrestored')
+      connection.restoreContext()
+      await restored
+    })
+  await expect.poll(() => readScreen(page)).toEqual(before)
+})
+
 test('도면이 아닌 파일을 고르면 알림만 뜨고 보던 도면은 그대로다', async ({ page }) => {
   await openFixture(page, 'basic.dxf')
   await expect(page.getByText('다 그림')).toBeVisible()
