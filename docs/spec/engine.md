@@ -20,7 +20,7 @@
 
 ```ts
 import {
-  AcApDocManager, AcApI18n, AcApSettingManager, AcEdOpenMode,
+  AcApDocManager, AcApFontUtil, AcApI18n, AcApSettingManager, AcEdOpenMode,
   LIBREDWG_PARSER_WORKER_FILE, MTEXT_RENDERER_WORKER_FILE,
 } from '@mlightcad/cad-simple-viewer'
 import { AcDbDatabaseConverterManager, AcDbFileType } from '@mlightcad/data-model'
@@ -48,11 +48,14 @@ AcApDocManager.createInstance({
   simpleUi: false, notificationCenter: false, builtinOpenFileDialog: false, openFileProgressShowBrand: false
 })
 await AcTrMTextRenderer.getInstance().setDefaultFonts(['noto-sans-kr'])
+await AcApFontUtil.ensureDrawingFontLoaded('noto-sans-kr')
 ```
 
 - 엔진은 도면을 처음 열 때 `import()`로 불러옴. 첫 화면 묶음에 넣지 않음
+- 도면 폰트를 받은 뒤에 도면을 엶. 엔진은 폰트가 늦거나 없어도 문자를 뺀 채 다 그린 것으로 답하고, 나중에 받아도 다시 그리지 않음. 한글은 나오고 숫자와 영문만 빠지기도 함
+- 폰트를 받았는지는 `AcApFontUtil.isFontLoaded`로 확인. 받지 못하면 열기 실패로 처리하고 다음에 열 때 다시 받음. 기다리는 한도는 엔진이 정한 30초. 파일의 문제가 아니므로 화면에는 연결을 확인하고 다시 열도록 안내
 - 주소는 `/workers/`, `/cad-data/`처럼 맨 위에서 시작하게 적음. 화면 주소가 바뀌어도 같은 자리를 가리키게
-- 그 밖에 쓰는 것의 출처: `eventBus`, `AcApDxfConvertor`는 뷰어(`@mlightcad/cad-simple-viewer`), `AcGeBox2d`, `AcGePoint2d`, `ACGI_PAPER_SPACE_BACKGROUND`, `acdbHostApplicationServices`는 `@mlightcad/data-model`, `AcTrLineMaterialManager`는 `@mlightcad/three-renderer`, `AcApPdfConvertor`는 `@mlightcad/cad-pdf-plugin`
+- 그 밖에 쓰는 것의 출처: `eventBus`, `readLayoutBackgroundColor`, `AcApDxfConvertor`는 뷰어(`@mlightcad/cad-simple-viewer`), `AcGeBox2d`, `AcGePoint2d`, `acdbHostApplicationServices`는 `@mlightcad/data-model`, `AcTrLineMaterialManager`는 `@mlightcad/three-renderer`, `AcApPdfConvertor`는 `@mlightcad/cad-pdf-plugin`
 - 엔진은 하나만 만들고 없애지 않음. 엔진이 그리는 자리(`div`)도 하나만 두고, 화면이 바뀌면 그 화면으로 옮겨 붙임. 없앴다 다시 만들면 이전 엔진의 구독이 남음
 - 교차 출처 격리 헤더(COOP, COEP) 없이 동작함
 - 읽는 동안의 회전 표시와 문구("파일 구문 분석 중 ...")는 엔진의 것. 엔진 로고는 `openFileProgressShowBrand: false`로 끔
@@ -67,9 +70,12 @@ await docManager.curView.waitUntilIdle()
 ```
 
 - 새 도면을 열기 전과 화면을 떠날 때 `closeDocument()`를 부름. 부르지 않으면 이전 도면이 메모리에 쌓임
+- 엔진과 폰트를 기다리는 동안 화면을 떠났으면 도면을 열지 않음. 그대로 열면 안 보이는 도면이 메모리에 남음
+- 도면을 닫기 전과 다시 그리기 전에 화면에 있는 도형의 `geometry.dispose()`를 모두 부름. 글자 묶음을 하나 지울 때마다 three가 그려 둔 도형 전체를 훑고 엔진이 일부 도형을 지우지 않고 남기므로, 빼면 도면을 이어 열거나 배치를 오갈수록 느려짐
 - `openDocument()`는 깨진 파일과 도면이 아닌 파일에도 빈 도면을 주고 `true`로 답함. 모형과 배치에 객체가 하나도 없으면 열기 실패로 처리
 - 그리기는 `openDocument()`가 끝난 뒤에도 이어짐. 시간을 재거나 캡처할 때는 `curView.waitUntilIdle()`로 기다림
-- 배치로 시작하는 도면(`database.tilemode`가 0)은 머리글을 읽은 때(`eventBus`의 `open-file-progress`, `HEADER`의 `END`) 바탕을 종이색으로 바꿔 둠. 엔진은 문자를 다 만든 뒤에야 바탕색을 정하므로, 빼면 검정 바탕 도면 다음에 열었을 때 기본색 문자가 흰 종이에 흰색으로 남음. 같은 신호가 다시 그릴 때도 오므로 여는 동안에만 들음
+- 머리글을 읽은 때(`eventBus`의 `open-file-progress`, `HEADER`의 `END`) 바탕을 새 도면의 바탕색(`readLayoutBackgroundColor`)으로 바꿔 둠. `database.tilemode`가 0이면 배치, 아니면 모형으로 시작하는 도면. 엔진은 문자를 만들 때의 바탕색으로 글자색을 굳히고 새 도면의 바탕색은 다 읽은 뒤에야 맞추므로, 빼면 앞 도면과 바탕이 다를 때 기본색 문자가 바탕과 같은 색으로 남아 안 보임. 같은 신호가 다시 그릴 때도 오므로 여는 동안에만 들음
+- 다 그린 뒤 그러데이션 해치(재질에 `u_startColor`가 있음)가 있으면 한 번 다시 그림. 엔진이 다 읽은 뒤에 바탕색을 한 번 더 적용하면서 기본색 레이어를 따르는 그러데이션의 두 색을 한 색으로 덮어쓰므로, 빼면 해치가 통째로 흰색이나 검정이 됨
 - 다 그린 뒤에는 선 재질의 배율(`u_cameraZoom`)을 화면 배율을 따라 바뀌는 값(`AcTrLineMaterialManager.CameraZoomUniform`)에 다시 이음. 엔진이 재질을 복사하면서 그 순간의 값으로 굳으므로, 빼면 확대해도 점선과 중심선이 실선으로 남음
 - 읽는 중에 다른 도면을 열면 앞의 열기는 빈 도면으로 끝나고 뒤의 도면이 남음
 - DXF는 뷰어가 직접 읽음. 파서 워커와 wasm은 DWG를 열 때만 불러옴
@@ -125,7 +131,7 @@ await docManager.curView.waitUntilIdle()
 | 레이어 켜기와 끄기 | `curDocument.layerStore.setLayerOn(name, on)` |
 | 배치 목록 | `db.objects.layout.newIterator()` |
 | 배치 전환 | `acdbHostApplicationServices().layoutManager.setCurrentLayoutBtrId(id)` → 다시 그리기 → 전체 보기 |
-| 다시 그리기 | `curView.clearForRegen()` → `await curDocument.database.regen()` → `curView.waitUntilIdle()` → 선 재질의 배율 잇기 |
+| 다시 그리기 | 도형의 `geometry.dispose()` → `curView.clearForRegen()` → `await curDocument.database.regen()` → `curView.waitUntilIdle()` → 선 재질의 배율 잇기 |
 | 전체 보기 | `curView.zoomToFitDrawing()` |
 | 영역으로 이동 | `curView.zoomTo(new AcGeBox2d(...), margin)` |
 | 화면 좌표 | `curView.worldToScreen(p)` |

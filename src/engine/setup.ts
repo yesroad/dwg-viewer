@@ -1,5 +1,6 @@
 import {
   AcApDocManager,
+  AcApFontUtil,
   AcApI18n,
   AcApSettingManager,
   LIBREDWG_PARSER_WORKER_FILE,
@@ -15,7 +16,7 @@ const MTEXT_WORKER_URL = `/workers/${MTEXT_RENDERER_WORKER_FILE}`
 const DRAWING_FONT = 'noto-sans-kr'
 
 // 없앴다 다시 만들면 이전 엔진의 구독이 남기 때문에, 화면을 오가도 옮겨 붙여 쓰는 하나뿐인 자리.
-// 엔진이 누를 때마다 여기에 포커스를 주는데 키보드로 올 수 있는 곳은 아니라서 포커스 테두리는 끔
+// 포커스 테두리를 끈 것은 누를 때마다 엔진이 여기에 포커스를 주기 때문. 키보드로는 올 수 없는 자리
 const host = document.createElement('div')
 host.style.cssText = 'position: relative; width: 100%; height: 100%; outline: none'
 
@@ -56,8 +57,16 @@ async function createEngine(): Promise<AcApDocManager> {
   return AcApDocManager.instance
 }
 
-export function startEngine(container: HTMLElement): Promise<AcApDocManager> {
+// 폰트가 늦거나 없어도 엔진은 문자를 뺀 채 다 그린 것으로 답하고, 나중에 받아도 다시 그리지 않기 때문
+async function loadDrawingFont() {
+  await AcApFontUtil.ensureDrawingFontLoaded(DRAWING_FONT)
+  if (!AcApFontUtil.isFontLoaded(DRAWING_FONT)) throw new Error('도면 폰트를 받지 못함')
+}
+
+export async function startEngine(container: HTMLElement): Promise<AcApDocManager> {
   container.append(host)
   starting ??= createEngine()
-  return starting
+  const engine = await starting
+  await loadDrawingFont()
+  return engine
 }

@@ -2,24 +2,42 @@ import { AcApDocManager } from '@mlightcad/cad-simple-viewer'
 import { AcTrLineMaterialManager } from '@mlightcad/three-renderer'
 import { DRAW_TIMEOUT_MS } from '@/constants/limits'
 
-// 엔진이 재질을 복사하면서 점선의 배율이 그 순간의 값으로 굳기 때문에, 화면 배율을 따라 바뀌는 값으로 다시 이음. 빼면 확대해도 점선과 중심선이 실선으로 남음
-function relinkLinetypeZoom() {
-  const { curView } = AcApDocManager.instance
-  curView.internalScene.traverse((object: object) => {
-    const material: unknown = 'material' in object && object.material
-    if (!(material instanceof Object && 'uniforms' in material)) return
-    const { uniforms } = material
-    if (uniforms instanceof Object && 'u_cameraZoom' in uniforms)
-      uniforms.u_cameraZoom = AcTrLineMaterialManager.CameraZoomUniform
+// 엔진에 딸려 온 three의 타입은 가져올 수 없어, 쓰는 값만 적은 모양
+type SceneObject = {
+  geometry?: { dispose: () => void }
+  material?: { uniforms?: Record<string, unknown> }
+}
+
+function listUniforms(): Record<string, unknown>[] {
+  const list: Record<string, unknown>[] = []
+  AcApDocManager.instance.curView.internalScene.traverse(({ material }: SceneObject) => {
+    if (material?.uniforms) list.push(material.uniforms)
   })
-  curView.isDirty = true
+  return list
+}
+
+// 엔진이 재질을 복사하면서 점선의 배율이 그 순간의 값으로 굳기 때문. 화면 배율을 따라 바뀌는 값으로 다시 잇지 않으면 확대해도 점선과 중심선이 실선으로 보이는 문제
+function relinkLinetypeZoom() {
+  for (const uniforms of listUniforms()) {
+    if ('u_cameraZoom' in uniforms) uniforms.u_cameraZoom = AcTrLineMaterialManager.CameraZoomUniform
+  }
+  AcApDocManager.instance.curView.isDirty = true
+}
+
+export function hasGradientHatch(): boolean {
+  return listUniforms().some((uniforms) => 'u_startColor' in uniforms)
+}
+
+// 글자 묶음을 하나 지울 때마다 three가 그려 둔 도형 전체를 훑고, 엔진이 일부 도형을 지우지 않고 남기기 때문. 도형부터 비우지 않으면 도면을 이어 열거나 배치를 오갈수록 느려지는 문제
+export function releaseGeometries(): void {
+  AcApDocManager.instance.curView.internalScene.traverse(({ geometry }: SceneObject) => geometry?.dispose())
 }
 
 export async function waitUntilDrawn(): Promise<void> {
   const isDrawn = await AcApDocManager.instance.curView.waitUntilIdle(DRAW_TIMEOUT_MS)
   if (!isDrawn) throw new Error(`${DRAW_TIMEOUT_MS / 60_000}분 안에 도면을 다 그리지 못함`)
   relinkLinetypeZoom()
-  // 처리가 끝난 객체가 화면에 나오는 다음 프레임까지
+  // 처리가 끝난 객체가 화면에 나오는 다음 프레임까지 대기
   await new Promise(requestAnimationFrame)
 }
 
@@ -27,9 +45,10 @@ export function fitDrawing(): void {
   AcApDocManager.instance.curView.zoomToFitDrawing()
 }
 
-// 명령 regen은 끝나는 때를 알려 주지 않기 때문에, 같은 일을 하는 함수를 직접 부르고 기다림
+// 명령 regen을 쓰지 않는 것은 끝나는 때를 알려 주지 않기 때문
 export async function redrawDrawing(): Promise<void> {
   const { curView, curDocument } = AcApDocManager.instance
+  releaseGeometries()
   curView.clearForRegen()
   await curDocument.database.regen()
   await waitUntilDrawn()
