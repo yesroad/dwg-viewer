@@ -14,9 +14,10 @@ const PARSER_WORKER_URL = `/workers/${LIBREDWG_PARSER_WORKER_FILE}`
 const MTEXT_WORKER_URL = `/workers/${MTEXT_RENDERER_WORKER_FILE}`
 const DRAWING_FONT = 'noto-sans-kr'
 
-// 없앴다 다시 만들면 이전 엔진의 구독이 남기 때문에, 화면을 오가도 옮겨 붙여 쓰는 하나뿐인 자리
+// 없앴다 다시 만들면 이전 엔진의 구독이 남기 때문에, 화면을 오가도 옮겨 붙여 쓰는 하나뿐인 자리.
+// 엔진이 누를 때마다 여기에 포커스를 주는데 키보드로 올 수 있는 곳은 아니라서 포커스 테두리는 끔
 const host = document.createElement('div')
-host.style.cssText = 'position: relative; width: 100%; height: 100%'
+host.style.cssText = 'position: relative; width: 100%; height: 100%; outline: none'
 
 let starting: Promise<AcApDocManager> | undefined
 

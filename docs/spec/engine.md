@@ -52,7 +52,7 @@ await AcTrMTextRenderer.getInstance().setDefaultFonts(['noto-sans-kr'])
 
 - 엔진은 도면을 처음 열 때 `import()`로 불러옴. 첫 화면 묶음에 넣지 않음
 - 주소는 `/workers/`, `/cad-data/`처럼 맨 위에서 시작하게 적음. 화면 주소가 바뀌어도 같은 자리를 가리키게
-- 그 밖에 쓰는 것의 출처: `AcApRasterImageConvertor`, `AcApDxfConvertor`는 뷰어(`@mlightcad/cad-simple-viewer`), `AcGeBox2d`, `AcGePoint2d`, `acdbHostApplicationServices`는 `@mlightcad/data-model`, `AcApPdfConvertor`는 `@mlightcad/cad-pdf-plugin`
+- 그 밖에 쓰는 것의 출처: `eventBus`, `AcApDxfConvertor`는 뷰어(`@mlightcad/cad-simple-viewer`), `AcGeBox2d`, `AcGePoint2d`, `ACGI_PAPER_SPACE_BACKGROUND`, `acdbHostApplicationServices`는 `@mlightcad/data-model`, `AcTrLineMaterialManager`는 `@mlightcad/three-renderer`, `AcApPdfConvertor`는 `@mlightcad/cad-pdf-plugin`
 - 엔진은 하나만 만들고 없애지 않음. 엔진이 그리는 자리(`div`)도 하나만 두고, 화면이 바뀌면 그 화면으로 옮겨 붙임. 없앴다 다시 만들면 이전 엔진의 구독이 남음
 - 교차 출처 격리 헤더(COOP, COEP) 없이 동작함
 - 읽는 동안의 회전 표시와 문구("파일 구문 분석 중 ...")는 엔진의 것. 엔진 로고는 `openFileProgressShowBrand: false`로 끔
@@ -69,6 +69,9 @@ await docManager.curView.waitUntilIdle()
 - 새 도면을 열기 전과 화면을 떠날 때 `closeDocument()`를 부름. 부르지 않으면 이전 도면이 메모리에 쌓임
 - `openDocument()`는 깨진 파일과 도면이 아닌 파일에도 빈 도면을 주고 `true`로 답함. 모형과 배치에 객체가 하나도 없으면 열기 실패로 처리
 - 그리기는 `openDocument()`가 끝난 뒤에도 이어짐. 시간을 재거나 캡처할 때는 `curView.waitUntilIdle()`로 기다림
+- 배치로 시작하는 도면(`database.tilemode`가 0)은 머리글을 읽은 때(`eventBus`의 `open-file-progress`, `HEADER`의 `END`) 바탕을 종이색으로 바꿔 둠. 엔진은 문자를 다 만든 뒤에야 바탕색을 정하므로, 빼면 검정 바탕 도면 다음에 열었을 때 기본색 문자가 흰 종이에 흰색으로 남음. 같은 신호가 다시 그릴 때도 오므로 여는 동안에만 들음
+- 다 그린 뒤에는 선 재질의 배율(`u_cameraZoom`)을 화면 배율을 따라 바뀌는 값(`AcTrLineMaterialManager.CameraZoomUniform`)에 다시 이음. 엔진이 재질을 복사하면서 그 순간의 값으로 굳으므로, 빼면 확대해도 점선과 중심선이 실선으로 남음
+- 읽는 중에 다른 도면을 열면 앞의 열기는 빈 도면으로 끝나고 뒤의 도면이 남음
 - DXF는 뷰어가 직접 읽음. 파서 워커와 wasm은 DWG를 열 때만 불러옴
 
 ## 정적 파일
@@ -122,7 +125,7 @@ await docManager.curView.waitUntilIdle()
 | 레이어 켜기와 끄기 | `curDocument.layerStore.setLayerOn(name, on)` |
 | 배치 목록 | `db.objects.layout.newIterator()` |
 | 배치 전환 | `acdbHostApplicationServices().layoutManager.setCurrentLayoutBtrId(id)` → 다시 그리기 → 전체 보기 |
-| 다시 그리기 | `sendStringToExecute('regen')` |
+| 다시 그리기 | `curView.clearForRegen()` → `await curDocument.database.regen()` → `curView.waitUntilIdle()` → 선 재질의 배율 잇기 |
 | 전체 보기 | `curView.zoomToFitDrawing()` |
 | 영역으로 이동 | `curView.zoomTo(new AcGeBox2d(...), margin)` |
 | 화면 좌표 | `curView.worldToScreen(p)` |
@@ -131,6 +134,7 @@ await docManager.curView.waitUntilIdle()
 
 - 배치를 바꾼 뒤에는 반드시 다시 그림. 배치는 흰 바탕, 모형은 검정 바탕이라 바꿀 때 배경색이 달라지는데, 트루타입 방식 폰트(도면 폰트)로 그린 흰색 문자는 다시 그려야 색이 맞춰짐. 빼면 배치로 열린 도면을 모형으로 바꿨을 때 문자가 검정 바탕에 검정으로 남아 안 보임
 - 배경을 바꾼 뒤에도 다시 그림. 빼면 흰 배경에서 흰색 문자가 안 보임
+- 다시 그리기에 명령 `regen`은 쓰지 않음. 일을 시작하기 전에 끝난 것으로 답해서 기다릴 수 없음
 - 문자 검색은 직접 만듦. 모형 공간을 돌며 `textString ?? contents ?? text`를 읽고, MTEXT 서식 코드(`{\fGulim|b0|i0|c129|p50;...}`)와 공백을 지운 뒤 비교, `geometricExtents`로 이동. 글자 사이에 공백을 넣은 문자("사 무 실")가 흔함. 엔진의 `find` 명령은 엔진 패널에 묶여 있어 쓰지 않음
 
 ## 측정과 마크업
