@@ -35,6 +35,7 @@ pnpm dev
 | DWG 읽기 `@mlightcad/libredwg-converter`, `libredwg-web`                 | GPL-3.0    |
 | Pretendard(폰트)                                                         | OFL-1.1    |
 | Noto Sans KR(도면 폰트)                                                  | OFL-1.1    |
+| `vite-plugin-pwa`, Workbox                                               | MIT        |
 | Vite, `@vitejs/plugin-react`                                             | MIT        |
 | TypeScript                                                               | Apache-2.0 |
 | oxlint                                                                   | MIT        |

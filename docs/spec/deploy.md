@@ -3,8 +3,8 @@
 ## 오프라인
 
 - 서비스 워커가 앱, 엔진, wasm, 워커, 폰트를 미리 캐시함. 한 번 연 뒤에는 인터넷 없이 실행되고 도면이 열림
-- 캐시 설정(`vite-plugin-pwa`): `registerType: 'prompt'`, workbox의 `globPatterns`는 `['**/*.{js,css,html,wasm,woff,woff2,json}']`, `maximumFileSizeToCacheInBytes`는 15MB(엔진의 wasm이 7.5MB). 도면 폰트가 이보다 크면 그 크기에 맞춰 올림
-- 새 버전이 있으면 "새 버전 적용" 알림을 띄우고 사용자가 누를 때 교체함. 저절로 바꾸지 않음
+- 캐시 설정(`vite-plugin-pwa`): `registerType: 'prompt'`, workbox의 `globPatterns`는 `['**/*.{js,css,html,wasm,woff,woff2,json}']`, `maximumFileSizeToCacheInBytes`는 15MB(엔진의 wasm이 7.5MB). 도면 폰트가 이보다 크면 그 크기에 맞춰 올림. `clientsClaim`을 켜서 처음 연 화면도 새로 고치지 않고 오프라인에서 쓸 수 있게 함
+- 새 버전이 있으면 "새 버전 적용" 알림을 띄우고 사용자가 누를 때 교체함. 저절로 바꾸지 않음. 닫으면 다음에 열 때 다시 알림. 교체하면 앱을 연 다른 탭도 함께 새로 고쳐짐
 - 홈 화면 설치: 안드로이드와 PC는 설치 버튼, 아이폰은 "공유 → 홈 화면에 추가" 안내
 - 앱 정보 파일(manifest)의 이름과 아이콘은 `docs/spec/overview.md`의 앱 표시 이름을 따름
 

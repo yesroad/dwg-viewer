@@ -192,7 +192,7 @@
           "dependsOn": [
             "spike-page"
           ],
-          "status": "todo",
+          "status": "done",
           "spec": [
             "docs/spec/deploy.md",
             "docs/spec/overview.md"
@@ -201,7 +201,8 @@
             {
               "id": "offline-cache",
               "title": "서비스 워커와 앱 정보 파일",
-              "status": "todo",
+              "status": "done",
+              "note": "앱 아이콘은 임시로 그린 것(파란 바탕에 흰 선의 방과 문). 바꿀 때는 `public/`의 그림 다섯 개를 같은 이름으로 바꿈",
               "checks": [
                 "서비스 워커가 앱, 엔진, wasm, 워커, 폰트를 미리 캐시. 설정은 `docs/spec/deploy.md`의 \"오프라인\"",
                 "앱 정보 파일의 이름은 `docs/spec/overview.md`의 앱 표시 이름. 이름과 아이콘에 AutoCAD, Autodesk, DWG가 없음",

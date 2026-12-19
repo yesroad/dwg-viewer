@@ -34,7 +34,7 @@ src/
     storage/         db.ts(IndexedDB 연결과 구조 버전)  drawing.ts  folder.ts  annotation.ts  setting.ts
     export/          image.ts  pdf.ts  dxf.ts  zip.ts  (모두 Blob을 돌려줌)
     backup/          백업 내보내기와 가져오기. 쓸 때만 불러옴
-    files.ts  share.ts  print.ts  storageError.ts
+    files.ts  share.ts  print.ts  storageError.ts  appUpdate.ts(서비스 워커 켜기, 새 버전 알림)
   queries/         저장된 자료의 읽기와 쓰기. drawing/{queries,mutations}.ts  folder/{queries,mutations}.ts  queryClient.ts
   hooks/           두 곳 이상에서 쓰는 훅: useEngineState.ts  useMediaQuery.ts  useHotkey.ts
   utils/           React 없는 순수 함수. 테스트는 바로 옆에
@@ -49,6 +49,7 @@ src/
 public/
   cad-data/fonts/  도면 폰트(noto-sans-kr.woff)와 fonts.json
   workers/         엔진의 워커 둘과 wasm. 스크립트로 복사
+  favicon.svg  apple-touch-icon.png  icon-*.png    앱 아이콘
 e2e/               Playwright 화면 흐름 테스트. 설정은 맨 위의 playwright.config.ts
 scripts/           한 번씩 돌리는 스크립트: 도면 폰트 만들기, 워커와 wasm 복사
 components.json    shadcn 설정(프로젝트 맨 위). 기반 부품 Base UI, 아이콘 Phosphor, ui 경로

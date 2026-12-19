@@ -3,3 +3,7 @@ overrides:
   '@mlightcad/common': 1.16.26
   '@mlightcad/geometry-engine': 3.16.26
   '@mlightcad/graphic-interface': 3.16.26
+
+# vite-plugin-pwa와 함께 설치되지만, 서비스 워커를 켜는 코드가 맨 위 node_modules에서 찾는 부품
+publicHoistPattern:
+  - workbox-window
