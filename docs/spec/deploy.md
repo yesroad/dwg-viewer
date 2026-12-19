@@ -18,6 +18,8 @@
 ## 배포
 
 - Vercel에 정적 파일만 올림. 명령 도구로 직접 배포함
+- 명령: `vercel link` → `vercel build --prod` → `vercel deploy --prebuilt --prod`. 이 컴퓨터에서 빌드한 결과만 올라가고 소스는 올라가지 않음. `vercel link`가 저장소를 연결할지 물으면 하지 않음을 고름
+- 설정은 맨 위의 `vercel.json`. 화면 주소는 모두 `index.html`로 답하고, `assets/`, `workers/`, `cad-data/`에 없는 파일은 404로 답함. 화면으로 답하면 서비스 워커가 그 내용을 파일로 잘못 캐시함
 - 저장소를 Vercel에 연결하지 않음(대시보드의 저장소 가져오기 포함). 연결하면 저장소의 배포 기록에 주소가 드러남
 - Vercel 프로젝트 이름은 저장소 이름과 다르게 지음. 주소는 추측하기 어려운 vercel.app 이름을 쓰고 직접 산 도메인을 붙이지 않음
 - 모든 경로에 `X-Robots-Tag: noindex, nofollow` 헤더를 붙이고 페이지에도 같은 메타 태그를 넣음

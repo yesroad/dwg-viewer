@@ -221,7 +221,7 @@
           "dependsOn": [
             "offline"
           ],
-          "status": "todo",
+          "status": "doing",
           "spec": [
             "docs/spec/deploy.md",
             "docs/spec/stack.md"
@@ -230,7 +230,7 @@
             {
               "id": "deploy-prepare",
               "title": "배포 준비",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "모든 경로에 `X-Robots-Tag: noindex, nofollow` 헤더, 페이지에 같은 메타 태그. `robots.txt`로 막지 않음",
                 "README에 부품과 라이선스 표",
@@ -241,6 +241,7 @@
               "id": "deploy-run",
               "title": "배포",
               "status": "todo",
+              "note": "Vercel 로그인은 사용자가 해야 해서 멈춤. 로그인한 뒤 `docs/spec/deploy.md`의 명령으로 이어서 함",
               "checks": [
                 "(수동) 사용자가 Vercel에 로그인. 저장소 연결은 하지 않음",
                 "명령 도구로 배포. Vercel 프로젝트 이름은 저장소 이름과 다르게",

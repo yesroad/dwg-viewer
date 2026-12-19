@@ -38,6 +38,7 @@ pnpm dev
 | `vite-plugin-pwa`, Workbox                                               | MIT        |
 | Vite, `@vitejs/plugin-react`                                             | MIT        |
 | TypeScript                                                               | Apache-2.0 |
+| `@types/node`, `@types/react`, `@types/react-dom`                        | MIT        |
 | oxlint                                                                   | MIT        |
 | Prettier, `prettier-plugin-tailwindcss`                                  | MIT        |
 | Vitest, Testing Library, jsdom                                           | MIT        |

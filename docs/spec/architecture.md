@@ -52,6 +52,7 @@ public/
   favicon.svg  apple-touch-icon.png  icon-*.png    앱 아이콘
 e2e/               Playwright 화면 흐름 테스트. 설정은 맨 위의 playwright.config.ts
 scripts/           한 번씩 돌리는 스크립트: 도면 폰트 만들기, 워커와 wasm 복사
+vercel.json        배포 설정: 검색 차단 헤더, 화면 주소 규칙
 components.json    shadcn 설정(프로젝트 맨 위). 기반 부품 Base UI, 아이콘 Phosphor, ui 경로
 pnpm-workspace.yaml  함께 설치되는 엔진 부품의 버전 고정
 samples/           시험 도면을 두는 자리. 저장소에 올리지 않음(무시 목록)
