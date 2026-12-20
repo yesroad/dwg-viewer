@@ -19,3 +19,8 @@ export const THUMBNAIL_WIDTH = 240
 export const FOLDER_NAME_MAX_LENGTH = 40
 
 export const MOVE_LIST_MAX_INDENT = 6
+
+export const SEARCH_RESULT_LIMIT = 500
+export const SEARCH_LEADING_LENGTH = 8
+// 찾은 문자로 이동할 때 맞추는 글자 높이. 글자가 읽히면서 방 하나가 함께 보이는 크기
+export const FOUND_LETTER_PX = 12

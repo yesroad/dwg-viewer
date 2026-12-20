@@ -20,7 +20,7 @@ export function LayoutTabs({ layouts, activeId, isDisabled, onSelect }: Props) {
     <div ref={rowRef} className="min-w-0 scroll-px-10 [scrollbar-width:none] overflow-x-auto" onWheel={scrollByWheel}>
       <Segments
         label="모형/배치"
-        segments={layouts.map(({ id, name, isModel }) => ({ id, label: isModel ? '모형' : name }))}
+        segments={layouts.map(({ id, name }) => ({ id, label: name }))}
         value={activeId}
         isDisabled={isDisabled}
         onChange={onSelect}

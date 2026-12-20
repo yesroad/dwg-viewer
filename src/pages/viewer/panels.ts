@@ -1,5 +1,9 @@
-import { LayerPanel } from './components/LayerPanel'
+export type PanelId = 'layers' | 'search'
 
-export type PanelId = 'layers'
+export const PANEL_TABS: { id: PanelId; label: string }[] = [
+  { id: 'layers', label: '레이어' },
+  { id: 'search', label: '검색' },
+]
 
-export const PANELS = [{ id: 'layers', label: '레이어', Panel: LayerPanel }] as const
+// 서랍과 시트의 제목
+export const PANEL_TITLES: Record<PanelId, string> = { layers: '레이어', search: '문자 검색' }

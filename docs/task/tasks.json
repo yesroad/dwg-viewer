@@ -570,7 +570,7 @@
           "dependsOn": [
             "viewer"
           ],
-          "status": "todo",
+          "status": "done",
           "spec": [
             "docs/spec/engine.md",
             "docs/spec/screens.md"
@@ -579,7 +579,7 @@
             {
               "id": "text-search-find",
               "title": "검색과 이동",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "문자 정규화 함수(`utils/searchText.ts`)와 테스트: 서식 코드와 공백 제거",
                 "결과 목록, 위치 이동, 일치한 글자 강조. PC는 Ctrl+F로 열고 Enter로 다음 결과",

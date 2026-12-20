@@ -39,9 +39,12 @@ export function Sheet({ title, trigger, isOpen, onOpenChange, wideAs = 'popover'
   }
 
   return (
+    // PC의 서랍은 도면을 보면서 쓰는 자리. 바깥을 어둡게 가리지 않고, 도면을 눌러도 닫히지 않음
     <Drawer
       open={isOpen}
       onOpenChange={onOpenChange}
+      modal={!isWide}
+      disablePointerDismissal={isWide}
       swipeDirection={isWide ? 'right' : 'down'}
       showSwipeHandle={!isWide}
     >

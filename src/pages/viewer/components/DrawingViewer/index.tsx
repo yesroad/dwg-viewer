@@ -1,20 +1,20 @@
-import { CaretDownIcon, CornersOutIcon, ExportIcon, PrinterIcon, RulerIcon, StackIcon } from '@phosphor-icons/react'
-import { Button } from '@/components/ui/button'
+import { CornersOutIcon } from '@phosphor-icons/react'
 import { openProgress } from '@/engine/status'
 import { fitDrawing } from '@/engine/view'
 import { useEngineState } from '@/hooks/useEngineState'
 import type { Drawing } from '@/types/drawing'
 import { useDrawingViewer } from '@/pages/viewer/useDrawingViewer'
-import { ExportMenu } from '../ExportMenu'
+import { DrawingToolbar } from '../DrawingToolbar'
+import { DrawingTools } from '../DrawingTools'
+import { LayerPanel } from '../LayerPanel'
 import { LayoutTabs } from '../LayoutTabs'
 import { MoreMenu } from '../MoreMenu'
 import { OpenFailureMessage } from '../OpenFailureMessage'
 import { OpenProgress } from '../OpenProgress'
-import { PanelSheets } from '../PanelSheets'
+import { PanelSheet } from '../PanelSheet'
 import { PanelTabs } from '../PanelTabs'
+import { SearchPanel } from '../SearchPanel'
 import { StatusBar } from '../StatusBar'
-import { ToolbarButton } from '../ToolbarButton'
-import { ToolButton } from '../ToolButton'
 import { ViewerShell } from '../ViewerShell'
 import { WorkingPill } from '../WorkingPill'
 
@@ -25,10 +25,7 @@ function EngineProgress() {
 }
 
 export function DrawingViewer({ drawing, file }: Props) {
-  const { containerRef, state, isOpened, isMeasuring, imageActions, panelRef, panels, ...viewer } = useDrawingViewer(
-    drawing,
-    file,
-  )
+  const { containerRef, state, isOpened, isMeasuring, panelRef, panels, ...viewer } = useDrawingViewer(drawing, file)
 
   if (state.status === 'failed') {
     return (
@@ -51,58 +48,33 @@ export function DrawingViewer({ drawing, file }: Props) {
     isDisabled: isMeasuring,
     onBackgroundChange: viewer.selectBackground,
   }
+  const toolProps = {
+    imageActions: viewer.imageActions,
+    getPanelButtonProps: panels.getButtonProps,
+    onMeasure: viewer.startMeasuring,
+  }
+  const panel = {
+    layers: <LayerPanel />,
+    search: (
+      <SearchPanel
+        textSearch={viewer.textSearch}
+        isMeasuring={isMeasuring}
+        onClose={() => panels.setIsSheetOpen(false)}
+      />
+    ),
+  }[panels.panelId]
+
   const bars = {
     layoutTabs,
     menu: <MoreMenu {...backgroundProps} />,
-    toolbar: (
-      <>
-        <ToolbarButton Icon={CornersOutIcon} label="전체 보기" shortcut="F" isCompact onClick={fitDrawing} />
-        <ToolbarButton Icon={RulerIcon} label="측정" disabled={isMeasuring} onClick={viewer.startMeasuring} />
-        <ToolbarButton
-          Icon={StackIcon}
-          label="레이어"
-          shortcut="L"
-          isCompact
-          className="xl:hidden"
-          aria-haspopup="dialog"
-          aria-expanded={panels.openedId === 'layers'}
-          onClick={() => panels.openPanel('layers')}
-        />
-        <span className="mx-2 h-5 w-px bg-border" />
-        <ToolbarButton
-          Icon={PrinterIcon}
-          label="인쇄"
-          isCompact
-          disabled={isMeasuring}
-          onClick={imageActions.printDrawing}
-        />
-        <ExportMenu
-          actions={imageActions}
-          trigger={
-            <Button size="sm" className="ml-1 dense:h-9" disabled={isMeasuring}>
-              <ExportIcon className="text-[18px]" />
-              내보내기
-              <CaretDownIcon className="text-[11px]" />
-            </Button>
-          }
-        />
-      </>
-    ),
-    tools: (
-      <>
-        <ToolButton
-          Icon={StackIcon}
-          label="레이어"
-          aria-haspopup="dialog"
-          aria-expanded={panels.openedId === 'layers'}
-          onClick={() => panels.openPanel('layers')}
-        />
-        <ToolButton Icon={RulerIcon} label="측정" onClick={viewer.startMeasuring} />
-        <ExportMenu actions={imageActions} trigger={<ToolButton Icon={ExportIcon} label="내보내기" />} />
-      </>
-    ),
+    toolbar: <DrawingToolbar isMeasuring={isMeasuring} {...toolProps} />,
+    tools: <DrawingTools {...toolProps} />,
     status: <StatusBar layoutTabs={layoutTabs} {...backgroundProps} />,
-    panel: panels.isFixed && <PanelTabs ref={panelRef} value={panels.tab} onChange={panels.setTab} />,
+    panel: panels.isFixed && (
+      <PanelTabs ref={panelRef} panelId={panels.panelId} onChange={panels.setPanelId}>
+        {panel}
+      </PanelTabs>
+    ),
     isToolsHidden: isMeasuring,
   }
 
@@ -125,7 +97,16 @@ export function DrawingViewer({ drawing, file }: Props) {
         </button>
       )}
       <WorkingPill text={viewer.progressText} />
-      {isOpened && !panels.isFixed && <PanelSheets openedId={panels.openedId} onChange={panels.setOpenedId} />}
+      {isOpened && !panels.isFixed && (
+        <PanelSheet
+          ref={panelRef}
+          panelId={panels.panelId}
+          isOpen={panels.isSheetOpen}
+          onOpenChange={panels.setIsSheetOpen}
+        >
+          {panel}
+        </PanelSheet>
+      )}
       <output className="sr-only">{isOpened && '도면을 열었어요'}</output>
     </ViewerShell>
   )

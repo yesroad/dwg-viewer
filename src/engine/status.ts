@@ -21,6 +21,10 @@ function getPixelSize(): number {
   return Math.hypot(to.x - from.x, to.y - from.y)
 }
 
+export function getFittedPixelSize(): number {
+  return fittedPixelSize
+}
+
 function updateZoomPercent() {
   zoomPercent.set(Math.round((fittedPixelSize / getPixelSize()) * 100))
 }

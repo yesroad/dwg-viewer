@@ -2,19 +2,21 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { useHotkey } from './useHotkey'
 
-type Props = { withCtrl?: boolean; isEnabled?: boolean; overlayRole?: string }
+type Props = { withCtrl?: boolean; isEnabled?: boolean; overlayRole?: string; isModal?: boolean }
 
 const onPress = vi.fn<() => void>()
 
-function Screen({ withCtrl, isEnabled, overlayRole }: Props) {
+function Screen({ withCtrl, isEnabled, overlayRole, isModal = true }: Props) {
   useHotkey('KeyF', onPress, { withCtrl, isEnabled })
 
   return (
     <>
       <button type="button">도면</button>
       <input aria-label="검색" />
-      <div role={overlayRole}>
-        <button type="button">겹쳐 뜬 버튼</button>
+      <div data-modal={isModal}>
+        <div role={overlayRole}>
+          <button type="button">겹쳐 뜬 버튼</button>
+        </div>
       </div>
     </>
   )
@@ -44,6 +46,11 @@ it.each(['dialog', 'alertdialog', 'menu'])('겹쳐 뜬 %s 안에서는 듣지 �
   expect(press(button, { code: 'KeyF' })).toBe(0)
   rerender(<Screen overlayRole={overlayRole} withCtrl />)
   expect(press(button, { code: 'KeyF', ctrlKey: true })).toBe(0)
+})
+
+it('도면을 막지 않는 서랍 안에서는 듣는다', () => {
+  render(<Screen overlayRole="dialog" isModal={false} />)
+  expect(press(screen.getByRole('button', { name: '겹쳐 뜬 버튼' }), { code: 'KeyF' })).toBe(1)
 })
 
 it.each([

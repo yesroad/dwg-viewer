@@ -11,8 +11,7 @@ function readLayouts(): DrawingLayout[] {
     .toSorted((a, b) => a.tabOrder - b.tabOrder)
     .map((layout) => ({
       id: layout.blockTableRecordId,
-      name: layout.layoutName,
-      isModel: layout.blockTableRecordId === modelId,
+      name: layout.blockTableRecordId === modelId ? '모형' : layout.layoutName,
     }))
 }
 

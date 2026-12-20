@@ -1,7 +1,6 @@
 export type DrawingLayout = {
   id: string
   name: string
-  isModel: boolean
 }
 
 export type LayoutState = { layouts: DrawingLayout[]; activeId: string }
@@ -15,6 +14,8 @@ export type DrawingLayer = {
 }
 
 export type Point = { x: number; y: number }
+
+export type Box = { min: Point; max: Point }
 
 export type OpenErrorReason = 'damaged' | 'connection' | 'unknown'
 

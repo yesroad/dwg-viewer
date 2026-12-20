@@ -61,9 +61,12 @@ export async function readScreen(page: Page) {
   return readPixels(page, await page.locator('canvas').first().screenshot())
 }
 
-// 바탕과 다른 점이 차지하는 범위. 도면 영역의 폭과 높이를 1로 본 값
-export async function readInkRange(page: Page) {
-  const png = await page.locator('canvas').first().screenshot()
+// 바탕과 다른 점이 차지하는 범위. 도면 영역의 폭과 높이를 1로 본 값. covered는 서랍이나 버튼이 가려 빼고 볼 오른쪽과 아래쪽의 길이(px)
+export async function readInkRange(page: Page, covered = { right: 0, bottom: 0 }) {
+  const canvas = await getBox(page, 'canvas')
+  const png = await page.screenshot({
+    clip: { x: canvas.x, y: canvas.y, width: canvas.width - covered.right, height: canvas.height - covered.bottom },
+  })
   return page.evaluate(async (base64) => {
     const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob())
     const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!

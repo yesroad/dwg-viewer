@@ -10,6 +10,7 @@ import { useImageActions } from './useImageActions'
 import { useMeasure } from './useMeasure'
 import { useOpenDrawing } from './useOpenDrawing'
 import { usePanels } from './usePanels'
+import { useTextSearch } from './useTextSearch'
 import { useWork } from './useWork'
 
 export function useDrawingViewer(drawing: Drawing, file: Blob) {
@@ -17,10 +18,11 @@ export function useDrawingViewer(drawing: Drawing, file: Blob) {
   const { isMeasuring, startMeasuring } = useMeasure()
   const { progressText, runWork } = useWork()
   const imageActions = useImageActions(drawing.name, runWork)
+  const textSearch = useTextSearch(runWork)
   const { layouts, activeId } = useEngineState(layoutState)
   const currentBackground = useEngineState(background)
   const isOpened = state.status === 'opened'
-  const { fixedRef: panelRef, ...panels } = usePanels(isOpened)
+  const { panelRef, ...panels } = usePanels(isOpened)
 
   const selectLayout = (id: string) => {
     if (id === activeId) return
@@ -48,6 +50,7 @@ export function useDrawingViewer(drawing: Drawing, file: Blob) {
     startMeasuring,
     progressText,
     imageActions,
+    textSearch,
     panelRef,
     panels,
     layouts,
