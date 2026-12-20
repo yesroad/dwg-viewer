@@ -35,18 +35,18 @@ src/
     storage/         db.ts(IndexedDB 연결과 구조 버전)  drawing.ts  folder.ts  annotation.ts  setting.ts
     export/          image.ts  pdf.ts  dxf.ts  zip.ts  (모두 Blob을 돌려줌)
     backup/          백업 내보내기와 가져오기. 쓸 때만 불러옴
-    files.ts  share.ts  print.ts  storageError.ts  appUpdate.ts(서비스 워커 켜기, 새 버전 알림)
-  queries/         저장된 자료의 읽기와 쓰기. drawing/{queries,mutations}.ts  folder/{queries,mutations}.ts  queryClient.ts
+    files.ts  share.ts  print.ts  storageError.ts  storageSpace.ts(저장 유지 요청)  appUpdate.ts(서비스 워커 켜기, 새 버전 알림)
+  queries/         저장된 자료의 읽기와 쓰기. {drawing,folder,setting}/{queries,mutations}.ts  queryClient.ts
   hooks/           두 곳 이상에서 쓰는 훅: useEngineState.ts  useMediaQuery.ts  useHotkey.ts
   utils/           React 없는 순수 함수. 테스트는 바로 옆에
     searchText.ts  sheetFrame.ts  whiteBackground.ts  fileName.ts  unit.ts  scale.ts  script.ts  drawingCheck.ts
-    folderTree.ts(경로, 안의 개수, 옮길 수 있는 위치, 이름 검사)
+    folderTree.ts(경로, 안의 개수, 옮길 수 있는 위치, 이름 검사)  contentHash.ts(도면의 ID가 되는 내용 해시)
     backupFormat.ts(백업 형식 검사, 가져올 때 합치는 계획 세우기)
     takeoff/         blockCount.ts  lengthArea.ts  coords.ts  toCsv.ts
   constants/       routes.ts  media.ts(배치가 바뀌는 폭)  unit.ts  storage.ts  query.ts  limits.ts  help.ts(도움말 주제와 낱말 설명 문구)  dwgFormat.ts(형식과 AutoCAD 연도 표)
-  types/           drawing.ts  folder.ts  engine.ts  takeoff.ts
+  types/           drawing.ts  folder.ts  setting.ts  storage.ts  engine.ts  takeoff.ts
   providers/       queryProvider.tsx
-  test/            setup.ts  screenWidth.ts(테스트에서 화면 폭 바꾸기)  fixtures/(직접 만든 작은 DXF)
+  test/            setup.ts  screenWidth.ts(테스트에서 화면 폭 바꾸기)  storage.ts(메모리에서 도는 저장소와 시험 자료)  fixtures/(직접 만든 작은 DXF)
 public/
   cad-data/fonts/  도면 폰트(noto-sans-kr.woff)와 fonts.json
   workers/         엔진의 워커 둘과 wasm. 스크립트로 복사
@@ -104,25 +104,23 @@ samples/           시험 도면을 두는 자리. 저장소에 올리지 않음
 
 | 자리 | 내용 |
 |---|---|
-| `services/storage/db.ts` | IndexedDB 연결 하나. 구조 버전과 올림 처리 |
-| `services/storage/<대상>.ts` | 대상마다 객체 하나로 묶은 비동기 함수. 이름은 `drawingService`, `folderService`. 함수는 `getList`, `getDetail`, `create`, `update`, `remove` |
-| `services/storageError.ts` | 저장소 오류를 한 가지 타입으로 바꿔 던짐(공간 부족, 열기 실패 등) |
+| `services/storage/db.ts` | IndexedDB 연결 하나. 구조 버전과 올림 처리. 저장소는 `withDb`로만 씀 |
+| `services/storage/<대상>.ts` | 대상마다 객체 하나로 묶은 비동기 함수. 이름은 `drawingService`, `folderService`, `settingService`. 함수는 `getList`, `getDetail`, `create`, `update`, `remove` |
+| `services/storageError.ts` | 저장소 오류를 한 가지 타입(`StorageError`)으로 바꿔 던짐. 이유는 공간 부족(`full`), 다른 창에서 먼저 바뀜(`outdated`), 그 밖에 저장소를 쓸 수 없음(`unavailable`) |
 | `queries/<대상>/queries.ts` | 키 상수(`as const`), `queryOptions`를 돌려주는 `<대상>Queries`, 그것을 쓰는 `useGet…` 훅 |
-| `queries/<대상>/mutations.ts` | 변경 훅(`useCreateFolder`, `useMoveDrawing`). 성공하면 관련 키를 무효화하고, 바뀐 한 건은 캐시에 바로 넣음 |
-| `queries/queryClient.ts` | `createQueryClient()`. 기본 옵션 값은 `constants/query.ts`의 `QUERY_CONFIG` |
+| `queries/<대상>/mutations.ts` | 변경 훅(`useCreateFolder`, `useUpdateDrawing`). 성공하면 관련 키를 무효화하고, 바뀐 한 건은 캐시에 바로 넣음 |
+| `queries/queryClient.ts` | `createQueryClient()`. 기본 옵션 값은 `constants/query.ts`의 `QUERY_CONFIG`. 인터넷이 없어도 읽고 쓰도록 `networkMode`는 `always` |
 | `providers/queryProvider.tsx` | `QueryProvider`. 테스트에서는 클라이언트를 넘겨 받음 |
 
 ```ts
 // services/storage/folder.ts
 export const folderService = {
-  getList: async (): Promise<Folder[]> => {
-    const db = await getDb()
-    return db.getAll('folders')
-  },
+  getList: (): Promise<Folder[]> => withDb((db) => db.getAll('folders')),
 
-  create: async (input: FolderInput): Promise<Folder> => {
-    // ...
-  },
+  create: (input: FolderInput): Promise<Folder> =>
+    withDb(async (db) => {
+      // ...
+    }),
 }
 
 // queries/folder/queries.ts
@@ -269,7 +267,7 @@ oxlint와 Prettier. 아래 설정은 oxlint 1.93.0, Prettier 3.10.1, `prettier-p
     "import/no-self-import": "error",
     "import/first": "error",
     "import/no-default-export": "error",
-    "import/no-unassigned-import": ["warn", { "allow": ["**/*.css", "@testing-library/jest-dom/vitest"] }],
+    "import/no-unassigned-import": ["warn", { "allow": ["**/*.css", "@testing-library/jest-dom/vitest", "fake-indexeddb/auto"] }],
     "no-restricted-imports": ["error", { "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }] }],
     "max-lines": ["warn", { "max": 200, "skipBlankLines": true, "skipComments": true }]
   },

@@ -391,7 +391,7 @@
           "dependsOn": [
             "emulator-check"
           ],
-          "status": "todo",
+          "status": "done",
           "spec": [
             "docs/spec/storage.md",
             "docs/spec/architecture.md"
@@ -400,7 +400,7 @@
             {
               "id": "storage-db",
               "title": "IndexedDB 구조",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "저장소와 필드는 `docs/spec/storage.md` 그대로(files, folders, annotations, blockNames, settings)",
                 "폴더 ID는 UUID, 도면 ID는 내용 해시, 기록마다 만든 시각과 고친 시각, 구조 버전",
@@ -411,7 +411,7 @@
             {
               "id": "storage-services",
               "title": "서비스와 쿼리",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "`services/storage/`의 `drawingService`, `folderService`, `settingService`와 `queries/`의 훅. 모양은 `docs/spec/architecture.md`의 \"조회와 변경\"",
                 "저장, 읽기, 삭제 테스트 통과",
@@ -422,7 +422,7 @@
             {
               "id": "storage-tree",
               "title": "폴더 트리 함수",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "`utils/folderTree.ts`: 경로, 안의 개수, 옮길 수 있는 위치, 이름 검사. 테스트 포함",
                 "폴더를 자기 자신이나 그 아래로 옮길 수 없음",

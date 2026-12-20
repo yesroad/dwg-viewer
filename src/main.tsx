@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router/dom'
 import { toast, Toaster } from '@/components/ui/toast'
 import { TOAST_TIMEOUT_MS } from '@/constants/limits'
+import { QueryProvider } from '@/providers/queryProvider'
 import { router } from '@/router'
 import { startOfflineCache } from '@/services/appUpdate'
 import './index.css'
@@ -11,7 +12,9 @@ import './index.css'
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <IconContext value={{ size: '1em', weight: 'bold', 'aria-hidden': true }}>
-      <RouterProvider router={router} />
+      <QueryProvider>
+        <RouterProvider router={router} />
+      </QueryProvider>
       <Toaster timeout={TOAST_TIMEOUT_MS} />
     </IconContext>
   </StrictMode>,

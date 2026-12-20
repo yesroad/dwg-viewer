@@ -8,3 +8,5 @@ export const PINCH_ZOOM_SPEED = 1
 export const IMAGE_LONG_SIDES = [4000, 8000] as const
 export const SHARE_IMAGE_LONG_SIDE = 4000
 export const PRINT_IMAGE_LONG_SIDE = 4000
+
+export const FOLDER_NAME_MAX_LENGTH = 40

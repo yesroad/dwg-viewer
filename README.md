@@ -31,6 +31,8 @@ pnpm dev
 | shadcn/ui, Base UI, `cn`                                                 | MIT        |
 | `class-variance-authority`                                               | Apache-2.0 |
 | Phosphor Icons                                                           | MIT        |
+| TanStack Query                                                           | MIT        |
+| `idb`                                                                    | ISC        |
 | 도면 엔진 `@mlightcad/cad-simple-viewer`, `data-model`, `three-renderer` | MIT        |
 | DWG 읽기 `@mlightcad/libredwg-converter`, `libredwg-web`                 | GPL-3.0    |
 | Pretendard(폰트)                                                         | OFL-1.1    |
@@ -42,4 +44,5 @@ pnpm dev
 | oxlint                                                                   | MIT        |
 | Prettier, `prettier-plugin-tailwindcss`                                  | MIT        |
 | Vitest, Testing Library, jsdom                                           | MIT        |
+| `fake-indexeddb`                                                         | Apache-2.0 |
 | Playwright                                                               | Apache-2.0 |

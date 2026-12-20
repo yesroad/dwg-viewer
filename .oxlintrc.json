@@ -25,7 +25,10 @@
     "import/no-self-import": "error",
     "import/first": "error",
     "import/no-default-export": "error",
-    "import/no-unassigned-import": ["warn", { "allow": ["**/*.css", "@testing-library/jest-dom/vitest"] }],
+    "import/no-unassigned-import": [
+      "warn",
+      { "allow": ["**/*.css", "@testing-library/jest-dom/vitest", "fake-indexeddb/auto"] }
+    ],
     "no-restricted-imports": [
       "error",
       { "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }] }

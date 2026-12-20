@@ -19,7 +19,7 @@
 | ZIP | `fflate` | 일괄 내보내기와 백업 |
 | 엑셀 | `write-excel-file` | 수량산출을 진행할 때 추가 |
 | PWA | `vite-plugin-pwa` | 오프라인 캐시, 설치 정보 |
-| 테스트 | Vitest, Testing Library, jsdom, Playwright | 순수 함수 단위 테스트, 화면 조각 테스트(jsdom이 브라우저를 대신함), 도면을 여는 화면 흐름 테스트 |
+| 테스트 | Vitest, Testing Library, jsdom, `fake-indexeddb`, Playwright | 순수 함수 단위 테스트, 화면 조각 테스트(jsdom이 브라우저를 대신함), 저장소 테스트(`fake-indexeddb`가 IndexedDB를 대신함), 도면을 여는 화면 흐름 테스트 |
 | 린트 | oxlint, Prettier | 폴더 경계 규칙을 린트로 강제 |
 | 패키지 관리 | pnpm | |
 | 배포 | Vercel 정적 배포 | `docs/spec/deploy.md` |
@@ -73,18 +73,21 @@
 | `class-variance-authority` | 0.7.1 | Apache-2.0 |
 | `tw-animate-css` | 1.5.0 | MIT |
 | `@phosphor-icons/react` | 2.1.10 | MIT |
+| `@tanstack/react-query` | 5.108.9 | MIT |
+| `idb` | 8.0.4 | ISC |
 | Pretendard | 1.3.9 | OFL-1.1 |
 | Vitest | 5.1.2 | MIT |
 | `@testing-library/react` | 16.3.3 | MIT |
 | `@testing-library/dom` | 10.4.2 | MIT |
 | `@testing-library/jest-dom` | 8.0.0 | MIT |
 | jsdom | 31.3.0 | MIT |
+| `fake-indexeddb` | 6.2.9 | Apache-2.0 |
 | `@playwright/test` | 1.66.1 | Apache-2.0 |
 | `@types/react`, `@types/react-dom`, `@types/node` | 19.3.4, 19.3.0, 26.6.12 | MIT |
 
 - Node 26(`.nvmrc`), pnpm 11(`package.json`의 `packageManager`)
 - 정확히 고정하는 것은 엔진 부품뿐. 그 밖의 부품은 잠금 파일로 맞춤
-- 위 표에 버전이 없는 부품(TanStack Query, `idb`, `fflate`)은 설치할 때의 최신을 쓰고, 설치한 버전을 이 표에 더함
+- 위 표에 버전이 없는 부품(`fflate`)은 설치할 때의 최신을 쓰고, 설치한 버전을 이 표에 더함
 - TypeScript 7은 `baseUrl` 옵션이 없음. `@/` 별칭은 `paths`만 적음
 - Playwright는 브라우저를 따로 받지 않고 컴퓨터에 설치된 크롬으로 돌림
 - 서비스 워커를 켜는 코드가 찾는 `workbox-window`는 `vite-plugin-pwa`와 함께 설치되는 것. `package.json`에 넣지 않고 `pnpm-workspace.yaml`의 `publicHoistPattern`으로 맨 위에서 보이게 함
