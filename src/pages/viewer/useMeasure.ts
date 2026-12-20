@@ -15,7 +15,7 @@ export function useMeasure(defaultUnit: LengthUnit) {
 
   const isDraftShown = draft !== null && draft.points.length >= MEASURE_MIN_POINTS[draft.kind]
 
-  useHotkey('Enter', finishMeasuring, { isEnabled: draft?.canFinish })
+  useHotkey('Enter', finishMeasuring, { isEnabled: draft !== null && draft.canFinish })
 
   return {
     draft,
