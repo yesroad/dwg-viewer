@@ -33,8 +33,8 @@ export function useSpikePage() {
     if (!isDrawingFile(file.name)) {
       toast.add({
         type: 'error',
-        title: '파일을 열 수 없음',
-        description: '도면 파일이 아님. DWG, DXF 파일만 열 수 있음.',
+        title: '파일을 열 수 없어요',
+        description: 'DWG, DXF 파일만 열 수 있어요.',
       })
       return
     }

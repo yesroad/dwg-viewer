@@ -15,7 +15,7 @@ export function useLayouts(runWork: RunWork) {
   }
 
   const switchLayout = (id: string) =>
-    runWork('배치를 바꾸지 못함', async () => {
+    runWork('배치를 바꾸지 못했어요', async () => {
       const layout = await import('@/engine/layout')
       const startedAt = performance.now()
       await layout.switchLayout(id)

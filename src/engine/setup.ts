@@ -17,6 +17,15 @@ const PARSER_WORKER_URL = `/workers/${LIBREDWG_PARSER_WORKER_FILE}`
 const MTEXT_WORKER_URL = `/workers/${MTEXT_RENDERER_WORKER_FILE}`
 const DRAWING_FONT = 'noto-sans-kr'
 
+// 휴대폰에서 처음 측정할 때 엔진이 띄우는 안내. 앱의 문구와 말투를 맞추는 값
+const TOUCH_GUIDE = {
+  title: '점을 정확하게 찍으려면',
+  description:
+    '화면을 0.5초쯤 누르고 있으면 손가락 위에 십자선이 나타나요. 그대로 움직여 끝점 가까이에 대면 정확히 붙어요.',
+  snoozeToday: '오늘은 다시 보지 않기',
+  hideForever: '다시 보지 않기',
+}
+
 // 없앴다 다시 만들면 이전 엔진의 구독이 남기 때문에, 화면을 오가도 옮겨 붙여 쓰는 하나뿐인 자리.
 // 포커스 테두리를 끈 것은 누를 때마다 엔진이 여기에 포커스를 주기 때문. 키보드로는 올 수 없는 자리
 const host = document.createElement('div')
@@ -25,6 +34,7 @@ host.style.cssText = 'position: relative; width: 100%; height: 100%; outline: no
 let starting: Promise<AcApDocManager> | undefined
 
 async function createEngine(): Promise<AcApDocManager> {
+  AcApI18n.mergeLocaleMessage('ko', { main: { touchPointTutorial: TOUCH_GUIDE } })
   AcApI18n.setCurrentLocale('ko')
   AcApSettingManager.instance.apply(
     {

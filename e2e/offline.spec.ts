@@ -7,7 +7,7 @@ test('한 번 연 뒤에는 인터넷이 없어도 화면과 도면이 열린다
 
   await page.goto('/spike')
   await page.getByLabel('파일 열기').setInputFiles('src/test/fixtures/basic.dxf')
-  await expect(page.getByText('다 그림')).toBeVisible()
+  await expect(page.getByText('도면을 열었어요')).toBeVisible()
 
   const wasm = page.waitForResponse('**/workers/libredwg-web.wasm')
   await page.getByLabel('파일 열기').setInputFiles({

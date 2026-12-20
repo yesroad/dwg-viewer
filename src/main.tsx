@@ -16,8 +16,8 @@ createRoot(document.getElementById('root')!).render(
 
 startOfflineCache((applyUpdate) => {
   toast.add({
-    title: '새 버전 있음',
+    title: '새 버전이 있어요',
     timeout: 0,
-    actionProps: { children: '새 버전 적용', onClick: applyUpdate },
+    actionProps: { children: '업데이트', onClick: applyUpdate },
   })
 })

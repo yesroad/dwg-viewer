@@ -5,7 +5,7 @@ import { printImage } from '@/services/print'
 import { canShareFile, shareFile } from '@/services/share'
 import { showError, type RunWork } from './useWork'
 
-const SHARE_FAIL_TITLE = '공유하지 못함'
+const SHARE_FAIL_TITLE = '공유하지 못했어요'
 
 // 공유 창이 닫힐 때까지 기다리지 않는 것은 창이 열린 동안 화면이 처리 중에 묶이기 때문
 function openShareSheet(file: File) {
@@ -20,12 +20,12 @@ export function useImageActions(fileName: string, runWork: RunWork) {
   }
 
   const saveImage = (longSide: number) =>
-    runWork('PNG를 저장하지 못함', async () => {
+    runWork('PNG를 저장하지 못했어요', async () => {
       const file = await createImageFile(longSide)
       downloadFile(file)
       toast.add({
         type: 'success',
-        title: 'PNG 저장',
+        title: 'PNG를 저장했어요',
         description: `긴 변 ${longSide.toLocaleString()} px, ${(file.size / 1024 / 1024).toFixed(1)} MB`,
       })
     })
@@ -35,7 +35,7 @@ export function useImageActions(fileName: string, runWork: RunWork) {
       const file = await createImageFile(SHARE_IMAGE_LONG_SIDE)
       if (!canShareFile(file)) {
         downloadFile(file)
-        toast.add({ type: 'info', title: '공유 창이 없는 브라우저라 파일로 저장' })
+        toast.add({ type: 'info', title: '공유 창이 없는 브라우저라 파일로 저장했어요' })
         return
       }
       if (navigator.userActivation.isActive) {
@@ -44,7 +44,7 @@ export function useImageActions(fileName: string, runWork: RunWork) {
       }
       // 누른 뒤 몇 초가 지나면 브라우저가 공유 창을 막기 때문. 이미지가 늦게 나오면 한 번 더 누르는 방식
       const toastId = toast.add({
-        title: '공유할 이미지 준비됨',
+        title: '공유할 이미지를 준비했어요',
         timeout: 0,
         actionProps: {
           children: '공유',
@@ -57,7 +57,7 @@ export function useImageActions(fileName: string, runWork: RunWork) {
     })
 
   const printDrawing = () =>
-    runWork('인쇄하지 못함', async () => {
+    runWork('인쇄하지 못했어요', async () => {
       const { captureMonochromeView } = await import('@/engine/capture')
       await printImage(await captureMonochromeView(PRINT_IMAGE_LONG_SIDE))
     })

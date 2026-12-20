@@ -10,7 +10,7 @@ export const routes: RouteObject[] = [
   {
     path: ROUTES.spike,
     lazy: { Component: async () => (await import('@/pages/spike')).SpikePage },
-    hydrateFallbackElement: <p>읽는 중</p>,
+    hydrateFallbackElement: <p>불러오는 중이에요</p>,
   },
   { path: '*', element: <NotFoundPage /> },
 ]

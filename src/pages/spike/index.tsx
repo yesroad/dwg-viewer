@@ -7,10 +7,10 @@ import { OptionSheet } from './components/OptionSheet'
 import { useSpikePage } from './useSpikePage'
 
 const STATUS_TEXT = {
-  empty: '도면 없음',
-  opening: '읽는 중',
-  opened: '다 그림',
-  failed: '도면을 열지 못함',
+  empty: '열린 도면이 없어요',
+  opening: '도면을 여는 중이에요',
+  opened: '도면을 열었어요',
+  failed: '도면을 열지 못했어요',
 } as const
 
 const formatSeconds = (ms?: number) => (ms === undefined ? '-' : `${(ms / 1000).toFixed(1)}초`)
@@ -46,7 +46,7 @@ export function SpikePage() {
           <input type="file" accept={DRAWING_FILE_ACCEPT} className="sr-only" onChange={handleFileChange} />
         </label>
         <output className="text-sm text-muted-foreground tabular-nums">
-          <span>{isWorking ? '처리 중' : STATUS_TEXT[status]}</span>
+          <span>{isWorking ? '처리 중이에요' : STATUS_TEXT[status]}</span>
           {status === 'opened' && (
             <span className="block">
               열기 {formatSeconds(page.openMs)}, 배치 {formatSeconds(page.switchMs)}, 메모리{' '}

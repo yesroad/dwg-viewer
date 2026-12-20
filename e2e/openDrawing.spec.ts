@@ -10,7 +10,7 @@ test('DXF를 열면 선과 문자가 그려지고 바깥으로 나가는 요청�
   })
 
   await openFixture(page, 'basic.dxf')
-  await expect(page.getByText('다 그림')).toBeVisible()
+  await expect(page.getByText('도면을 열었어요')).toBeVisible()
 
   const pixels = await readScreen(page)
   expect(pixels.line).toBeGreaterThan(1000)
@@ -22,7 +22,7 @@ test('배치로 시작하는 도면을 저장하면 뷰포트 속 선과 문자�
   page,
 }) => {
   await openFixture(page, 'paper.dxf')
-  await expect(page.getByText('다 그림')).toBeVisible()
+  await expect(page.getByText('도면을 열었어요')).toBeVisible()
 
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'PNG 저장' }).click()
@@ -42,14 +42,14 @@ test('배치로 시작하는 도면을 저장하면 뷰포트 속 선과 문자�
 
 test('기본색 레이어를 따르는 그러데이션 해치가 한 가지 색으로 덮이지 않는다', async ({ page }) => {
   await openFixture(page, 'gradient.dxf')
-  await expect(page.getByText('다 그림')).toBeVisible()
+  await expect(page.getByText('도면을 열었어요')).toBeVisible()
 
   expect((await readScreen(page)).gradient).toBeGreaterThan(10_000)
 })
 
 test('브라우저가 그래픽 연결을 잃었다가 되찾으면 도면이 그대로 다시 나온다', async ({ page }) => {
   await openFixture(page, 'paper.dxf')
-  await expect(page.getByText('다 그림')).toBeVisible()
+  await expect(page.getByText('도면을 열었어요')).toBeVisible()
   const before = await readScreen(page)
 
   await page
@@ -71,7 +71,7 @@ test('브라우저가 그래픽 연결을 잃었다가 되찾으면 도면이 �
 
 test('도면이 아닌 파일을 고르면 알림만 뜨고 보던 도면은 그대로다', async ({ page }) => {
   await openFixture(page, 'basic.dxf')
-  await expect(page.getByText('다 그림')).toBeVisible()
+  await expect(page.getByText('도면을 열었어요')).toBeVisible()
   await expect(page.getByLabel('파일 열기')).toHaveAttribute('accept', '.dwg,.dxf')
 
   await page.getByLabel('파일 열기').setInputFiles({
@@ -79,8 +79,8 @@ test('도면이 아닌 파일을 고르면 알림만 뜨고 보던 도면은 그
     mimeType: 'application/pdf',
     buffer: Buffer.from('도면이 아닌 내용'),
   })
-  await expect(page.getByText('도면 파일이 아님')).toBeVisible()
-  await expect(page.getByText('다 그림')).toBeVisible()
+  await expect(page.getByText('DWG, DXF 파일만 열 수 있어요')).toBeVisible()
+  await expect(page.getByText('도면을 열었어요')).toBeVisible()
   expect((await readScreen(page)).text).toBeGreaterThan(5000)
 })
 
@@ -95,7 +95,7 @@ test('깨진 DWG를 열면 DWG 읽기 워커가 답하고 실패로 표시된다
   })
 
   expect((await wasm).ok()).toBe(true)
-  await expect(page.getByText('도면을 열지 못함')).toBeVisible()
+  await expect(page.getByText('도면을 열지 못했어요')).toBeVisible()
 })
 
 test.describe('도면 폰트', () => {
@@ -109,7 +109,7 @@ test.describe('도면 폰트', () => {
       await route.continue()
     })
     await openFixture(page, 'numbers.dxf')
-    await expect(page.getByText('다 그림')).toBeVisible()
+    await expect(page.getByText('도면을 열었어요')).toBeVisible()
 
     expect((await readScreen(page)).text).toBeGreaterThan(10_000)
   })
@@ -117,11 +117,11 @@ test.describe('도면 폰트', () => {
   test('받지 못하면 실패로 알리고, 다시 열면 문자까지 그린다', async ({ page }) => {
     await page.route('**/noto-sans-kr.woff', (route) => route.abort())
     await openFixture(page, 'basic.dxf')
-    await expect(page.getByText('도면을 열지 못함')).toBeVisible()
+    await expect(page.getByText('도면을 열지 못했어요')).toBeVisible()
 
     await page.unroute('**/noto-sans-kr.woff')
     await page.getByLabel('파일 열기').setInputFiles('src/test/fixtures/basic.dxf')
-    await expect(page.getByText('다 그림')).toBeVisible()
+    await expect(page.getByText('도면을 열었어요')).toBeVisible()
     expect((await readScreen(page)).text).toBeGreaterThan(5000)
   })
 })

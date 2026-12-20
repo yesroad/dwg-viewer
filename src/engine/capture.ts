@@ -12,7 +12,7 @@ function drawToCanvas(longSide: number): HTMLCanvasElement {
   canvas.width = Math.round(width * scale)
   canvas.height = Math.round(height * scale)
   const context = canvas.getContext('2d')
-  if (!context) throw new Error('이 브라우저에서 이미지를 만들지 못함')
+  if (!context) throw new Error('이 브라우저에서는 이미지를 만들 수 없어요.')
 
   for (let y = 0; y < canvas.height; y += screen.height) {
     for (let x = 0; x < canvas.width; x += screen.width) {
@@ -30,7 +30,7 @@ function toPng(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob((image) => {
       if (image) resolve(image)
-      else reject(new Error('이 기기에서 만들 수 있는 크기를 넘음'))
+      else reject(new Error('이 기기에서 만들 수 있는 크기를 넘었어요.'))
       // 크기를 0으로 줄이는 것은 사파리가 다 쓴 캔버스의 메모리를 늦게 돌려주기 때문
       canvas.width = 0
       canvas.height = 0
