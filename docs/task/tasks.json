@@ -633,7 +633,7 @@
           "dependsOn": [
             "viewer"
           ],
-          "status": "todo",
+          "status": "done",
           "spec": [
             "docs/spec/engine.md",
             "docs/spec/screens.md"
@@ -642,7 +642,7 @@
             {
               "id": "measure-basic",
               "title": "거리와 면적",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "거리, 면적(㎡와 평), 객체 스냅. PC는 단축키 M으로 열고 Enter로 완료, Esc로 취소",
                 "단위 지정(기본 mm). 값은 좌표로 직접 계산해 도면 위에 크게 표시. PC는 ΔX, ΔY도 표시",

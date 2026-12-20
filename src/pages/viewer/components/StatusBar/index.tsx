@@ -7,7 +7,8 @@ import type { Background } from '@/types/engine'
 import { formatCoordinate } from '@/utils/format'
 
 type Props = {
-  layoutTabs: ReactNode
+  // 왼쪽 자리. 평소에는 배치 탭, 점을 받는 동안에는 안내
+  leading: ReactNode
   background: Background
   isDisabled: boolean
   onBackgroundChange: (background: Background) => void
@@ -29,10 +30,10 @@ function ZoomPercent() {
   return <span title="전체 보기를 100%로 본 배율">{useEngineState(zoomPercent)}%</span>
 }
 
-export function StatusBar({ layoutTabs, background, isDisabled, onBackgroundChange }: Props) {
+export function StatusBar({ leading, background, isDisabled, onBackgroundChange }: Props) {
   return (
     <>
-      {layoutTabs}
+      {leading}
       <div className="ml-auto flex shrink-0 items-center gap-3 pl-3 text-sm whitespace-nowrap text-muted-foreground tabular-nums">
         <CursorPoint />
         <ZoomPercent />

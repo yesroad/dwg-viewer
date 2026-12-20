@@ -44,12 +44,9 @@ function setupPointer(host: HTMLElement) {
 }
 
 // 도면을 한 번 누른 뒤에는 엔진이 글쇠를 먼저 받아서 Ctrl+9에 제 명령줄을 띄우고 Ctrl+C에 객체 고르기를 시작하기 때문.
-// 점을 받는 중이 아닐 때의 글쇠는 앱의 단축키로만 쓰는 방식
+// 점을 받는 동안에도 글자를 숨긴 명령줄에 쳐 넣어 앱의 단축키가 듣지 않게 되므로, 글쇠는 앱의 단축키로만 쓰는 방식
 function setupKeyboard() {
-  const { curView } = AcApDocManager.instance
-  const keyHandler = curView['_keyHandler']
-  const handleKeyDown = keyHandler.handleKeyDown.bind(keyHandler)
-  keyHandler.handleKeyDown = (event: KeyboardEvent) => curView.editor.isActive && handleKeyDown(event)
+  AcApDocManager.instance.curView['_keyHandler'].handleKeyDown = () => false
 }
 
 export function setupInput(host: HTMLElement): void {

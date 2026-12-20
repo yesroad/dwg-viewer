@@ -3,11 +3,17 @@ import { openFiles } from './library.ts'
 
 type Frame = { left: number; top: number; right: number; bottom: number }
 
-// 도면 위에 떠 있는 버튼이 도면의 선과 섞여 읽히지 않게 찍는 동안만 숨기는 모양
-const HIDE_BUTTONS = 'button { opacity: 0 !important }'
+// 도면 위에 떠 있는 버튼과 측정값이 도면의 선과 섞여 읽히지 않게 찍는 동안만 숨기는 모양
+const HIDE_FLOATING = 'button, output { opacity: 0 !important }'
 
 export async function waitForDrawing(page: Page) {
   await expect(page.getByText('도면을 열었어요')).toBeVisible()
+}
+
+// 다른 도면을 보던 중이면 앞 도면의 알림이 잠깐 남아 있어 이름부터 확인
+export async function waitForNextDrawing(page: Page, name: string) {
+  await expect(page.getByRole('heading', { name })).toBeVisible()
+  await waitForDrawing(page)
 }
 
 export async function openFixture(page: Page, fileName: string) {
@@ -71,7 +77,7 @@ export async function readInkRange(page: Page, coveredRight = 0) {
   const canvas = await getBox(page, 'canvas')
   const png = await page.screenshot({
     clip: { x: canvas.x, y: canvas.y, width: canvas.width - coveredRight, height: canvas.height },
-    style: HIDE_BUTTONS,
+    style: HIDE_FLOATING,
   })
   return page.evaluate(async (base64) => {
     const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob())
@@ -121,7 +127,7 @@ export async function expectFitted(page: Page) {
 
 // 그 자리에 엔진이 그린 파란 측정선이 지나는지
 export async function hasMeasureLine(page: Page, x: number, y: number) {
-  const png = await page.screenshot({ clip: { x: x - 8, y: y - 8, width: 16, height: 16 }, style: HIDE_BUTTONS })
+  const png = await page.screenshot({ clip: { x: x - 8, y: y - 8, width: 16, height: 16 }, style: HIDE_FLOATING })
   return page.evaluate(async (base64) => {
     const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob())
     const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!

@@ -17,7 +17,7 @@ import { useWork } from './useWork'
 
 export function useDrawingViewer(drawing: Drawing, file: Blob) {
   const { containerRef, state } = useOpenDrawing(drawing, file)
-  const { isMeasuring, startMeasuring } = useMeasure()
+  const measure = useMeasure()
   const { progressText, runWork } = useWork()
   const imageActions = useImageActions(drawing.name, runWork)
   const textSearch = useTextSearch(runWork)
@@ -54,8 +54,7 @@ export function useDrawingViewer(drawing: Drawing, file: Blob) {
     containerRef,
     state,
     isOpened,
-    isMeasuring,
-    startMeasuring,
+    measure,
     progressText,
     imageActions,
     textSearch,

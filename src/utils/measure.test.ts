@@ -1,0 +1,48 @@
+import { expect, test } from 'vitest'
+import { getArea, getDistance, isCrossed, isCrossing } from './measure'
+
+const toPoints = (...pairs: [number, number][]) => pairs.map(([x, y]) => ({ x, y }))
+
+test.each([
+  ['가로', toPoints([1000, 500], [5500, 500]), { length: 4500, deltaX: 4500, deltaY: 0 }],
+  ['대각선', toPoints([0, 0], [-3000, 4000]), { length: 5000, deltaX: -3000, deltaY: 4000 }],
+  ['같은 점', toPoints([7, 7], [7, 7]), { length: 0, deltaX: 0, deltaY: 0 }],
+])('거리: %s', (_, points, expected) => {
+  expect(getDistance(points)).toEqual(expected)
+})
+
+test.each([
+  ['직사각형', toPoints([0, 0], [6000, 0], [6000, 4000], [0, 4000]), 24_000_000],
+  ['시계 방향으로 찍은 직사각형', toPoints([0, 0], [0, 4000], [6000, 4000], [6000, 0]), 24_000_000],
+  ['ㄱ자', toPoints([0, 0], [6, 0], [6, 4], [4, 4], [4, 2], [0, 2]), 16],
+  ['삼각형', toPoints([0, 0], [10, 0], [0, 10]), 50],
+])('면적: %s', (_, points, expected) => {
+  expect(getArea(points)).toBe(expected)
+})
+
+test('원점에서 아주 먼 작은 도형도 면적이 정확함', () => {
+  const far = toPoints([0, 0], [10, 0], [10, 10], [0, 10]).map(({ x, y }) => ({ x: x + 2e8, y: y + 5e8 }))
+  expect(getArea(far)).toBe(100)
+})
+
+test('둘레의 선이 엇갈리면 알아봄', () => {
+  expect(isCrossed(toPoints([0, 0], [10, 0], [0, 5], [10, 5]))).toBe(true)
+  expect(isCrossed(toPoints([0, 0], [10, 0], [10, 5], [0, 5]))).toBe(false)
+  expect(isCrossed(toPoints([0, 0], [6, 0], [6, 4], [4, 4], [4, 2], [0, 2]))).toBe(false)
+})
+
+test('이웃한 선이 한 줄이거나 점에서 닿기만 하면 엇갈린 것이 아님', () => {
+  expect(isCrossed(toPoints([0, 0], [5, 0], [10, 0], [10, 10]))).toBe(false)
+  expect(isCrossed(toPoints([0, 0], [10, 0], [10, 10], [5, 0]))).toBe(false)
+})
+
+test('다음 점으로 이은 선이 앞의 선을 가로지르면 알아봄', () => {
+  const path = toPoints([0, 0], [10, 10], [10, 0])
+  expect(isCrossing(path, { x: 0, y: 10 })).toBe(true)
+  expect(isCrossing(path, { x: 5, y: -5 })).toBe(false)
+})
+
+test('점이 하나뿐이거나 바로 앞의 선을 되짚어 가면 가로지른 것이 아님', () => {
+  expect(isCrossing(toPoints([0, 0]), { x: 5, y: 5 })).toBe(false)
+  expect(isCrossing(toPoints([0, 0], [10, 0]), { x: 5, y: 0 })).toBe(false)
+})

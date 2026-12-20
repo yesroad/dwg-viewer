@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { expectFilled, getCloseButton, getOpenButton, getTurnButton, openFullView } from './fullView.ts'
+import { startMeasuring } from './measure.ts'
 import { expectFitted, expectFrame, openFixture, readFrame } from './screen.ts'
 
 test('버튼을 누르면 막대와 목록이 사라지고 도면이 창을 꽉 채우며, Esc로 돌아온다', async ({ page }) => {
@@ -58,9 +59,8 @@ test('도면만 보는 동안에는 숨은 버튼에 포커스가 가지 않는�
 
 test('측정하는 동안에는 열 수 없다', async ({ page }) => {
   await openFixture(page, 'basic.dxf')
-  await page.getByRole('button', { name: '측정' }).click()
+  await startMeasuring(page, '거리')
   await expect(getOpenButton(page)).toBeDisabled()
-  await expect(page.locator('.ml-floating-input input').first()).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(getOpenButton(page)).toBeEnabled()
 })
@@ -76,6 +76,7 @@ test.describe('세로로 세운 모니터', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await page.keyboard.press('l')
     await page.keyboard.press('Control+f')
+    await page.keyboard.press('m')
     await expect(page.getByRole('dialog')).toHaveCount(0)
   })
 

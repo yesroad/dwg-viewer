@@ -10,6 +10,7 @@ import { AcDbDatabaseConverterManager, AcDbFileType } from '@mlightcad/data-mode
 import { AcDbLibreDwgConverter } from '@mlightcad/libredwg-converter'
 import { AcTrMTextRenderer } from '@mlightcad/three-renderer'
 import { setupInput } from './input'
+import { setupMeasure } from './measure'
 import { OpenError } from './openError'
 import { setupStatus } from './status'
 import { keepSizeWhenTurned, redrawOnContextRestored, refitOnResize } from './view'
@@ -32,6 +33,9 @@ const TOUCH_GUIDE = {
 // 없앴다 다시 만들면 이전 엔진의 구독이 남기 때문에, 화면을 오가도 옮겨 붙여 쓰는 하나뿐인 자리.
 // 포커스 테두리를 끈 것은 누를 때마다 엔진이 여기에 포커스를 주기 때문. 키보드로는 올 수 없는 자리
 const host = document.createElement('div')
+host.className = 'drawing-host'
+// 엔진이 띄우는 창의 체크박스 같은 것을 밝은 바탕에 맞추는 값. 없으면 어두운 쪽으로 그림
+host.dataset.mlUiTheme = 'light'
 host.style.cssText = 'position: relative; width: 100%; height: 100%; outline: none'
 
 let engine: AcApDocManager | undefined
@@ -72,6 +76,7 @@ function createEngine(): AcApDocManager {
   })
   setupInput(host)
   setupStatus()
+  setupMeasure()
   redrawOnContextRestored()
   refitOnResize()
   keepSizeWhenTurned()

@@ -1,3 +1,6 @@
+import { UNIT_DECIMALS } from '@/constants/unit'
+import type { LengthUnit } from '@/types/measure'
+
 const KB = 1024
 const MB = KB * 1024
 const GB = MB * 1024
@@ -20,4 +23,14 @@ export function formatDate(time: string): string {
 export function formatCoordinate(value: number): string {
   const rounded = Math.round(value * 10) / 10 + 0
   return rounded.toLocaleString('ko-KR', { minimumFractionDigits: 1 })
+}
+
+// 아주 작은 음수가 "-0"으로 나오지 않는 부호 방식
+export function formatLength(value: number, unit: LengthUnit): string {
+  return value.toLocaleString('ko-KR', { maximumFractionDigits: UNIT_DECIMALS[unit], signDisplay: 'negative' })
+}
+
+// ㎡와 평. 1보다 작으면 소수 두 자리로는 0이 되기 쉬워 뜻있는 숫자 세 개를 남김
+export function formatArea(value: number): string {
+  return value.toLocaleString('ko-KR', value < 1 ? { maximumSignificantDigits: 3 } : { maximumFractionDigits: 2 })
 }

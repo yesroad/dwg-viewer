@@ -147,7 +147,7 @@ await docManager.curView.waitUntilIdle(600_000)
 | 레이어 켜기와 끄기 | `curDocument.layerStore.getLayerService()`의 `setLayerOn(name, on)`. 동결된 레이어를 켤 때는 `setLayerFrozen(name, false)`까지 → `curView.waitUntilIdle()` → 선 재질의 배율 잇기 |
 | 배치 목록 | `db.objects.layout.newIterator()` |
 | 배치 전환 | `acdbHostApplicationServices().layoutManager.setCurrentLayoutBtrId(id)` → 다시 그리기 → 전체 보기 |
-| 다시 그리기 | 도형의 `geometry.dispose()` → `curView.clearForRegen()` → `await curDocument.database.regen()` → `curView.waitUntilIdle()` → 선 재질의 배율 잇기 |
+| 다시 그리기 | 측정 맡아 두기 → 도형의 `geometry.dispose()` → `curView.clearForRegen()` → `await curDocument.database.regen()` → `curView.waitUntilIdle()` → 선 재질의 배율 잇기 → 측정 되돌리기 |
 | 전체 보기 | `curView.zoomTo(범위)`. 범위는 `curView.getDrawingExtents()`에 지금 배치에 있는 문자의 범위를 더한 값 |
 | 영역으로 이동 | `curView.zoomTo(new AcGeBox2d(...), margin)` |
 | 화면 좌표 | `curView.worldToScreen(p)` |
@@ -191,19 +191,27 @@ await docManager.curView.waitUntilIdle(600_000)
 - 도면을 90도 돌려 보는 동안(도면만 보기)에는 엔진 대신 앱이 손가락을 받아 `curView.zoomTo`로 옮김. 엔진은 손가락의 움직임을 화면 기준으로 재서, 돌린 채로 엔진에 맡기면 도면이 손가락과 직각으로 움직임
 - 돌리기는 도면 영역의 요소를 CSS로 돌리는 방식. 엔진의 시점 회전(`viewTwistAngle`)은 배치의 종이만 돌리고 뷰포트 안의 모형은 돌리지 않아 쓰지 않음
 - 돌리는 동안에는 캔버스와 그 바깥 요소의 `getBoundingClientRect()`가 돌리기 전의 크기를 답하게 함. 엔진은 측정선과 마크업을 덧그릴 판의 크기를 이 값으로 정해서, 빼면 폭과 높이가 뒤바뀌어 선이 중간에서 잘림
-- 글쇠는 점을 받는 중(`curView.editor.isActive`)에만 엔진에 넘김. 도면을 한 번 누른 뒤에는 엔진이 글쇠를 먼저 받아 Ctrl+9에 제 명령줄을 띄우고 Ctrl+C에 객체 고르기를 시작함
+- 글쇠는 엔진에 넘기지 않음. 도면을 한 번 누른 뒤에는 엔진이 글쇠를 먼저 받아 Ctrl+9에 제 명령줄을 띄우고 Ctrl+C에 객체 고르기를 시작함. 점을 받는 중의 Enter와 Esc는 앱이 받아 처리
 
 ## 측정과 마크업
 
 - 명령 실행: `await docManager.executeCommandString('measuredistance' | 'measurearea' | 'markuprect' | 'markupcloud' ...)`. 점을 다 찍거나 취소하면 끝남. `sendStringToExecute`는 끝나는 때를 알려 주지 않음
-- 결과 좌표: `measurementexport`, `markupexport` 명령이 JSON으로 내줌
-- 값 표시는 그 좌표로 직접 계산. 엔진의 라벨은 단위 없는 도면에서도 인치 기호가 붙음
-- 휴대폰(터치 기기)에서는 엔진이 입력 패널을 직접 띄움: `.ml-mobile-cmd`(지시문, X/Y), 취소 `.ml-mobile-cmd-cancel`, 확인 `.ml-mobile-cmd-confirm`. 이 패널을 그대로 쓰고 색만 맞춤. 명령 중에는 앱의 도구 막대를 숨김
+- 결과 좌표: 측정은 `listLayoutMeasurements(curView)`, 마크업은 `markupexport` 명령. 측정이 생긴 것은 `subscribeMeasurements`가 알려 주지만 지운 것은 알려 주지 않음
+- 값 표시는 그 좌표로 직접 계산. 엔진의 라벨은 단위 없는 도면에서도 인치 기호가 붙어 `src/engine/engine.css`로 숨김
+- 몇 번째 점인지, 스냅까지 거친 커서가 어디인지, 취소했는지는 엔진이 점을 받을 때마다 부르는 `editor.getPoint`를 감싸서 앎
+- `getPoint`의 기준점(`useBasePoint`)은 끔. 직교 모드를 켠 채 저장한 도면에서는 다음 점이 기준점의 가로나 세로로만 움직여 비스듬한 거리가 틀리게 나옴
+- 면적에서 앞의 선을 가로지르는 자리를 누르면 엔진은 그 점을 빼고 측정을 끝냄. 앱이 먼저 확인해서 점을 다시 받음
+- 엔진은 취소해도 점을 세 개 넘게 찍은 면적을 남김. 앱이 지움
+- 시스템 변수 `DYNMODE`를 0으로 둠. 커서 옆에 안내와 좌표 입력 칸을 띄우지 않는 값. 도면마다 따로 있어 잴 때마다 정함
+- 배치의 좌표는 종이 위의 자리. 점이 모두 한 뷰포트 안에 있으면 `viewport.paperPointToModel`로 모형의 좌표로 바꿔 계산. 뷰포트가 겹쳐 있으면 작은 쪽
+- 엔진은 뷰포트 테두리에서 40px 안을 누르면 거기 비친 선에 붙지 않음. `AcTrViewportView`의 `isNearPaperBorder`를 늘 거짓으로 바꿔 씀
+- 엔진은 다시 그릴 때마다 측정을 지움. `collectMeasurementRecords`로 맡아 두었다가 다 그린 뒤 `placeMeasurementRecord`로 되돌림
+- 휴대폰(터치 기기)에서는 엔진이 입력 패널을 직접 띄움: `.ml-mobile-cmd`(지시문, X/Y), 취소 `.ml-mobile-cmd-cancel`, 확인 `.ml-mobile-cmd-confirm`. 이 패널을 그대로 쓰고 색과 모양만 `src/engine/engine.css`에서 맞춤(`--ml-ui-*` 변수). 명령 중에는 앱의 도구 막대를 숨김
 - 입력 패널은 화면 맨 아래에 고정되어 뜨고 높이가 약 170px(접으면 56px). 엔진은 도면 영역의 크기가 바뀌면 화면 가운데를 지키므로, 명령 중에 도면 영역의 높이를 바꾸면 도면이 움직임
 - 입력 패널의 도움말 버튼(`.ml-mobile-cmd-help`)은 `src/engine/engine.css`로 숨김. 누르면 바깥 주소의 문서를 불러옴
 - 처음에는 엔진이 "길게 누르면 십자선이 손가락 위에 뜸" 안내 창을 띄움(확인 버튼 `.ml-ui-touch-point-tutorial-ok`). 이 창을 닫아야 누르기가 점으로 들어감
 - 휴대폰에서 문서에 키 이벤트(Enter)를 보내는 것으로는 명령이 끝나지 않음. 확인 버튼으로 끝냄. PC는 Enter로 완료, Esc로 취소
-- 객체 스냅 설정: `AcApSettingManager.instance.osnapModes`
+- 객체 스냅 설정: `AcApSettingManager.instance.apply({ osnapModes })`. 끝점, 중간점, 교차점을 켜고, 끄면 0
 - 마크업 저장: `getMarkupStore().toSidecar()`로 자료를 뽑음
 - 마크업 복원: `getMarkupStore().replaceAll(records)` 다음에 `getMarkupPresenter().republishAll(curView)`. `restore()`만으로는 화면에 그려지지 않음
 

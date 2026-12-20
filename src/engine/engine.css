@@ -12,3 +12,127 @@
 .ml-ccl-overlay {
   display: none !important;
 }
+
+/* 엔진의 라벨. 단위를 도면 설정에서 가져와 틀리고 도면의 글자를 덮음. 값은 앱이 직접 계산해 보여 줌 */
+.ml-html-badge {
+  display: none !important;
+}
+
+/* 측정선의 색과 글자 크기를 고르는 막대 */
+.ml-desktop-session-accessory,
+.ml-mobile-cmd-accessory-content {
+  display: none !important;
+}
+
+/* 엔진이 띄우는 것을 앱의 색으로. 안내 창은 제 색을 요소에 직접 적어서 !important가 필요. canvas-line은 measure.ts의 LINE_COLOR와 같은 값 */
+.drawing-host,
+.drawing-host .ml-ui-dialog-backdrop {
+  --ml-ui-bg: var(--background) !important;
+  --ml-ui-text: var(--foreground) !important;
+  --ml-ui-muted: var(--muted-foreground) !important;
+  --ml-ui-text-muted: var(--muted-foreground) !important;
+  --ml-ui-border: var(--border) !important;
+  --ml-ui-accent: var(--primary) !important;
+  --ml-ui-overlay: rgb(0 0 0 / 0.5) !important;
+  --ml-ui-canvas-line: #3b82f6 !important;
+}
+
+/* 휴대폰에서 점을 받는 동안의 입력 패널. 글자와 버튼을 앱의 크기로 */
+.drawing-host .ml-mobile-cmd-panel {
+  row-gap: 0;
+}
+
+.drawing-host .ml-mobile-cmd-prompt {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.drawing-host .ml-mobile-cmd-metric-label,
+.drawing-host .ml-mobile-cmd-metric-value {
+  font-size: 14px;
+}
+
+.drawing-host .ml-mobile-cmd-collapse,
+.drawing-host .ml-mobile-cmd-cancel,
+.drawing-host .ml-mobile-cmd-confirm {
+  flex-basis: 44px;
+  width: 44px;
+  height: 44px;
+}
+
+.drawing-host .ml-mobile-cmd-cancel {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+/* 접기 버튼만 남은 줄을 안내와 같은 줄로. 접었을 때는 원래 한 줄 */
+.drawing-host .ml-mobile-cmd-panel:not(.is-collapsed) .ml-mobile-cmd-accessory {
+  position: absolute;
+  top: 2px;
+  right: 8px;
+  grid-area: auto;
+  border: 0;
+  padding: 0;
+}
+
+.drawing-host .ml-mobile-cmd-panel:not(.is-collapsed) .ml-mobile-cmd-prompt-row {
+  margin-bottom: 8px;
+  padding-right: 44px;
+  padding-bottom: 10px;
+}
+
+/* 휴대폰에서 처음 잴 때 뜨는 안내 창. 엔진은 도면 영역만 덮어서 입력 패널의 윗부분만 어두워짐 */
+.drawing-host .ml-ui-dialog-backdrop {
+  position: fixed;
+  padding: 16px;
+  font-family: inherit;
+}
+
+.drawing-host .ml-ui-touch-point-tutorial {
+  border: 0;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.drawing-host .ml-ui-touch-point-tutorial .ml-ui-dialog-title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.drawing-host .ml-ui-touch-point-tutorial-desc {
+  font-size: 14px;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+
+/* 눕힌 휴대폰에서는 움직이는 그림까지 다 들어가지 않아 제목과 설명이 잘림 */
+@media (max-height: 480px) {
+  .drawing-host .ml-touch-tutorial-demo {
+    display: none;
+  }
+}
+
+.drawing-host .ml-ui-touch-point-tutorial-options {
+  gap: 0;
+}
+
+.drawing-host .ml-ui-touch-point-tutorial-option {
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.drawing-host .ml-ui-touch-point-tutorial .ml-ui-dialog-footer {
+  margin-top: 4px;
+  border: 0;
+  padding: 0;
+}
+
+.drawing-host .ml-ui-touch-point-tutorial-ok {
+  flex: 1;
+  min-height: 52px;
+  border-radius: 12px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 16px;
+  font-weight: 600;
+}

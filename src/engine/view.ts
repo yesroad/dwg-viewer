@@ -2,6 +2,7 @@ import { AcApDocManager, AcEdCorsorType, acgiIsLightBackground } from '@mlightca
 import { AcGeBox2d } from '@mlightcad/data-model'
 import { AcTrLineMaterialManager, AcTrMTextRenderer } from '@mlightcad/three-renderer'
 import { DRAW_TIMEOUT_MS, WIDE_DRAWING_RATIO } from '@/constants/limits'
+import { keepMeasurement, restoreMeasurement } from './measure'
 import { background, isFitted, markFitted } from './status'
 
 // 엔진에 딸려 온 three의 타입은 가져올 수 없어, 쓰는 값만 적은 모양
@@ -128,8 +129,10 @@ export function keepSizeWhenTurned(): void {
 // 명령 regen을 쓰지 않는 것은 끝나는 때를 알려 주지 않기 때문
 export async function redrawDrawing(): Promise<void> {
   const { curView, curDocument } = AcApDocManager.instance
+  keepMeasurement()
   releaseGeometries()
   curView.clearForRegen()
   await curDocument.database.regen()
   await waitUntilDrawn()
+  restoreMeasurement()
 }

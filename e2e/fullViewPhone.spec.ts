@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { expectFilled, getCloseButton, getOpenButton, getTurnButton, openFullView } from './fullView.ts'
 import { openFiles } from './library.ts'
-import { expectFitted, expectFrame, getBox, hasMeasureLine, openFixture, readFrame, waitForDrawing } from './screen.ts'
+import { getGuide, getMeasured, startMeasuringByTouch } from './measure.ts'
+import { expectFitted, expectFrame, hasMeasureLine, openFixture, readFrame, waitForDrawing } from './screen.ts'
 import { createTouch } from './touch.ts'
 
 const TALL_LINES = [
@@ -98,10 +99,9 @@ test.describe('세로로 든 휴대폰', () => {
     test.beforeEach(async ({ page }) => {
       await openFixture(page, 'texts.dxf')
       const { left, top, right, bottom } = await readFrame(page)
-      await page.getByRole('button', { name: '측정' }).tap()
-      await page.locator('.ml-ui-touch-point-tutorial-ok').tap()
+      await startMeasuringByTouch(page, '거리')
       await page.touchscreen.tap(left, top)
-      await expect(page.locator('.ml-mobile-cmd')).toContainText('두 번째 점 지정')
+      await expect(getGuide(page, '두 번째 점을 누르세요.')).toBeVisible()
       await page.touchscreen.tap(right, bottom)
       await openFullView(page)
       await expectFitted(page)
@@ -113,22 +113,17 @@ test.describe('세로로 든 휴대폰', () => {
       expect(await hasMeasureLine(page, left, bottom)).toBe(true)
     })
 
-    test('측정값 위에서 끌어도 도면이 움직이고, 측정값과 겹친 버튼도 눌린다', async ({ page }) => {
-      const turned = await readFrame(page)
-      const label = await getBox(page, '.ml-html-badge')
-      const button = await getBox(page, '[data-full-view] button:has-text("전체 보기")')
-      const from = { x: label.x + label.width / 2, y: label.y + label.height / 2 }
-      const to = { x: button.x + button.width / 2, y: button.y + button.height / 2 }
+    test('측정값 위에서 끌어도 도면이 움직인다', async ({ page }) => {
+      const { left, top, right, bottom } = await readFrame(page)
+      const pill = (await getMeasured(page).boundingBox())!
+      const from = { x: pill.x + pill.width / 2, y: pill.y + pill.height / 2 }
 
       const touch = await createTouch(page)
       await touch('touchStart', from)
-      await touch('touchMove', { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 })
-      await touch('touchMove', to)
+      await touch('touchMove', { x: from.x + 5, y: from.y + 20 })
+      await touch('touchMove', { x: from.x + 10, y: from.y + 40 })
       await touch('touchEnd')
-      await expect.poll(async () => Math.abs((await getBox(page, '.ml-html-badge')).x - button.x)).toBeLessThan(10)
-
-      await page.getByRole('button', { name: '전체 보기' }).tap()
-      await expectFrame(page, turned)
+      await expectFrame(page, { left: left + 10, top: top + 40, right: right + 10, bottom: bottom + 40 })
     })
   })
 

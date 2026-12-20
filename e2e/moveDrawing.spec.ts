@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { getGuide, getMeasured, startMeasuring } from './measure.ts'
 import { openFixture, readScreen, switchLayout } from './screen.ts'
 import { createTouch } from './touch.ts'
 
@@ -24,19 +25,16 @@ test('왼쪽 버튼으로 끌면 배치를 바꾼 뒤에도 도면이 움직인�
 
 test('측정 중에 끌면 도면만 움직이고 점은 눌렀을 때만 찍힌다', async ({ page }) => {
   await openFixture(page, 'basic.dxf')
-  const measureButton = page.getByRole('button', { name: '측정' })
-  await measureButton.click()
-  await expect(measureButton).toBeDisabled()
-
+  await startMeasuring(page, '거리')
   const before = await readScreen(page)
   await dragMouse(page)
   const after = await readScreen(page)
   expect(after.left - before.left).toBeCloseTo(DRAG.x, -1)
 
   await page.mouse.click(400, 300)
-  await expect(measureButton).toBeDisabled()
+  await expect(getGuide(page, '두 번째 점을 누르세요.')).toBeVisible()
   await page.mouse.click(700, 400)
-  await expect(measureButton).toBeEnabled()
+  await expect(getMeasured(page)).toBeVisible()
 })
 
 test.describe('휴대폰', () => {

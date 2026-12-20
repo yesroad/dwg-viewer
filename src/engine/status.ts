@@ -1,5 +1,6 @@
 import { AcApDocManager } from '@mlightcad/cad-simple-viewer'
 import type { Background, DrawingLayer, LayoutState, Point } from '@/types/engine'
+import type { MeasureDraft, Measurement } from '@/types/measure'
 import { createStore } from './store'
 
 export const openProgress = createStore(0)
@@ -7,6 +8,11 @@ export const background = createStore<Background>('dark')
 export const layoutState = createStore<LayoutState>({ layouts: [], activeId: '' })
 export const layerList = createStore<DrawingLayer[]>([])
 export const cursorPoint = createStore<Point | null>(null)
+
+// 점을 받는 동안에만 있는 값
+export const measureDraft = createStore<MeasureDraft | null>(null)
+// 지금 배치에 남아 있는 측정
+export const measurement = createStore<Measurement | null>(null)
 
 // 전체 보기를 100으로 본 배율
 export const zoomPercent = createStore(100)

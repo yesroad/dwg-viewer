@@ -12,20 +12,24 @@ import {
 import { Button } from '@/components/ui/button'
 import { fitDrawing } from '@/engine/view'
 import type { ImageActions } from '@/pages/viewer/useImageActions'
+import type { Measure } from '@/pages/viewer/useMeasure'
 import type { Panels } from '@/pages/viewer/usePanels'
 import { ExportMenu } from '../ExportMenu'
+import { MeasureMenu } from '../MeasureMenu'
 import { ToolbarButton } from '../ToolbarButton'
 
 type Props = {
-  isMeasuring: boolean
+  measure: Measure
+  isMeasureKeyOn: boolean
   imageActions: ImageActions
   getPanelButtonProps: Panels['getButtonProps']
-  onMeasure: () => void
   onFullView: (event: MouseEvent<HTMLElement>) => void
 }
 
 // PC의 위 도구 막대
-export function DrawingToolbar({ isMeasuring, imageActions, getPanelButtonProps, onMeasure, onFullView }: Props) {
+export function DrawingToolbar({ measure, isMeasureKeyOn, imageActions, getPanelButtonProps, onFullView }: Props) {
+  const { isMeasuring } = measure
+
   return (
     <>
       <ToolbarButton Icon={CornersOutIcon} label="전체 보기" shortcut="F" isCompact onClick={fitDrawing} />
@@ -36,7 +40,11 @@ export function DrawingToolbar({ isMeasuring, imageActions, getPanelButtonProps,
         disabled={isMeasuring}
         onClick={onFullView}
       />
-      <ToolbarButton Icon={RulerIcon} label="측정" disabled={isMeasuring} onClick={onMeasure} />
+      <MeasureMenu
+        measure={measure}
+        isHotkeyOn={isMeasureKeyOn}
+        trigger={<ToolbarButton Icon={RulerIcon} label="측정" shortcut="M" hasMenu disabled={isMeasuring} />}
+      />
       <ToolbarButton
         Icon={MagnifyingGlassIcon}
         label="문자 검색"

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { startMeasuring } from './measure.ts'
 import { getBox, openFixture, readInkRange } from './screen.ts'
 
 const getField = (page: Page) => page.getByRole('searchbox', { name: '도면 안의 문자 검색' })
@@ -109,14 +110,13 @@ test('꺼진 레이어의 문자는 레이어를 켜야 찾는다', async ({ pag
 
 test('측정 중에는 다른 배치의 결과로 옮겨 가지 않는다', async ({ page }) => {
   await openFixture(page, 'texts.dxf')
-  await page.getByRole('button', { name: '측정' }).click()
-  // 엔진이 첫 점을 받기 시작하면서 초점을 가져간 뒤
-  await expect(page.locator('.ml-floating-input input').first()).toBeFocused()
+  await startMeasuring(page, '거리')
   await page.keyboard.press('Control+f')
   await page.keyboard.type('확대도')
   await expect(getRows(page).getByRole('button')).toBeDisabled()
   await page.keyboard.press('Enter')
   await expect(page.getByText('검색 결과 1개')).toBeVisible()
+  await page.getByRole('button', { name: /^취소/ }).click()
   await expect(page.getByRole('button', { name: '모형', exact: true })).toHaveAttribute('aria-pressed', 'true')
 })
 

@@ -22,7 +22,7 @@ src/
                   DrawingToolbar(PC의 도구 막대),ToolbarButton,DrawingTools(휴대폰의 도구 막대),ToolButton,
                   LayoutTabs,StatusBar,MoreMenu,ExportMenu,Checkbox,Kbd(글쇠 이름),
                   PanelTabs(늘 보이는 오른쪽 패널),PanelSheet(서랍과 시트),
-                  LayerPanel,InfoPanel,SearchPanel,MeasureMenu,MarkupMenu,DrawingCheck}/
+                  LayerPanel,InfoPanel,SearchPanel,MeasureMenu,MeasureGuide(재는 동안의 안내와 완료, 취소),MeasurePill(측정값),MarkupMenu,DrawingCheck}/
     export/        내보내기 옵션과 일괄 작업
       index.tsx(ExportPage)  useExportPage.ts  components/{TargetTable,FormatList,OptionList}/
     takeoff/       수량산출
@@ -39,7 +39,7 @@ src/
                    StateMessage/(빈 화면과 오류 문구) StorageBoundary/(저장된 자료를 읽는 동안과 읽지 못했을 때) Help/(화면 도움말, 낱말 설명)
   engine/          엔진 초기화, 조작 함수, 상태 구독, 도면 자료 읽기(레이어, 문자, 블록, 선). React를 import하지 않음
     setup.ts(초기화)  drawing.ts(열기와 닫기)  openError.ts(열기 실패의 이유)  summary.ts(목록에 남길 요약)  engine.css(엔진 화면 숨기기)
-    view.ts(다시 그리기, 전체 보기)  layout.ts(배치)  layer.ts(레이어 목록, 켜기와 끄기)  textSearch.ts(문자 찾기와 이동)  background.ts(배경)  input.ts(끌기, 확대, 글쇠)  measure.ts  capture.ts(이미지)
+    view.ts(다시 그리기, 전체 보기)  layout.ts(배치)  layer.ts(레이어 목록, 켜기와 끄기)  textSearch.ts(문자 찾기와 이동)  background.ts(배경)  input.ts(끌기, 확대, 글쇠)  measure.ts(측정 명령과 잰 값)  capture.ts(이미지)
     status.ts(화면이 구독하는 값)  store.ts(구독할 수 있는 값 하나를 만드는 함수)
   services/        화면 밖과 주고받는 일
     storage/         db.ts(IndexedDB 연결과 구조 버전)  drawing.ts  folder.ts  annotation.ts  setting.ts
@@ -49,13 +49,13 @@ src/
   queries/         저장된 자료의 읽기와 쓰기. {drawing,folder,setting}/{queries,mutations}.ts  queryClient.ts
   hooks/           두 곳 이상에서 쓰는 훅: useEngineState.ts  useMediaQuery.ts  useHotkey.ts
   utils/           React 없는 순수 함수. 테스트는 바로 옆에
-    searchText.ts(공백과 서식 코드를 지우고 맞춰 보기)  textView.ts(찾은 문자를 보여 줄 범위)  touchDrag.ts(손가락으로 옮기고 확대한 만큼)  sheetFrame.ts  whiteBackground.ts  fileName.ts  unit.ts  scale.ts  script.ts  drawingCheck.ts
+    searchText.ts(공백과 서식 코드를 지우고 맞춰 보기)  textView.ts(찾은 문자를 보여 줄 범위)  touchDrag.ts(손가락으로 옮기고 확대한 만큼)  sheetFrame.ts  whiteBackground.ts  fileName.ts  measure.ts(거리와 면적)  unit.ts(단위 환산)  scale.ts  script.ts  drawingCheck.ts
     folderTree.ts(경로, 안의 개수, 옮길 수 있는 위치, 이름 검사)  contentHash.ts(도면의 ID가 되는 내용 해시)
     drawingFile.ts(확장자와 머리글로 도면 판별)  searchName.ts(이름 검색)  format.ts(크기와 날짜 표시)  addResult.ts(여러 파일을 넣은 결과 문구)
     backupFormat.ts(백업 형식 검사, 가져올 때 합치는 계획 세우기)
     takeoff/         blockCount.ts  lengthArea.ts  coords.ts  toCsv.ts
-  constants/       routes.ts  media.ts(배치가 바뀌는 폭)  background.ts(배경 이름)  unit.ts  storage.ts  query.ts  limits.ts  help.ts(도움말 주제와 낱말 설명 문구)  dwgFormat.ts(형식과 AutoCAD 연도 표)
-  types/           drawing.ts  folder.ts  setting.ts  storage.ts  engine.ts  takeoff.ts
+  constants/       routes.ts  media.ts(배치가 바뀌는 폭)  background.ts(배경 이름)  measure.ts(측정 안내 문구)  unit.ts  storage.ts  query.ts  limits.ts  help.ts(도움말 주제와 낱말 설명 문구)  dwgFormat.ts(형식과 AutoCAD 연도 표)
+  types/           drawing.ts  folder.ts  setting.ts  storage.ts  engine.ts  measure.ts  takeoff.ts
   providers/       queryProvider.tsx
   test/            setup.ts  screenWidth.ts(테스트에서 화면 폭 바꾸기)  storage.ts(메모리에서 도는 저장소와 시험 자료)  fixtures/(직접 만든 작은 DXF)
 public/

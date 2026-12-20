@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { formatCoordinate, formatDate, formatFileSize } from './format'
+import type { LengthUnit } from '@/types/measure'
+import { formatArea, formatCoordinate, formatDate, formatFileSize, formatLength } from './format'
 
 afterEach(() => vi.unstubAllEnvs())
 
@@ -26,4 +27,26 @@ test.each([
   [1_234_567.891, '1,234,567.9'],
 ])('좌표 %d은 %s', (value, text) => {
   expect(formatCoordinate(value)).toBe(text)
+})
+
+test.each<[number, LengthUnit, string]>([
+  [4500, 'mm', '4,500'],
+  [4499.99999, 'mm', '4,500'],
+  [-1234.56, 'mm', '-1,234.6'],
+  [-0.00001, 'mm', '0'],
+  [12.345, 'cm', '12.35'],
+  [4.5006, 'm', '4.5006'],
+  [177.1654, 'inch', '177.17'],
+])('길이 %d %s는 %s', (value, unit, text) => {
+  expect(formatLength(value, unit)).toBe(text)
+})
+
+test.each([
+  [24, '24'],
+  [1234.567, '1,234.57'],
+  [0.001, '0.001'],
+  [0.0123456, '0.0123'],
+  [0, '0'],
+])('넓이 %d은 %s', (value, text) => {
+  expect(formatArea(value)).toBe(text)
 })

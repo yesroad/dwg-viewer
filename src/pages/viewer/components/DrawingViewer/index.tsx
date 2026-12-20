@@ -11,6 +11,8 @@ import { FitButton } from '../FitButton'
 import { FullViewTools } from '../FullViewTools'
 import { LayerPanel } from '../LayerPanel'
 import { LayoutTabs } from '../LayoutTabs'
+import { MeasureGuide } from '../MeasureGuide'
+import { MeasurePill } from '../MeasurePill'
 import { MoreMenu } from '../MoreMenu'
 import { OpenFailureMessage } from '../OpenFailureMessage'
 import { OpenProgress } from '../OpenProgress'
@@ -28,8 +30,9 @@ function EngineProgress() {
 }
 
 export function DrawingViewer({ drawing, file }: Props) {
-  const { containerRef, state, isOpened, isMeasuring, panelRef, panels, fullView, openFullView, ...viewer } =
+  const { containerRef, state, isOpened, measure, panelRef, panels, fullView, openFullView, ...viewer } =
     useDrawingViewer(drawing, file)
+  const { draft, isMeasuring, shown } = measure
 
   if (state.status === 'failed') {
     return (
@@ -53,10 +56,14 @@ export function DrawingViewer({ drawing, file }: Props) {
     onBackgroundChange: viewer.selectBackground,
   }
   const toolProps = {
+    measure,
     imageActions: viewer.imageActions,
     getPanelButtonProps: panels.getButtonProps,
-    onMeasure: viewer.startMeasuring,
   }
+  const measureGuide = draft && !draft.hasPanel && <MeasureGuide {...measure} draft={draft} />
+  const measured = shown && (
+    <MeasurePill measurement={shown} unit={measure.unit} isLive={isMeasuring} onClear={measure.clear} />
+  )
   const panel = {
     layers: <LayerPanel />,
     search: (
@@ -78,15 +85,17 @@ export function DrawingViewer({ drawing, file }: Props) {
         <MoreMenu {...backgroundProps} />
       </>
     ),
-    toolbar: <DrawingToolbar isMeasuring={isMeasuring} onFullView={openFullView} {...toolProps} />,
-    tools: <DrawingTools {...toolProps} />,
-    status: <StatusBar layoutTabs={layoutTabs} {...backgroundProps} />,
+    toolbar: (
+      <DrawingToolbar isMeasureKeyOn={!isMeasuring && !fullView.isOpen} onFullView={openFullView} {...toolProps} />
+    ),
+    tools: measureGuide || <DrawingTools {...toolProps} />,
+    status: <StatusBar leading={isMeasuring ? measureGuide : layoutTabs} {...backgroundProps} />,
     panel: panels.isFixed && (
       <PanelTabs ref={panelRef} panelId={panels.panelId} onChange={panels.setPanelId}>
         {panel}
       </PanelTabs>
     ),
-    isToolsHidden: isMeasuring,
+    isToolsHidden: isMeasuring && !measureGuide,
   }
 
   return (
@@ -97,7 +106,13 @@ export function DrawingViewer({ drawing, file }: Props) {
       canvasClassName={viewer.background === 'dark' ? 'bg-black' : 'bg-white'}
     >
       <DrawingStage ref={containerRef} isTurned={fullView.isTurned}>
-        {fullView.isOpen && <FullViewTools closeButtonRef={viewer.closeButtonRef} {...fullView} />}
+        {fullView.isOpen ? (
+          <FullViewTools closeButtonRef={viewer.closeButtonRef} {...fullView}>
+            {measured}
+          </FullViewTools>
+        ) : (
+          <div className="pointer-events-none absolute inset-x-2 top-2 flex lg:inset-x-3 lg:top-3">{measured}</div>
+        )}
         {isOpened && !isMeasuring && !fullView.isOpen && <FitButton className="absolute right-2 bottom-2 lg:hidden" />}
       </DrawingStage>
       {!isOpened && <EngineProgress />}
