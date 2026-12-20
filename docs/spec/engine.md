@@ -80,6 +80,7 @@ await docManager.curView.waitUntilIdle(600_000)
 - 도면을 닫기 전과 다시 그리기 전에 화면에 있는 도형의 `geometry.dispose()`를 모두 부름. 글자 묶음을 하나 지울 때마다 three가 그려 둔 도형 전체를 훑고 엔진이 일부 도형을 지우지 않고 남기므로, 빼면 도면을 이어 열거나 배치를 오갈수록 느려짐
 - `openDocument()`는 깨진 파일과 도면이 아닌 파일에도 빈 도면을 주고 `true`로 답함. 모형과 배치에 객체가 하나도 없으면 열기 실패로 처리
 - 그리기는 `openDocument()`가 끝난 뒤에도 이어짐. 시간을 재거나 캡처할 때는 `curView.waitUntilIdle()`로 기다림
+- 엔진의 마무리(빈 화면 점검, 화면 맞추기)가 끝난 뒤에 다시 그리기와 전체 보기를 함. 끝난 신호는 `docManager.events`의 `initialSceneReady`이고, 실패하면 `openFailed`, 닫으면 `openCancelled`가 대신 옴. 먼저 화면을 비우면 엔진이 빈 도면으로 알고 객체를 레이어보다 먼저 불러와, 그러데이션이 가끔 한 색으로 덮임
 - 머리글을 읽은 때(`eventBus`의 `open-file-progress`, `HEADER`의 `END`) 바탕을 새 도면의 바탕색(`readLayoutBackgroundColor`)으로 바꿔 둠. `database.tilemode`가 0이면 배치, 아니면 모형으로 시작하는 도면. 엔진은 문자를 만들 때의 바탕색으로 글자색을 굳히고 새 도면의 바탕색은 다 읽은 뒤에야 맞추므로, 빼면 앞 도면과 바탕이 다를 때 기본색 문자가 바탕과 같은 색으로 남아 안 보임. 같은 신호가 다시 그릴 때도 오므로 여는 동안에만 들음
 - 다 그린 뒤 그러데이션 해치(재질에 `u_startColor`가 있음)가 있으면 한 번 다시 그림. 엔진이 다 읽은 뒤에 바탕색을 한 번 더 적용하면서 기본색 레이어를 따르는 그러데이션의 두 색을 한 색으로 덮어쓰므로, 빼면 해치가 통째로 흰색이나 검정이 됨
 - 다 그린 뒤에는 선 재질의 배율(`u_cameraZoom`)을 화면 배율을 따라 바뀌는 값(`AcTrLineMaterialManager.CameraZoomUniform`)에 다시 이음. 엔진이 재질을 복사하면서 그 순간의 값으로 굳으므로, 빼면 확대해도 점선과 중심선이 실선으로 남음

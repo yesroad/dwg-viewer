@@ -1,4 +1,5 @@
 import { AcApDocManager, AcEdOpenMode, eventBus, readLayoutBackgroundColor } from '@mlightcad/cad-simple-viewer'
+import type { AcApDocument, AcDbDocumentEventArgs } from '@mlightcad/cad-simple-viewer'
 import type { AcDbDatabase, AcDbProgressdEventArgs } from '@mlightcad/data-model'
 import { DRAW_TIMEOUT_MS, OPEN_CHUNK_SIZE } from '@/constants/limits'
 import type { DrawingFormat } from '@/types/drawing'
@@ -50,13 +51,32 @@ function listenProgress(database: AcDbDatabase, signal: AbortSignal): () => void
   return () => eventBus.off('open-file-progress', handleProgress)
 }
 
+// 엔진은 도면을 다 읽은 뒤에도 빈 화면 점검과 화면 맞추기를 따로 이어 가기 때문. 그 사이에 화면을 비우고 다시 그리면 엔진이 빈 도면으로 알고 객체를 레이어보다 먼저 불러와, 뒤따라온 레이어 색이 그러데이션을 덮는 문제
+function waitUntilSettled(opened: AcApDocument): Promise<void> {
+  const { initialSceneReady, openFailed, openCancelled } = AcApDocManager.instance.events
+  return new Promise((resolve) => {
+    const handleSettled = ({ doc }: AcDbDocumentEventArgs) => {
+      if (doc !== opened) return
+      initialSceneReady.removeEventListener(handleSettled)
+      openFailed.removeEventListener(handleSettled)
+      openCancelled.removeEventListener(handleSettled)
+      resolve()
+    }
+    initialSceneReady.addEventListener(handleSettled)
+    openFailed.addEventListener(handleSettled)
+    openCancelled.addEventListener(handleSettled)
+  })
+}
+
 export async function openDrawing({ container, format, content, signal }: OpenOptions): Promise<void> {
   const engine = await startEngine(container)
   await closing
   signal.throwIfAborted()
   signal.addEventListener('abort', closeDrawing, { once: true })
 
-  const { database } = engine.curDocument
+  const { curDocument } = engine
+  const { database } = curDocument
+  const settled = waitUntilSettled(curDocument)
   const stopListening = listenProgress(database, signal)
   // 엔진이 확장자를 보고 읽는 방법을 고르는데, 사용자의 파일 이름은 내용과 다를 수 있어 쓰지 않음
   const isOpened = await engine
@@ -76,6 +96,8 @@ export async function openDrawing({ container, format, content, signal }: OpenOp
   // 깨진 파일도 엔진이 빈 도면을 주고 성공으로 답하기 때문
   if (!hasObject(database)) throw new OpenError('damaged')
 
+  await settled
+  signal.throwIfAborted()
   await waitUntilDrawn()
   signal.throwIfAborted()
   // 엔진이 다 읽은 뒤에 바탕색을 한 번 더 적용하면서, 기본색 그러데이션 해치의 두 색을 한 색으로 덮어쓰기 때문
