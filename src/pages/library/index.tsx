@@ -62,7 +62,7 @@ export function LibraryPage() {
           )}
         </div>
       </div>
-      <div className="flex shrink-0 flex-col gap-2 border-t px-gutter py-3 lg:px-3">
+      <div className="flex shrink-0 flex-col gap-2 border-t px-gutter pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:px-3">
         <input
           ref={fileInputRef}
           type="file"

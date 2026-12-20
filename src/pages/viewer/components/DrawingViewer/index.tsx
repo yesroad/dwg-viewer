@@ -23,15 +23,15 @@ import { StatusBar } from '../StatusBar'
 import { ViewerShell } from '../ViewerShell'
 import { WorkingPill } from '../WorkingPill'
 
-type Props = { drawing: Drawing; file: Blob }
+type Props = { drawing: Drawing }
 
 function EngineProgress() {
   return <OpenProgress percentage={useEngineState(openProgress)} />
 }
 
-export function DrawingViewer({ drawing, file }: Props) {
+export function DrawingViewer({ drawing }: Props) {
   const { containerRef, state, isOpened, measure, panelRef, panels, fullView, openFullView, ...viewer } =
-    useDrawingViewer(drawing, file)
+    useDrawingViewer(drawing)
   const { draft, isMeasuring, shown } = measure
 
   if (state.status === 'failed') {

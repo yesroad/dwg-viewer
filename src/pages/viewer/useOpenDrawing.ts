@@ -9,7 +9,7 @@ import type { OpenErrorReason } from '@/types/engine'
 
 type OpenState = { status: 'loading' | 'opened' } | { status: 'failed'; reason: OpenErrorReason }
 
-export function useOpenDrawing({ hash, format, thumbnail, openFailure }: Drawing, file: Blob) {
+export function useOpenDrawing({ hash, format, file, thumbnail, openFailure }: Drawing) {
   const containerRef = useRef<HTMLDivElement>(null)
   const updateDrawing = useUpdateDrawing()
 

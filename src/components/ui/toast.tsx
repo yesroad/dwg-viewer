@@ -23,7 +23,7 @@ function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
       data-slot="toast-viewport"
       aria-label="알림"
       className={cn(
-        'pointer-events-none fixed inset-x-5 bottom-32 z-60 mx-auto w-auto max-w-sm outline-none lg:bottom-14',
+        'pointer-events-none fixed inset-x-5 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-60 mx-auto w-auto max-w-sm outline-none lg:bottom-14',
         className,
       )}
       {...props}

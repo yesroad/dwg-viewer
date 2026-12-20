@@ -25,7 +25,3 @@ export function createDrawingInput(hash: string, folderId: string | null = null)
 export function addAnnotation(hash: string) {
   return withDb((db) => db.put('annotations', { hash, markups: [], measurements: [], ...TIMES }))
 }
-
-export function addBlockName(hash: string, block: string) {
-  return withDb((db) => db.put('blockNames', { hash, block, name: '문', ...TIMES }))
-}

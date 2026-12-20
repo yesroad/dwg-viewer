@@ -11,9 +11,7 @@ import { ViewerShell } from '../ViewerShell'
 
 type Props = { hash: string }
 
-type ViewerProps = { drawing: Drawing; file: Blob }
-
-function UnloadedViewer({ drawing }: ViewerProps) {
+function UnloadedViewer({ drawing }: { drawing: Drawing }) {
   return (
     <ViewerShell name={drawing.name}>
       <OpenFailureMessage reason="connection" />
@@ -47,7 +45,7 @@ export function SavedDrawing({ hash }: Props) {
     )
   }
 
-  if (!drawing.file || drawing.openFailure === 'unsupported') {
+  if (drawing.openFailure === 'unsupported') {
     return (
       <ViewerShell name={drawing.name}>
         <ViewerMessage
@@ -80,7 +78,7 @@ export function SavedDrawing({ hash }: Props) {
         </ViewerShell>
       }
     >
-      <DrawingViewer drawing={drawing} file={drawing.file} />
+      <DrawingViewer drawing={drawing} />
     </Suspense>
   )
 }

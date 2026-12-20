@@ -11,13 +11,12 @@ interface AppDbSchema extends DBSchema {
   files: { key: string; value: Drawing; indexes: { folderId: string } }
   folders: { key: string; value: Folder }
   annotations: { key: string; value: Timestamps & { hash: string; markups: unknown; measurements: unknown } }
-  blockNames: { key: [string, string]; value: Timestamps & { hash: string; block: string; name: string } }
   settings: { key: string; value: Timestamps & SettingChange }
 }
 
 type AppDb = IDBPDatabase<AppDbSchema>
 
-export const LIBRARY_STORES = ['files', 'folders', 'annotations', 'blockNames'] as const
+export const LIBRARY_STORES = ['files', 'folders', 'annotations'] as const
 
 type LibraryTransaction = IDBPTransaction<AppDbSchema, typeof LIBRARY_STORES, 'readwrite'>
 
@@ -29,7 +28,6 @@ function connect(): Promise<AppDb> {
       db.createObjectStore('files', { keyPath: 'hash' }).createIndex('folderId', 'folderId')
       db.createObjectStore('folders', { keyPath: 'id' })
       db.createObjectStore('annotations', { keyPath: 'hash' })
-      db.createObjectStore('blockNames', { keyPath: ['hash', 'block'] })
       db.createObjectStore('settings', { keyPath: 'name' })
     },
     // 다른 창이 새 구조로 올릴 때 이 창의 연결이 막지 않게 하는 처리
@@ -58,10 +56,5 @@ export async function withDb<T>(work: (db: AppDb) => Promise<T>): Promise<T> {
 }
 
 export function deleteDrawings(tx: LibraryTransaction, hashes: string[]): Promise<void>[] {
-  return hashes.flatMap((hash) => [
-    tx.objectStore('files').delete(hash),
-    tx.objectStore('annotations').delete(hash),
-    // 블록 이름이 무엇이든 이 도면의 것이면 모두 드는 범위. 배열은 어떤 문자열보다 뒤에 오는 값
-    tx.objectStore('blockNames').delete(IDBKeyRange.bound([hash], [hash, []])),
-  ])
+  return hashes.flatMap((hash) => [tx.objectStore('files').delete(hash), tx.objectStore('annotations').delete(hash)])
 }

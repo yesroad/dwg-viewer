@@ -15,8 +15,8 @@ import { usePanels } from './usePanels'
 import { useTextSearch } from './useTextSearch'
 import { useWork } from './useWork'
 
-export function useDrawingViewer(drawing: Drawing, file: Blob) {
-  const { containerRef, state } = useOpenDrawing(drawing, file)
+export function useDrawingViewer(drawing: Drawing) {
+  const { containerRef, state } = useOpenDrawing(drawing)
   const measure = useMeasure()
   const { progressText, runWork } = useWork()
   const imageActions = useImageActions(drawing.name, runWork)

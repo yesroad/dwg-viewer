@@ -13,9 +13,9 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         id: '/',
-        name: 'CAD 유틸',
-        short_name: 'CAD 유틸',
-        description: '도면을 보고, 재고, 내보내고, 인쇄하는 앱',
+        name: '도면 뷰어',
+        short_name: '도면 뷰어',
+        description: '현장에서 휴대폰으로 캐드 도면을 보고 확인하는 앱',
         lang: 'ko',
         theme_color: '#ffffff',
         background_color: '#ffffff',
