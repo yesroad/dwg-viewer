@@ -10,8 +10,8 @@ src/
   assets/fonts/    화면 폰트 파일과 라이선스
   pages/           주소마다의 화면. 영역별 폴더이고, 폴더의 index.tsx가 그 페이지
     library/       도면 목록과 폴더
-      index.tsx(LibraryPage)  useLibraryPage.ts
-      components/{FileRow,FolderRow,FolderPath,FileMenu,FolderMenu,MoveList,FolderNameDialog,SelectBar}/
+      index.tsx(LibraryPage)  useLibraryPage.ts  useFolderLocation.ts(주소의 폴더 위치)  useOpenFiles.ts(파일을 읽어 넣기)  address.ts(주소 만들기)
+      components/{LibraryList,FileRow,FolderRow,FolderPath,FileMenu,FolderMenu,MoveList,LibraryDialogs(이름, 삭제, 실패 안내 창),SelectBar}/
     viewer/        뷰어
       index.tsx(ViewerPage)  useViewerPage.ts
       components/{ViewerCanvas,ViewerToolbar,LayoutTabs,LayerPanel,InfoPanel,SearchPanel,
@@ -29,7 +29,8 @@ src/
     ui/            shadcn으로 추가한 겹침 부품과 버튼. 모양만 시안에 맞게 고침
                    alert-dialog.tsx  dialog.tsx  drawer.tsx  dropdown-menu.tsx  popover.tsx  toast.tsx  button.tsx
     common/        여러 페이지가 쓰는 화면 조각: AppLayout/(왼쪽 목록과 본문의 틀. 목록 자리에 넣을 화면은 router.tsx가 넘김) Sheet/(휴대폰은 아래 시트, PC는 누른 자리 메뉴나 옆 패널)
-                   ConfirmDialog/ ListRow/ Tabs/(밑줄 탭) Segments/(회색 띠 전환) TextField/(밑줄 입력 칸) Help/(화면 도움말, 낱말 설명)
+                   ConfirmDialog/ ListRow/ Tabs/(밑줄 탭) Segments/(회색 띠 전환) TextField/(밑줄 입력 칸) SearchField/(회색 바탕 검색 칸)
+                   StateMessage/(빈 화면과 오류 문구) StorageBoundary/(저장된 자료를 읽는 동안과 읽지 못했을 때) Help/(화면 도움말, 낱말 설명)
   engine/          엔진 초기화, 조작 함수, 상태 구독, 도면 자료 읽기(레이어, 문자, 블록, 선). React를 import하지 않음
   services/        화면 밖과 주고받는 일
     storage/         db.ts(IndexedDB 연결과 구조 버전)  drawing.ts  folder.ts  annotation.ts  setting.ts
@@ -41,6 +42,7 @@ src/
   utils/           React 없는 순수 함수. 테스트는 바로 옆에
     searchText.ts  sheetFrame.ts  whiteBackground.ts  fileName.ts  unit.ts  scale.ts  script.ts  drawingCheck.ts
     folderTree.ts(경로, 안의 개수, 옮길 수 있는 위치, 이름 검사)  contentHash.ts(도면의 ID가 되는 내용 해시)
+    drawingFile.ts(확장자와 머리글로 도면 판별)  searchName.ts(이름 검색)  format.ts(크기와 날짜 표시)  addResult.ts(여러 파일을 넣은 결과 문구)
     backupFormat.ts(백업 형식 검사, 가져올 때 합치는 계획 세우기)
     takeoff/         blockCount.ts  lengthArea.ts  coords.ts  toCsv.ts
   constants/       routes.ts  media.ts(배치가 바뀌는 폭)  unit.ts  storage.ts  query.ts  limits.ts  help.ts(도움말 주제와 낱말 설명 문구)  dwgFormat.ts(형식과 AutoCAD 연도 표)
@@ -66,11 +68,12 @@ samples/           시험 도면을 두는 자리. 저장소에 올리지 않음
 | 주소 | 화면 |
 |---|---|
 | `/` | 도면 목록. 폴더 위치는 `?folder=<폴더 ID>` |
+| `/viewer/<도면 ID>` | 뷰어. 도면 ID는 파일 내용의 해시. 폴더 위치(`?folder=`)를 그대로 가지고 있어 돌아오면 같은 폴더가 보임 |
 | `/tools` | 도구 목록 |
 | `/spike` | 시험 페이지. 메뉴에 넣지 않고 작업 `viewer`에서 지움 |
 | 그 밖 | 페이지를 찾을 수 없다는 안내와 도면 목록으로 가는 버튼 |
 
-- 뷰어, 내보내기, 수량산출, 도구별 화면, 설정의 주소는 그 화면을 만드는 작업에서 정해 `constants/routes.ts`와 이 표에 더함
+- 내보내기, 수량산출, 도구별 화면, 설정의 주소는 그 화면을 만드는 작업에서 정해 `constants/routes.ts`와 이 표에 더함
 - 주소 문자열은 `constants/routes.ts`에만 적음
 
 ## 규칙
@@ -108,7 +111,7 @@ samples/           시험 도면을 두는 자리. 저장소에 올리지 않음
 | `services/storage/<대상>.ts` | 대상마다 객체 하나로 묶은 비동기 함수. 이름은 `drawingService`, `folderService`, `settingService`. 함수는 `getList`, `getDetail`, `create`, `update`, `remove` |
 | `services/storageError.ts` | 저장소 오류를 한 가지 타입(`StorageError`)으로 바꿔 던짐. 이유는 공간 부족(`full`), 다른 창에서 먼저 바뀜(`outdated`), 같은 위치에 같은 이름(`invalidName`), 그 밖에 저장소를 쓸 수 없음(`unavailable`) |
 | `queries/<대상>/queries.ts` | 키 상수(`as const`), `queryOptions`를 돌려주는 `<대상>Queries`, 그것을 쓰는 `useGet…` 훅 |
-| `queries/<대상>/mutations.ts` | 변경 훅(`useCreateFolder`, `useUpdateDrawing`). 성공하면 관련 키를 무효화하고, 바뀐 한 건은 캐시에 바로 넣음 |
+| `queries/<대상>/mutations.ts` | 변경 훅(`useCreateFolder`, `useUpdateDrawing`). 끝나면(실패해도) 관련 키를 무효화하고, 성공하면 바뀐 한 건은 캐시에 바로 넣음 |
 | `queries/queryClient.ts` | `createQueryClient()`. 기본 옵션 값은 `constants/query.ts`의 `QUERY_CONFIG`. 인터넷이 없어도 읽고 쓰도록 `networkMode`는 `always` |
 | `providers/queryProvider.tsx` | `QueryProvider`. 테스트에서는 클라이언트를 넘겨 받음 |
 
@@ -146,7 +149,7 @@ export function useCreateFolder() {
 
   return useMutation({
     mutationFn: folderService.create,
-    onSuccess: () => {
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: [FOLDER_QUERY_KEY.LIST] })
     },
   })

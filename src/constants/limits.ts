@@ -10,3 +10,5 @@ export const SHARE_IMAGE_LONG_SIDE = 4000
 export const PRINT_IMAGE_LONG_SIDE = 4000
 
 export const FOLDER_NAME_MAX_LENGTH = 40
+
+export const MOVE_LIST_MAX_INDENT = 6

@@ -10,8 +10,10 @@ export function useCreateDrawing() {
     mutationFn: drawingService.create,
     onSuccess: (drawing) => {
       queryClient.setQueryData(drawingQueries.getDetail(drawing.hash).queryKey, drawing)
-      void queryClient.invalidateQueries({ queryKey: [DRAWING_QUERY_KEY.LIST] })
       void requestPersistentStorage()
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: [DRAWING_QUERY_KEY.LIST] })
     },
   })
 }
@@ -23,6 +25,8 @@ export function useUpdateDrawing() {
     mutationFn: drawingService.update,
     onSuccess: (drawing) => {
       queryClient.setQueryData(drawingQueries.getDetail(drawing.hash).queryKey, drawing)
+    },
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: [DRAWING_QUERY_KEY.LIST] })
     },
   })
@@ -35,6 +39,8 @@ export function useRemoveDrawing() {
     mutationFn: drawingService.remove,
     onSuccess: (_, hash) => {
       queryClient.setQueryData(drawingQueries.getDetail(hash).queryKey, null)
+    },
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: [DRAWING_QUERY_KEY.LIST] })
     },
   })

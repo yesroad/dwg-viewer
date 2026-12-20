@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { FolderOpenIcon, ToolboxIcon } from '@phosphor-icons/react'
 import { cn } from 'cn'
 import { Link, Outlet, useLocation } from 'react-router'
+import { StorageBoundary } from '@/components/common/StorageBoundary'
 import { ROUTES } from '@/constants/routes'
 
 type Props = {
@@ -9,16 +10,20 @@ type Props = {
   tools: ReactNode
 }
 
-const MENUS = [
-  { path: ROUTES.library, label: '도면', Icon: FolderOpenIcon },
-  { path: ROUTES.tools, label: '도구', Icon: ToolboxIcon },
-] as const
-
 export function AppLayout({ library, tools }: Props) {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  const [lastLibraryAddress, setLastLibraryAddress] = useState<string>(ROUTES.library)
 
-  const currentMenu = pathname.startsWith(ROUTES.tools) ? ROUTES.tools : ROUTES.library
-  const isListScreen = pathname === currentMenu
+  const isToolsMenu = pathname.startsWith(ROUTES.tools)
+  const isListScreen = pathname === ROUTES.library || pathname === ROUTES.tools
+  const address = pathname + search
+  const menus = [
+    { label: '도면', Icon: FolderOpenIcon, list: library, to: lastLibraryAddress, isCurrent: !isToolsMenu },
+    { label: '도구', Icon: ToolboxIcon, list: tools, to: ROUTES.tools, isCurrent: isToolsMenu },
+  ]
+
+  // 도구에 다녀와도 보던 폴더와 도면으로 돌아오기 위한 기억
+  if (!isToolsMenu && address !== lastLibraryAddress) setLastLibraryAddress(address)
 
   return (
     <div className="mx-auto flex h-dvh max-w-[1920px] flex-col lg:flex-row">
@@ -33,11 +38,11 @@ export function AppLayout({ library, tools }: Props) {
           aria-label="주 메뉴"
           className="flex shrink-0 border-t pb-[env(safe-area-inset-bottom)] max-lg:order-last lg:mx-3 lg:mb-1 lg:gap-1 lg:rounded-control lg:border-0 lg:bg-muted lg:p-1"
         >
-          {MENUS.map(({ path, label, Icon }) => (
+          {menus.map(({ label, Icon, to, isCurrent }) => (
             <Link
-              key={path}
-              to={path}
-              aria-current={path === currentMenu ? 'page' : undefined}
+              key={label}
+              to={to}
+              aria-current={isCurrent ? 'page' : undefined}
               className="flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-2xs font-semibold text-muted-foreground -outline-offset-2 aria-[current=page]:text-foreground lg:min-h-segment lg:flex-row lg:gap-2 lg:rounded-md lg:text-sm lg:hover:text-foreground lg:aria-[current=page]:bg-background lg:aria-[current=page]:shadow-sm dense:min-h-8"
             >
               <Icon className="text-[24px] lg:text-[16px]" />
@@ -45,7 +50,12 @@ export function AppLayout({ library, tools }: Props) {
             </Link>
           ))}
         </nav>
-        {currentMenu === ROUTES.tools ? tools : library}
+        {/* 안 보이는 목록도 그려 두는 것은 검색어와 훑던 자리가 남고, 어느 화면에서든 파일을 끌어다 놓을 수 있게 하기 위한 것 */}
+        {menus.map(({ label, list, isCurrent }) => (
+          <div key={label} className={cn('flex min-h-0 flex-1 flex-col', !isCurrent && 'hidden')}>
+            <StorageBoundary>{list}</StorageBoundary>
+          </div>
+        ))}
       </aside>
       <main className={cn('flex min-h-0 min-w-0 flex-1 flex-col', isListScreen && 'max-lg:hidden')}>
         <Outlet />

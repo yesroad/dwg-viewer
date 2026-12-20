@@ -8,7 +8,7 @@ export function useCreateFolder() {
 
   return useMutation({
     mutationFn: folderService.create,
-    onSuccess: () => {
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: [FOLDER_QUERY_KEY.LIST] })
     },
   })
@@ -19,7 +19,7 @@ export function useUpdateFolder() {
 
   return useMutation({
     mutationFn: folderService.update,
-    onSuccess: () => {
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: [FOLDER_QUERY_KEY.LIST] })
     },
   })
@@ -30,7 +30,7 @@ export function useRemoveFolder() {
 
   return useMutation({
     mutationFn: folderService.remove,
-    onSuccess: () => {
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: [FOLDER_QUERY_KEY.LIST] })
       void queryClient.invalidateQueries({ queryKey: [DRAWING_QUERY_KEY.LIST] })
       void queryClient.invalidateQueries({ queryKey: [DRAWING_QUERY_KEY.DETAIL] })

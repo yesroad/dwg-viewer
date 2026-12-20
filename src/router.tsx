@@ -11,6 +11,7 @@ export const routes: RouteObject[] = [
     element: <AppLayout library={<LibraryPage />} tools={<ToolsPage />} />,
     children: [
       { path: ROUTES.library, element: <ViewerPage /> },
+      { path: ROUTES.viewer, element: <ViewerPage /> },
       { path: ROUTES.tools, element: <ViewerPage /> },
     ],
   },
