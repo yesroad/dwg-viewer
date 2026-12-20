@@ -80,6 +80,7 @@ export function DrawingToolbar({
       <ToolbarButton
         Icon={PrinterIcon}
         label="인쇄"
+        shortcut="Ctrl+P"
         isCompact
         disabled={isMeasuring}
         onClick={exportActions.printDrawing}

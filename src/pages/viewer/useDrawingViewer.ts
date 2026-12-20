@@ -49,6 +49,7 @@ export function useDrawingViewer(drawing: DrawingDetail) {
   }
 
   useHotkey('KeyF', fitDrawing, { isEnabled: isOpened })
+  useHotkey('KeyP', exportActions.printDrawing, { withCtrl: true, isEnabled: isOpened && !measure.isMeasuring })
 
   return {
     containerRef,

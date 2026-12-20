@@ -1,10 +1,8 @@
 import { AcApDocManager } from '@mlightcad/cad-simple-viewer'
 import { IMAGE_MARGIN_RATIO, THUMBNAIL_WIDTH } from '@/constants/limits'
-import type { CaptureRange } from '@/types/engine'
+import type { CaptureRange, Region } from '@/types/engine'
+import { addMargin, intersectRegions } from '@/utils/region'
 import { getDrawingExtents, waitUntilDrawn } from './view'
-
-// 도면 영역의 왼쪽 위를 원점으로 본 범위(px). 화면에 안 보이는 곳까지 넓게 잡아도 됨
-type Region = { x: number; y: number; width: number; height: number }
 
 const THUMBNAIL_RATIO = 3 / 2
 const THUMBNAIL_PADDING = 1.1
@@ -87,15 +85,17 @@ function getDrawingRegion(): Region | undefined {
   return Math.max(region.width, region.height) > 0 ? region : undefined
 }
 
-function addMargin({ x, y, width, height }: Region): Region {
-  const margin = Math.max(width, height) * IMAGE_MARGIN_RATIO
-  return { x: x - margin, y: y - margin, width: width + margin * 2, height: height + margin * 2 }
+// 보이는 범위 가운데 도면이 있는 부분. 도면이 화면 밖에 있으면 보이는 범위 그대로
+function getVisibleDrawingRegion(): Region {
+  const view = getViewRegion()
+  const drawing = getDrawingRegion()
+  return (drawing && intersectRegions(view, addMargin(drawing, IMAGE_MARGIN_RATIO))) ?? view
 }
 
 export async function captureImage(range: CaptureRange, longSide: number): Promise<Blob> {
   await waitUntilDrawn()
   const drawing = range === 'drawing' ? getDrawingRegion() : undefined
-  return toPng(drawRegion(drawing ? addMargin(drawing) : getViewRegion(), longSide))
+  return toPng(drawRegion(drawing ? addMargin(drawing, IMAGE_MARGIN_RATIO) : getViewRegion(), longSide))
 }
 
 export async function captureMonochromeView(longSide: number): Promise<Blob> {
@@ -103,7 +103,7 @@ export async function captureMonochromeView(longSide: number): Promise<Blob> {
   const { readingModeEnabled } = curView
   await waitUntilDrawn()
   curView.setReadingMode(true)
-  const canvas = drawRegion(getViewRegion(), longSide)
+  const canvas = drawRegion(getVisibleDrawingRegion(), longSide)
   curView.setReadingMode(readingModeEnabled)
   return toPng(canvas)
 }

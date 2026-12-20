@@ -726,7 +726,7 @@
           "dependsOn": [
             "export-image"
           ],
-          "status": "todo",
+          "status": "done",
           "spec": [
             "docs/spec/engine.md"
           ],
@@ -734,7 +734,7 @@
             {
               "id": "print-run",
               "title": "브라우저 인쇄",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "흑백으로 캡처해 인쇄 전용 영역에 넣고 브라우저 인쇄 창을 엶. PC는 Ctrl+P",
                 "인쇄 미리보기에 도면만 흰 바탕에 검정 선으로 나옴",
