@@ -1,11 +1,14 @@
-import { CornersOutIcon } from '@phosphor-icons/react'
+import { ArrowsOutSimpleIcon } from '@phosphor-icons/react'
+import { Button } from '@/components/ui/button'
 import { openProgress } from '@/engine/status'
-import { fitDrawing } from '@/engine/view'
 import { useEngineState } from '@/hooks/useEngineState'
 import type { Drawing } from '@/types/drawing'
 import { useDrawingViewer } from '@/pages/viewer/useDrawingViewer'
+import { DrawingStage } from '../DrawingStage'
 import { DrawingToolbar } from '../DrawingToolbar'
 import { DrawingTools } from '../DrawingTools'
+import { FitButton } from '../FitButton'
+import { FullViewTools } from '../FullViewTools'
 import { LayerPanel } from '../LayerPanel'
 import { LayoutTabs } from '../LayoutTabs'
 import { MoreMenu } from '../MoreMenu'
@@ -25,7 +28,8 @@ function EngineProgress() {
 }
 
 export function DrawingViewer({ drawing, file }: Props) {
-  const { containerRef, state, isOpened, isMeasuring, panelRef, panels, ...viewer } = useDrawingViewer(drawing, file)
+  const { containerRef, state, isOpened, isMeasuring, panelRef, panels, fullView, openFullView, ...viewer } =
+    useDrawingViewer(drawing, file)
 
   if (state.status === 'failed') {
     return (
@@ -66,8 +70,15 @@ export function DrawingViewer({ drawing, file }: Props) {
 
   const bars = {
     layoutTabs,
-    menu: <MoreMenu {...backgroundProps} />,
-    toolbar: <DrawingToolbar isMeasuring={isMeasuring} {...toolProps} />,
+    menu: (
+      <>
+        <Button variant="ghost" size="icon" aria-label="도면만 보기" disabled={isMeasuring} onClick={openFullView}>
+          <ArrowsOutSimpleIcon />
+        </Button>
+        <MoreMenu {...backgroundProps} />
+      </>
+    ),
+    toolbar: <DrawingToolbar isMeasuring={isMeasuring} onFullView={openFullView} {...toolProps} />,
     tools: <DrawingTools {...toolProps} />,
     status: <StatusBar layoutTabs={layoutTabs} {...backgroundProps} />,
     panel: panels.isFixed && (
@@ -82,20 +93,14 @@ export function DrawingViewer({ drawing, file }: Props) {
     <ViewerShell
       name={drawing.name}
       bars={isOpened ? bars : {}}
+      isFullView={fullView.isOpen}
       canvasClassName={viewer.background === 'dark' ? 'bg-black' : 'bg-white'}
     >
-      <div ref={containerRef} className="absolute inset-0" />
+      <DrawingStage ref={containerRef} isTurned={fullView.isTurned}>
+        {fullView.isOpen && <FullViewTools closeButtonRef={viewer.closeButtonRef} {...fullView} />}
+        {isOpened && !isMeasuring && !fullView.isOpen && <FitButton className="absolute right-2 bottom-2 lg:hidden" />}
+      </DrawingStage>
       {!isOpened && <EngineProgress />}
-      {isOpened && !isMeasuring && (
-        <button
-          type="button"
-          className="absolute right-2 bottom-2 inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border bg-background px-4 text-sm font-medium shadow-md lg:hidden"
-          onClick={fitDrawing}
-        >
-          <CornersOutIcon className="text-[16px]" />
-          전체 보기
-        </button>
-      )}
       <WorkingPill text={viewer.progressText} />
       {isOpened && !panels.isFixed && (
         <PanelSheet

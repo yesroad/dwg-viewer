@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { openFixture, readScreen, switchLayout } from './screen.ts'
+import { createTouch } from './touch.ts'
 
 const DRAG = { x: 60, y: 40 }
 
@@ -40,14 +41,6 @@ test('측정 중에 끌면 도면만 움직이고 점은 눌렀을 때만 찍힌
 
 test.describe('휴대폰', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
-
-  type TouchPoint = { x: number; y: number }
-
-  async function createTouch(page: Page) {
-    const client = await page.context().newCDPSession(page)
-    return (type: 'touchStart' | 'touchMove' | 'touchEnd', ...touchPoints: TouchPoint[]) =>
-      client.send('Input.dispatchTouchEvent', { type, touchPoints })
-  }
 
   test('누르고 있다가 끌어도 도면이 움직인다', async ({ page }) => {
     await openFixture(page, 'basic.dxf')

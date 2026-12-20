@@ -1,4 +1,6 @@
+import type { MouseEvent } from 'react'
 import {
+  ArrowsOutSimpleIcon,
   CaretDownIcon,
   CornersOutIcon,
   ExportIcon,
@@ -19,13 +21,21 @@ type Props = {
   imageActions: ImageActions
   getPanelButtonProps: Panels['getButtonProps']
   onMeasure: () => void
+  onFullView: (event: MouseEvent<HTMLElement>) => void
 }
 
 // PC의 위 도구 막대
-export function DrawingToolbar({ isMeasuring, imageActions, getPanelButtonProps, onMeasure }: Props) {
+export function DrawingToolbar({ isMeasuring, imageActions, getPanelButtonProps, onMeasure, onFullView }: Props) {
   return (
     <>
       <ToolbarButton Icon={CornersOutIcon} label="전체 보기" shortcut="F" isCompact onClick={fitDrawing} />
+      <ToolbarButton
+        Icon={ArrowsOutSimpleIcon}
+        label="도면만 보기"
+        isCompact
+        disabled={isMeasuring}
+        onClick={onFullView}
+      />
       <ToolbarButton Icon={RulerIcon} label="측정" disabled={isMeasuring} onClick={onMeasure} />
       <ToolbarButton
         Icon={MagnifyingGlassIcon}

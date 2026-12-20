@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { addFolder, enterFolder, openFiles } from './library.ts'
-import { getBox, openFixture, readScreen, switchLayout, waitForDrawing } from './screen.ts'
+import { expectFitted, getBox, openFixture, readScreen, switchLayout, waitForDrawing } from './screen.ts'
 
 const LARGE_BYTES = 8 * 1024 * 1024
 
@@ -27,6 +27,16 @@ test('F를 누르면 전체 보기로 돌아온다', async ({ page }) => {
 
   await expect(page.getByText('100%')).toBeVisible()
   await expect.poll(() => readScreen(page)).toEqual(fitted)
+})
+
+test('전체 보기였으면 창 크기를 바꿔도 도면 전체가 꽉 차게 보인다', async ({ page }) => {
+  await openFixture(page, 'basic.dxf')
+  await expectFitted(page)
+  await page.setViewportSize({ width: 1280, height: 420 })
+  await expectFitted(page)
+  await page.setViewportSize({ width: 1280, height: 1000 })
+  await expectFitted(page)
+  await expect(page.getByText('100%')).toBeVisible()
 })
 
 test('도면을 누른 뒤에도 엔진의 명령줄이 뜨지 않는다', async ({ page }) => {

@@ -11,6 +11,9 @@ export const CLICK_TOLERANCE_PX = 4
 export const WHEEL_ZOOM_SPEED = 5
 export const PINCH_ZOOM_SPEED = 1
 
+// 폭이 높이의 몇 배부터 가로로 긴 도면으로 볼지. 정사각형에 가까우면 돌려도 커지지 않음
+export const WIDE_DRAWING_RATIO = 1.2
+
 export const IMAGE_LONG_SIDE = 4000
 export const SHARE_IMAGE_LONG_SIDE = 4000
 export const PRINT_IMAGE_LONG_SIDE = 4000

@@ -11,7 +11,8 @@ export const cursorPoint = createStore<Point | null>(null)
 // 전체 보기를 100으로 본 배율
 export const zoomPercent = createStore(100)
 
-let fittedPixelSize = 1
+// 마지막으로 전체 보기를 했을 때의 화면
+let fitted = { pixelSize: 1, center: { x: 0, y: 0 } }
 
 // 화면의 1px이 도면에서 차지하는 길이
 function getPixelSize(): number {
@@ -22,15 +23,24 @@ function getPixelSize(): number {
 }
 
 export function getFittedPixelSize(): number {
-  return fittedPixelSize
+  return fitted.pixelSize
+}
+
+// 전체 보기를 한 뒤로 옮기거나 확대하지 않았는지
+export function isFitted(): boolean {
+  const { center } = AcApDocManager.instance.curView
+  const pixelSize = getPixelSize()
+  const moved = Math.hypot(center.x - fitted.center.x, center.y - fitted.center.y)
+  return moved < pixelSize && Math.abs(pixelSize / fitted.pixelSize - 1) < 0.001
 }
 
 function updateZoomPercent() {
-  zoomPercent.set(Math.round((fittedPixelSize / getPixelSize()) * 100))
+  zoomPercent.set(Math.round((fitted.pixelSize / getPixelSize()) * 100))
 }
 
 export function markFitted(): void {
-  fittedPixelSize = getPixelSize()
+  const { x, y } = AcApDocManager.instance.curView.center
+  fitted = { pixelSize: getPixelSize(), center: { x, y } }
   updateZoomPercent()
 }
 

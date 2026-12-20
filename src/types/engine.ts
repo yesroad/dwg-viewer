@@ -17,6 +17,9 @@ export type Point = { x: number; y: number }
 
 export type Box = { min: Point; max: Point }
 
+// 도면 영역에서 from에 보이던 곳이 to로 가면서 scale배로 커지는 움직임. 자리는 영역의 왼쪽 위부터 px
+export type Drag = { from: Point; to: Point; scale: number }
+
 export type OpenErrorReason = 'damaged' | 'connection' | 'unknown'
 
 export type Background = 'dark' | 'light' | 'mono'

@@ -20,12 +20,14 @@ type Props = {
   name: string
   // 도면을 여는 동안에도 빈 막대를 두는 것은 다 연 뒤에 도면 영역의 크기가 바뀌지 않게 하기 위한 것
   bars?: ViewerBars
+  // 도면 영역이 나머지 화면을 모두 덮음. 덮인 것을 숨기는 일은 AppLayout이 함
+  isFullView?: boolean
   // 도면의 바탕색과 맞추는 값. 영역의 높이가 소수이면 화면의 마지막 줄에 이 색이 비치는데, 다르면 흰 도면 아래에 어두운 줄로 보임
   canvasClassName?: string
   children: ReactNode
 }
 
-export function ViewerShell({ name, bars, canvasClassName = 'bg-canvas', children }: Props) {
+export function ViewerShell({ name, bars, isFullView = false, canvasClassName = 'bg-canvas', children }: Props) {
   const navigate = useNavigate()
   const { state, search } = useLocation()
 
@@ -54,7 +56,16 @@ export function ViewerShell({ name, bars, canvasClassName = 'bg-canvas', childre
           {bars?.toolbar}
         </header>
         <div className="flex min-h-0 flex-1 flex-col sideways:flex-row">
-          <div className={cn('relative min-h-0 min-w-0 flex-1', canvasClassName)}>{children}</div>
+          <div
+            data-full-view={isFullView || undefined}
+            className={cn(
+              'relative min-h-0 min-w-0 flex-1',
+              isFullView && '[container-type:size] visible fixed inset-0 z-40',
+              canvasClassName,
+            )}
+          >
+            {children}
+          </div>
           {bars && (
             <div
               role="toolbar"

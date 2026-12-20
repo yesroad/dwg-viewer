@@ -1,8 +1,8 @@
 import { AcApDocManager, AcEdCorsorType, acgiIsLightBackground } from '@mlightcad/cad-simple-viewer'
 import { AcGeBox2d } from '@mlightcad/data-model'
 import { AcTrLineMaterialManager, AcTrMTextRenderer } from '@mlightcad/three-renderer'
-import { DRAW_TIMEOUT_MS } from '@/constants/limits'
-import { background, markFitted } from './status'
+import { DRAW_TIMEOUT_MS, WIDE_DRAWING_RATIO } from '@/constants/limits'
+import { background, isFitted, markFitted } from './status'
 
 // 엔진에 딸려 온 three의 타입은 가져올 수 없어, 쓰는 값만 적은 모양
 type SceneObject = {
@@ -91,10 +91,38 @@ export function getDrawingExtents(): AcGeBox2d | undefined {
   return extents.isEmpty() ? undefined : extents
 }
 
+export function isWideDrawing(): boolean {
+  const extents = getDrawingExtents()
+  if (!extents) return false
+  const { min, max } = extents
+  return max.x - min.x > (max.y - min.y) * WIDE_DRAWING_RATIO
+}
+
 export function fitDrawing(): void {
   const extents = getDrawingExtents()
   if (extents) AcApDocManager.instance.curView.zoomTo(extents)
   markFitted()
+}
+
+// 도면 영역의 크기가 바뀌어도 엔진은 배율과 가운데를 그대로 둠. 확대해 보던 중이면 그대로가 맞지만, 전체 보기였다면 도면이 잘리거나 작게 남는 문제
+export function refitOnResize(): void {
+  AcApDocManager.instance.curView.events.viewResize.addEventListener(() => {
+    if (isFitted()) fitDrawing()
+  })
+}
+
+// 엔진은 측정선을 덧그릴 판의 크기를 화면에 보이는 사각형에서 재기 때문. 도면을 90도 돌려 보는 동안에는 폭과 높이가 뒤바뀌어 선이 중간에서 잘리는 문제
+export function keepSizeWhenTurned(): void {
+  const { canvas, container } = AcApDocManager.instance.curView
+  for (const element of [canvas, container]) {
+    const getVisibleRect = element.getBoundingClientRect.bind(element)
+    element.getBoundingClientRect = () => {
+      const rect = getVisibleRect()
+      const { offsetWidth, offsetHeight } = element
+      const isTurned = Math.round(rect.width) !== offsetWidth
+      return isTurned ? new DOMRect(rect.x, rect.y, offsetWidth, offsetHeight) : rect
+    }
+  }
 }
 
 // 명령 regen을 쓰지 않는 것은 끝나는 때를 알려 주지 않기 때문

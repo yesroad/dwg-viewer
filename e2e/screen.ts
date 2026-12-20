@@ -1,6 +1,11 @@
 import { expect, type Page } from '@playwright/test'
 import { openFiles } from './library.ts'
 
+type Frame = { left: number; top: number; right: number; bottom: number }
+
+// 도면 위에 떠 있는 버튼이 도면의 선과 섞여 읽히지 않게 찍는 동안만 숨기는 모양
+const HIDE_BUTTONS = 'button { opacity: 0 !important }'
+
 export async function waitForDrawing(page: Page) {
   await expect(page.getByText('도면을 열었어요')).toBeVisible()
 }
@@ -61,11 +66,12 @@ export async function readScreen(page: Page) {
   return readPixels(page, await page.locator('canvas').first().screenshot())
 }
 
-// 바탕과 다른 점이 차지하는 범위. 도면 영역의 폭과 높이를 1로 본 값. covered는 서랍이나 버튼이 가려 빼고 볼 오른쪽과 아래쪽의 길이(px)
-export async function readInkRange(page: Page, covered = { right: 0, bottom: 0 }) {
+// 바탕과 다른 점이 차지하는 범위. 도면 영역의 폭과 높이를 1로 본 값. coveredRight는 서랍이 가려 빼고 볼 오른쪽의 길이(px)
+export async function readInkRange(page: Page, coveredRight = 0) {
   const canvas = await getBox(page, 'canvas')
   const png = await page.screenshot({
-    clip: { x: canvas.x, y: canvas.y, width: canvas.width - covered.right, height: canvas.height - covered.bottom },
+    clip: { x: canvas.x, y: canvas.y, width: canvas.width - coveredRight, height: canvas.height },
+    style: HIDE_BUTTONS,
   })
   return page.evaluate(async (base64) => {
     const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob())
@@ -83,5 +89,44 @@ export async function readInkRange(page: Page, covered = { right: 0, bottom: 0 }
       range.bottom = Math.max(range.bottom, y)
     }
     return range
+  }, png.toString('base64'))
+}
+
+// 시험 도면의 테두리가 화면에서 차지하는 자리(px)
+export async function readFrame(page: Page): Promise<Frame> {
+  const { x, y, width, height } = await getBox(page, 'canvas')
+  const { left, top, right, bottom } = await readInkRange(page)
+  return { left: x + left * width, top: y + top * height, right: x + right * width, bottom: y + bottom * height }
+}
+
+export async function expectFrame(page: Page, expected: Frame) {
+  const sides = ['left', 'top', 'right', 'bottom'] as const
+  await expect
+    .poll(async () => {
+      const frame = await readFrame(page)
+      return Math.max(...sides.map((side) => Math.abs(frame[side] - expected[side])))
+    })
+    .toBeLessThan(3)
+}
+
+// 창의 폭이나 높이 가운데 먼저 차는 쪽을 10%의 여백만 두고 채운 상태
+export async function expectFitted(page: Page) {
+  await expect
+    .poll(async () => {
+      const { left, top, right, bottom } = await readInkRange(page)
+      return Math.max(right - left, bottom - top)
+    })
+    .toBeCloseTo(1 / 1.1, 1)
+}
+
+// 그 자리에 엔진이 그린 파란 측정선이 지나는지
+export async function hasMeasureLine(page: Page, x: number, y: number) {
+  const png = await page.screenshot({ clip: { x: x - 8, y: y - 8, width: 16, height: 16 }, style: HIDE_BUTTONS })
+  return page.evaluate(async (base64) => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob())
+    const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+    context.drawImage(image, 0, 0)
+    const { data } = context.getImageData(0, 0, image.width, image.height)
+    return data.some((blue, i) => i % 4 === 2 && blue > 150 && blue > data[i - 2] * 1.5)
   }, png.toString('base64'))
 }

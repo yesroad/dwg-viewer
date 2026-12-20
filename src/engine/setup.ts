@@ -12,7 +12,7 @@ import { AcTrMTextRenderer } from '@mlightcad/three-renderer'
 import { setupInput } from './input'
 import { OpenError } from './openError'
 import { setupStatus } from './status'
-import { redrawOnContextRestored } from './view'
+import { keepSizeWhenTurned, redrawOnContextRestored, refitOnResize } from './view'
 import './engine.css'
 
 const PARSER_WORKER_URL = `/workers/${LIBREDWG_PARSER_WORKER_FILE}`
@@ -73,6 +73,8 @@ function createEngine(): AcApDocManager {
   setupInput(host)
   setupStatus()
   redrawOnContextRestored()
+  refitOnResize()
+  keepSizeWhenTurned()
   return AcApDocManager.instance
 }
 

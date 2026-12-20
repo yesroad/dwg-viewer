@@ -5,23 +5,19 @@ const getField = (page: Page) => page.getByRole('searchbox', { name: '도면 안
 const getRows = (page: Page) => page.getByRole('search').getByRole('listitem')
 
 type Options = {
-  // 서랍이나 버튼이 도면을 가린 오른쪽과 아래쪽의 길이(px)
-  covered?: { right: number; bottom: number }
+  // 서랍이 도면을 가린 오른쪽의 길이(px)
+  coveredRight?: number
   // 한가운데에서 어긋나도 되는 길이(px). 블록과 표 안의 문자는 엔진이 어림한 자리라 조금 어긋남
   tolerance?: number
 }
 
-// 휴대폰에서 도면 위에 떠 있는 전체 보기 버튼의 자리
-const FIT_BUTTON = { right: 0, bottom: 60 }
-
 // 시험 도면의 문자는 서로 멀리 떨어져 있어, 찾은 문자로 옮긴 화면에는 그 문자만 보임
-async function expectOnlyTextInCenter(page: Page, { covered = { right: 0, bottom: 0 }, tolerance = 12 }: Options = {}) {
-  const canvas = await getBox(page, 'canvas')
+async function expectOnlyTextInCenter(page: Page, { coveredRight = 0, tolerance = 12 }: Options = {}) {
+  const { width: canvasWidth, height } = await getBox(page, 'canvas')
+  const width = canvasWidth - coveredRight
   await expect
     .poll(async () => {
-      const { left, top, right, bottom } = await readInkRange(page, covered)
-      const width = canvas.width - covered.right
-      const height = canvas.height - covered.bottom
+      const { left, top, right, bottom } = await readInkRange(page, coveredRight)
       return {
         isInCenter: Math.abs((left + right) / 2 - 0.5) * width < tolerance,
         isLegible: (bottom - top) * height > 10 && (bottom - top) * height < 20,
@@ -142,7 +138,7 @@ test.describe('패널을 늘 보일 자리가 없는 PC', () => {
     await expect(drawer).not.toHaveAttribute('data-starting-style')
     const canvas = await getBox(page, 'canvas')
     const drawerWidth = await drawer.evaluate((element) => element.getBoundingClientRect().width)
-    await expectOnlyTextInCenter(page, { covered: { right: drawerWidth, bottom: 0 } })
+    await expectOnlyTextInCenter(page, { coveredRight: drawerWidth })
 
     await page.mouse.click(canvas.x + 50, canvas.y + 50)
     // 닫히는 동안에도 잠깐은 보이므로 열린 상태인지를 봄
@@ -184,7 +180,7 @@ test.describe('휴대폰', () => {
 
     await getRows(page).nth(1).getByRole('button').tap()
     await expect(page.getByRole('dialog')).toHaveCount(0)
-    await expectOnlyTextInCenter(page, { covered: FIT_BUTTON })
+    await expectOnlyTextInCenter(page)
 
     await page.getByRole('button', { name: '검색' }).tap()
     await expect(getField(page)).toHaveValue('사무실')
@@ -199,11 +195,11 @@ test.describe('휴대폰', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect
       .poll(async () => {
-        const { left, right } = await readInkRange(page, FIT_BUTTON)
+        const { left, right } = await readInkRange(page)
         return right - left
       })
       .toBeGreaterThan(0.8)
-    const { left, right } = await readInkRange(page, FIT_BUTTON)
+    const { left, right } = await readInkRange(page)
     expect(left).toBeGreaterThan(0.005)
     expect(right).toBeLessThan(0.995)
   })

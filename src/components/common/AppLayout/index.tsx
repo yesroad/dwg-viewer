@@ -26,7 +26,8 @@ export function AppLayout({ library, tools }: Props) {
   if (!isToolsMenu && address !== lastLibraryAddress) setLastLibraryAddress(address)
 
   return (
-    <div className="mx-auto flex h-dvh max-w-[1920px] flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] lg:flex-row">
+    // 화면을 채워 보는 동안 그 밑의 버튼에 포커스가 가지 않게 숨김
+    <div className="mx-auto flex h-dvh max-w-[1920px] flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] has-data-full-view:invisible lg:flex-row">
       <aside
         className={cn(
           'flex min-h-0 flex-1 flex-col lg:w-80 lg:flex-none lg:border-r dense:w-64',
