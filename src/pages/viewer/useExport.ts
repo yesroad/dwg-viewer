@@ -5,7 +5,7 @@ import { captureImage, captureMonochromeView } from '@/engine/capture'
 import { canDownloadFile, downloadFile, getOriginalFile } from '@/services/files'
 import { printImage } from '@/services/print'
 import { canShareFile, shareFile } from '@/services/share'
-import type { Drawing } from '@/types/drawing'
+import type { DrawingDetail } from '@/types/drawing'
 import type { CaptureRange } from '@/types/engine'
 import { replaceExtension } from '@/utils/fileName'
 import type { RunWork } from './useWork'
@@ -50,7 +50,7 @@ function save(file: File, title: string) {
   toast.add({ type: 'success', title, description: file.name })
 }
 
-export function useExport(drawing: Drawing, runWork: RunWork) {
+export function useExport(drawing: DrawingDetail, runWork: RunWork) {
   const imageName = replaceExtension(drawing.name, 'png')
 
   const runWithImage = (range: CaptureRange, failureTitle: string, onReady: (image: File) => void) =>

@@ -44,7 +44,8 @@ export async function changeStoredDrawing(
     async ([targetName, changed]) => {
       const canvas = new OffscreenCanvas(30, 20)
       canvas.getContext('2d')?.fillRect(0, 0, 30, 20)
-      const result = 'thumbnail' in changed ? { thumbnail: await canvas.convertToBlob() } : changed
+      const image = await canvas.convertToBlob()
+      const result = 'thumbnail' in changed ? { thumbnail: await image.arrayBuffer() } : changed
 
       const opening = indexedDB.open('cad-util')
       await new Promise((resolve) => opening.addEventListener('success', resolve))

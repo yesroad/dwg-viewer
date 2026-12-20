@@ -15,12 +15,24 @@ test('저장한 도면을 원본 그대로 다시 읽음', async () => {
   expect(await drawing?.file.text()).toBe('a의 내용')
 })
 
-test('Blob을 뺀 기록은 그대로 JSON이 됨', async () => {
-  const drawing = await drawingService.create(createDrawingInput('a'))
-  const record = { ...drawing, file: undefined, thumbnail: undefined }
+test('썸네일을 뺀 기록은 그대로 JSON이 됨', async () => {
+  await drawingService.create(createDrawingInput('a'))
+  const record = { ...(await withDb((db) => db.get('files', 'a'))), thumbnail: null }
 
   expect(JSON.parse(JSON.stringify(record))).toEqual(record)
   expect(record.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/)
+})
+
+test('파일과 썸네일은 바이트로 보관하고, 다른 값을 바꿔도 그대로 읽음', async () => {
+  await drawingService.create(createDrawingInput('a'))
+  await drawingService.update({ hash: 'a', thumbnail: new Blob(['그림']) })
+  await drawingService.update({ hash: 'a', openedAt: '2026-12-01T00:00:00.000Z' })
+
+  const stored = await withDb((db) => Promise.all([db.get('contents', 'a'), db.get('files', 'a')]))
+  expect(stored).toEqual([expect.any(ArrayBuffer), expect.objectContaining({ thumbnail: expect.any(ArrayBuffer) })])
+  const drawing = await drawingService.getDetail('a')
+  expect(await drawing?.file.text()).toBe('a의 내용')
+  expect(await drawing?.thumbnail?.text()).toBe('그림')
 })
 
 test('내용이 같은 파일을 다시 넣어도 기록이 늘지 않고 있던 위치도 그대로', async () => {
@@ -40,7 +52,7 @@ test('목록은 최근에 연 순서', async () => {
   expect((await drawingService.getList()).map((drawing) => drawing.hash)).toEqual(['a', 'b'])
 })
 
-test('도면을 지우면 마크업도 지워지고 다른 도면의 것은 남음', async () => {
+test('도면을 지우면 파일의 내용과 마크업도 지워지고 다른 도면의 것은 남음', async () => {
   await Promise.all(['a', 'ab'].map((hash) => drawingService.create(createDrawingInput(hash))))
   await Promise.all(['a', 'ab'].map((hash) => addAnnotation(hash)))
 
@@ -48,6 +60,7 @@ test('도면을 지우면 마크업도 지워지고 다른 도면의 것은 남�
 
   expect(await drawingService.getDetail('a')).toBeNull()
   expect(await withDb((db) => db.getAllKeys('files'))).toEqual(['ab'])
+  expect(await withDb((db) => db.getAllKeys('contents'))).toEqual(['ab'])
   expect(await withDb((db) => db.getAllKeys('annotations'))).toEqual(['ab'])
 })
 

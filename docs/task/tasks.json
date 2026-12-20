@@ -401,9 +401,9 @@
               "title": "IndexedDB 구조",
               "status": "done",
               "checks": [
-                "저장소와 필드는 `docs/spec/storage.md` 그대로(files, folders, annotations, settings)",
+                "저장소와 필드는 `docs/spec/storage.md` 그대로(files, contents, folders, annotations, settings)",
                 "폴더 ID는 UUID, 도면 ID는 내용 해시, 기록마다 만든 시각과 고친 시각, 구조 버전",
-                "기록에서 Blob 필드만 빼면 그대로 JSON이 됨(백업 형식과 같은 모양)",
+                "기록에서 썸네일만 빼면 그대로 JSON이 됨(백업 형식과 같은 모양)",
                 "저장 유지 요청(`navigator.storage.persist()`)"
               ]
             },
@@ -413,7 +413,7 @@
               "status": "done",
               "checks": [
                 "`services/storage/`의 `drawingService`, `folderService`, `settingService`와 `queries/`의 훅. 모양은 `docs/spec/architecture.md`의 \"조회와 변경\"",
-                "저장, 읽기, 삭제 테스트 통과",
+                "저장, 읽기, 삭제, 구조 버전을 올릴 때 도면을 옮기는 테스트 통과",
                 "내용이 같은 파일을 다시 넣어도 기록이 늘지 않음",
                 "폴더를 지우면 안의 폴더와 도면, 그 도면의 마크업과 측정 기록이 한 트랜잭션에서 함께 지워짐"
               ]
@@ -822,6 +822,7 @@
               "status": "todo",
               "checks": [
                 "두 에뮬레이터에서 1단계 기능이 모두 됨",
+                "두 에뮬레이터의 브라우저와 아이폰의 홈 화면 앱을 완전히 껐다 켠 뒤 저장한 도면이 열리고 썸네일이 보임",
                 "(수동) PC에서 1단계 기능을 써 봄"
               ]
             }
@@ -877,7 +878,8 @@
                 "(수동) 열기 시간을 잼. 기준은 1MB 이하 5초 안, 8MB 30초 안",
                 "(수동) 큰 도면: 탭이 꺼지지 않는 최대 파일 크기를 잼",
                 "(수동) 터치: 이동, 확대, 측정이 끊기지 않고 손가락을 따라오는지 봄",
-                "(수동) 이미지와 원본 파일을 저장하고 다른 앱으로 공유해 봄"
+                "(수동) 이미지와 원본 파일을 저장하고 다른 앱으로 공유해 봄",
+                "(수동) 앱을 완전히 껐다 켠 뒤 저장한 도면을 다시 열어 봄"
               ]
             },
             {

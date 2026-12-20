@@ -4,12 +4,12 @@ import { openDrawing } from '@/engine/drawing'
 import { OpenError } from '@/engine/openError'
 import { readSummary } from '@/engine/summary'
 import { useUpdateDrawing } from '@/queries/drawing/mutations'
-import type { Drawing } from '@/types/drawing'
+import type { DrawingDetail } from '@/types/drawing'
 import type { OpenErrorReason } from '@/types/engine'
 
 type OpenState = { status: 'loading' | 'opened' } | { status: 'failed'; reason: OpenErrorReason }
 
-export function useOpenDrawing({ hash, format, file, thumbnail, openFailure }: Drawing) {
+export function useOpenDrawing({ hash, format, file, thumbnail, openFailure }: DrawingDetail) {
   const containerRef = useRef<HTMLDivElement>(null)
   const updateDrawing = useUpdateDrawing()
 

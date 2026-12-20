@@ -37,6 +37,7 @@ test('폴더를 지우면 안의 폴더와 도면, 그 도면의 기록이 한 �
 
   expect((await folderService.getList()).map((folder) => folder.name)).toEqual(['카페'])
   expect(await withDb((db) => db.getAllKeys('files'))).toEqual(['at-top', 'in-cafe'])
+  expect(await withDb((db) => db.getAllKeys('contents'))).toEqual(['at-top', 'in-cafe'])
   expect(await withDb((db) => db.getAllKeys('annotations'))).toEqual(['in-cafe'])
 })
 

@@ -1,5 +1,5 @@
 import type { DrawingInput } from '@/services/storage/drawing'
-import type { Drawing } from '@/types/drawing'
+import type { DrawingDetail } from '@/types/drawing'
 import { hashContent } from '@/utils/contentHash'
 import { readDrawingHeader } from '@/utils/drawingFile'
 
@@ -21,7 +21,7 @@ export function downloadFile(file: File): void {
 }
 
 // 종류를 비워 두면 안드로이드 크롬이 저장하는 이름 끝에 .txt를 붙이기 때문
-export function getOriginalFile({ name, file }: Drawing): File {
+export function getOriginalFile({ name, file }: DrawingDetail): File {
   return new File([file], name, { type: 'application/octet-stream' })
 }
 

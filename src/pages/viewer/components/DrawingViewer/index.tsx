@@ -2,7 +2,7 @@ import { ArrowsOutSimpleIcon } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { openProgress } from '@/engine/status'
 import { useEngineState } from '@/hooks/useEngineState'
-import type { Drawing } from '@/types/drawing'
+import type { DrawingDetail } from '@/types/drawing'
 import { useDrawingViewer } from '@/pages/viewer/useDrawingViewer'
 import { DrawingStage } from '../DrawingStage'
 import { DrawingToolbar } from '../DrawingToolbar'
@@ -24,7 +24,7 @@ import { StatusBar } from '../StatusBar'
 import { ViewerShell } from '../ViewerShell'
 import { WorkingPill } from '../WorkingPill'
 
-type Props = { drawing: Drawing }
+type Props = { drawing: DrawingDetail }
 
 function EngineProgress() {
   return <OpenProgress percentage={useEngineState(openProgress)} />

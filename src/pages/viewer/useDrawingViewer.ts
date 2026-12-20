@@ -5,7 +5,7 @@ import { background, layoutState } from '@/engine/status'
 import { fitDrawing } from '@/engine/view'
 import { useEngineState } from '@/hooks/useEngineState'
 import { useHotkey } from '@/hooks/useHotkey'
-import type { Drawing } from '@/types/drawing'
+import type { DrawingDetail } from '@/types/drawing'
 import type { Background } from '@/types/engine'
 import { useExport } from './useExport'
 import { useFullView } from './useFullView'
@@ -15,7 +15,7 @@ import { usePanels } from './usePanels'
 import { useTextSearch } from './useTextSearch'
 import { useWork } from './useWork'
 
-export function useDrawingViewer(drawing: Drawing) {
+export function useDrawingViewer(drawing: DrawingDetail) {
   const { containerRef, state } = useOpenDrawing(drawing)
   const measure = useMeasure()
   const { progressText, runWork } = useWork()

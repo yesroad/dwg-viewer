@@ -64,6 +64,20 @@ test('원본 파일은 뷰어와 목록 어느 쪽에서 저장해도 받은 파
   expect(await download(page, () => openRowMenu(page, 'info.dxf', '원본 파일 저장'))).toEqual(original)
 })
 
+test('다른 창에서 지운 도면을 목록에서 저장하면 파일 대신 알림이 뜬다', async ({ page, context }) => {
+  await openFixture(page, 'basic.dxf')
+  await page.goto('/')
+  await page.getByRole('button', { name: 'basic.dxf 메뉴' }).waitFor()
+  const otherWindow = await context.newPage()
+  await otherWindow.goto('/')
+  await openRowMenu(otherWindow, 'basic.dxf', '목록에서 삭제')
+  await otherWindow.getByRole('button', { name: '삭제', exact: true }).click()
+  await expect(otherWindow.getByText('도면을 목록에서 삭제했어요')).toBeVisible()
+
+  await openRowMenu(page, 'basic.dxf', '원본 파일 저장')
+  await expect(page.getByText('목록이 바뀌었어요')).toBeVisible()
+})
+
 test('크롬에서는 이미지만 공유할 수 있고 원본 파일에는 저장만 보인다', async ({ page }) => {
   await openFixture(page, 'basic.dxf')
   await openExportMenu(page)

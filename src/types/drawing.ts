@@ -15,7 +15,6 @@ export type Drawing = {
   format: DrawingFormat
   version: string | null
   folderId: string | null
-  file: Blob
   thumbnail: Blob | null
   summary: DrawingSummary | null
   openFailure: OpenFailure | null
@@ -23,3 +22,6 @@ export type Drawing = {
   createdAt: string
   updatedAt: string
 }
+
+// 원본 파일의 내용까지 읽은 도면
+export type DrawingDetail = Drawing & { file: Blob }

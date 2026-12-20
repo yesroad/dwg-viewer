@@ -1,5 +1,7 @@
-import { queryOptions, useSuspenseQuery } from '@tanstack/react-query'
+import { queryOptions, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { getOriginalFile } from '@/services/files'
 import { drawingService } from '@/services/storage/drawing'
+import { StorageError } from '@/services/storageError'
 import type { Drawing } from '@/types/drawing'
 
 export const DRAWING_QUERY_KEY = {
@@ -36,4 +38,15 @@ export function useGetDrawingList() {
 
 export function useGetDrawingDetail(hash: string) {
   return useSuspenseQuery(drawingQueries.getDetail(hash))
+}
+
+// 목록의 도면에는 파일의 내용이 없어 누를 때 한 번 읽음
+export function useReadOriginalFile() {
+  const queryClient = useQueryClient()
+
+  return async (hash: string): Promise<File> => {
+    const drawing = await queryClient.fetchQuery(drawingQueries.getDetail(hash))
+    if (!drawing) throw new StorageError('outdated')
+    return getOriginalFile(drawing)
+  }
 }

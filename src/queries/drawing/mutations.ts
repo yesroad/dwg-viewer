@@ -24,7 +24,10 @@ export function useUpdateDrawing() {
   return useMutation({
     mutationFn: drawingService.update,
     onSuccess: (drawing) => {
-      queryClient.setQueryData(drawingQueries.getDetail(drawing.hash).queryKey, drawing)
+      queryClient.setQueryData(
+        drawingQueries.getDetail(drawing.hash).queryKey,
+        (detail) => detail && { ...detail, ...drawing },
+      )
     },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: [DRAWING_QUERY_KEY.LIST] })
