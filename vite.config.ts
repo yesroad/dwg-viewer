@@ -1,13 +1,39 @@
+import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import type { Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
+import packageInfo from './package.json' with { type: 'json' }
+
+const LICENSE_FILE = 'licenses.txt'
+
+// Vite가 모은 부품의 라이선스 전문에, 파일로 싣는 폰트의 것을 덧붙임
+function addFontLicenses(): Plugin {
+  const fonts = { Pretendard: 'src/assets/fonts/LICENSE.txt', 'Noto Sans KR': 'public/cad-data/fonts/OFL.txt' }
+  return {
+    name: 'add-font-licenses',
+    apply: 'build',
+    generateBundle: {
+      order: 'post',
+      async handler(_options, bundle) {
+        const file = bundle[LICENSE_FILE]
+        if (file?.type !== 'asset') return
+        const texts = await Promise.all(
+          Object.entries(fonts).map(async ([name, path]) => `## ${name}\n\n${await readFile(path, 'utf8')}`),
+        )
+        file.source = [file.source, ...texts].join('\n\n')
+      },
+    },
+  }
+}
 
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    addFontLicenses(),
     VitePWA({
       registerType: 'prompt',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
@@ -26,7 +52,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,wasm,woff,woff2,json}'],
+        globPatterns: ['**/*.{js,css,html,wasm,woff,woff2,json,txt}'],
         // 가장 큰 파일은 DWG를 읽는 wasm(7.5MB)
         maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
         // 처음 연 화면도 새로 고치지 않고 바로 오프라인에서 쓰기 위한 설정. 새 버전 교체는 여전히 누를 때만 진행
@@ -37,8 +63,15 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
-  // 따로 불러오는 엔진 묶음이 5.7MB
-  build: { chunkSizeWarningLimit: 6000 },
+  define: {
+    'import.meta.env.APP_VERSION': JSON.stringify(packageInfo.version),
+    'import.meta.env.BUILT_AT': JSON.stringify(new Date().toISOString()),
+  },
+  build: {
+    // 따로 불러오는 엔진 묶음이 5.7MB
+    chunkSizeWarningLimit: 6000,
+    license: { fileName: LICENSE_FILE },
+  },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],

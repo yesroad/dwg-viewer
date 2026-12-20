@@ -3,7 +3,7 @@ import { readDrawingInfo } from '@/engine/info'
 import type { Drawing } from '@/types/drawing'
 import { describeFormat } from '@/utils/dwgFormat'
 import { formatFileSize } from '@/utils/format'
-import { InfoRows } from './components/InfoRows'
+import { InfoRows, type InfoRow } from './components/InfoRows'
 
 type Props = { drawing: Drawing }
 
@@ -11,14 +11,15 @@ export function InfoPanel({ drawing }: Props) {
   const [info] = useState(readDrawingInfo)
 
   const format = describeFormat(drawing.version)
-  const differences = [
-    { term: '없는 Xref', values: info.missingXrefs },
+  const rows: InfoRow[] = [
+    { term: '없는 Xref', termId: 'xref', values: info.missingXrefs },
     {
       term: '표시 못 한 객체',
       values: info.undrawnObjects.map(({ label, count }) => `${label} ${count.toLocaleString('ko-KR')}`),
     },
     { term: '대체된 폰트', values: info.replacedFonts },
-  ].filter(({ values }) => values.length > 0)
+  ]
+  const differences = rows.filter(({ values }) => values.length > 0)
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto pb-2">

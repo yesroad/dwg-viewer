@@ -3,6 +3,7 @@ import { AppLayout } from '@/components/common/AppLayout'
 import { ROUTES } from '@/constants/routes'
 import { LibraryPage } from '@/pages/library'
 import { NotFoundPage } from '@/pages/not-found'
+import { SettingsPage } from '@/pages/settings'
 import { ViewerPage } from '@/pages/viewer'
 
 export const routes: RouteObject[] = [
@@ -11,6 +12,7 @@ export const routes: RouteObject[] = [
     children: [
       { path: ROUTES.library, element: <ViewerPage /> },
       { path: ROUTES.viewer, element: <ViewerPage /> },
+      { path: ROUTES.settings, element: <SettingsPage /> },
     ],
   },
   { path: '*', element: <NotFoundPage /> },

@@ -8,6 +8,8 @@ import {
 } from '@mlightcad/data-model'
 import { DRAW_TIMEOUT_MS, OPEN_CHUNK_SIZE } from '@/constants/limits'
 import type { DrawingFormat } from '@/types/drawing'
+import type { SpaceBackgrounds } from '@/types/engine'
+import { applyBackgrounds } from './background'
 import { startLayers } from './layer'
 import { startLayouts } from './layout'
 import { cancelMeasuring, clearMeasurement } from './measure'
@@ -20,6 +22,7 @@ type OpenOptions = {
   container: HTMLElement
   format: DrawingFormat
   content: ArrayBuffer
+  backgrounds: SpaceBackgrounds
   // 중단하면 도면을 닫음. 여는 중이어도, 다 연 뒤여도 같음
   signal: AbortSignal
 }
@@ -79,7 +82,7 @@ function waitUntilSettled(opened: AcApDocument): Promise<void> {
   })
 }
 
-export async function openDrawing({ container, format, content, signal }: OpenOptions): Promise<void> {
+export async function openDrawing({ container, format, content, backgrounds, signal }: OpenOptions): Promise<void> {
   const engine = await startEngine(container)
   await closing
   signal.throwIfAborted()
@@ -89,6 +92,7 @@ export async function openDrawing({ container, format, content, signal }: OpenOp
   const { database } = curDocument
   // 단위가 적혀 있지 않은 DXF를 열면 엔진이 제 기본값(mm)이나 앞 도면의 단위를 그대로 두는 문제
   database.insunits = AcDbUnitsValue.Undefined
+  applyBackgrounds(backgrounds)
   const settled = waitUntilSettled(curDocument)
   const stopListening = listenProgress(database, format, signal)
   // 엔진이 확장자를 보고 읽는 방법을 고르는데, 사용자의 파일 이름은 내용과 다를 수 있어 쓰지 않음

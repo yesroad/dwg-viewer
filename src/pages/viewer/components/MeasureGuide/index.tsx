@@ -1,8 +1,8 @@
+import { Kbd } from '@/components/common/Kbd'
 import { Button } from '@/components/ui/button'
 import { MEASURE_LABEL } from '@/constants/measure'
 import type { Measure } from '@/pages/viewer/useMeasure'
 import type { MeasureDraft } from '@/types/measure'
-import { Kbd } from '../Kbd'
 
 type Props = Pick<Measure, 'finish' | 'cancel'> & { draft: MeasureDraft }
 

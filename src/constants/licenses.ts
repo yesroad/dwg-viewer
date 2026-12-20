@@ -1,0 +1,16 @@
+// 앱에 들어 있는 부품. 개발할 때만 쓰는 부품까지 적은 표는 README
+export const LICENSES: readonly { name: string; license: string }[] = [
+  { name: 'React, React Router', license: 'MIT' },
+  { name: 'TanStack Query', license: 'MIT' },
+  { name: 'shadcn/ui, Base UI, cn', license: 'MIT' },
+  { name: 'Tailwind CSS, tw-animate-css', license: 'MIT' },
+  { name: 'class-variance-authority', license: 'Apache-2.0' },
+  { name: 'Phosphor Icons', license: 'MIT' },
+  { name: 'idb', license: 'ISC' },
+  { name: 'Workbox', license: 'MIT' },
+  { name: 'MLightCAD(도면 엔진)', license: 'MIT' },
+  { name: 'three.js', license: 'MIT' },
+  { name: 'LibreDWG(DWG 읽기)', license: 'GPL-3.0' },
+  { name: 'Pretendard(화면 폰트)', license: 'OFL-1.1' },
+  { name: 'Noto Sans KR(도면 폰트)', license: 'OFL-1.1' },
+]

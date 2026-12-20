@@ -6,8 +6,11 @@ import { toast, Toaster } from '@/components/ui/toast'
 import { TOAST_TIMEOUT_MS } from '@/constants/limits'
 import { QueryProvider } from '@/providers/queryProvider'
 import { router } from '@/router'
+import { keepInstallPrompt } from '@/services/appInstall'
 import { startOfflineCache } from '@/services/appUpdate'
 import './index.css'
+
+keepInstallPrompt()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

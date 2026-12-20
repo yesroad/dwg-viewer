@@ -2,3 +2,11 @@
 export function requestPersistentStorage(): Promise<boolean> {
   return navigator.storage.persist()
 }
+
+// 이 브라우저에 더 저장할 수 있는 크기(바이트). iOS 16의 사파리에는 재는 기능이 없어 null
+export async function getFreeSpace(): Promise<number | null> {
+  if (!('estimate' in navigator.storage)) return null
+
+  const { quota = 0, usage = 0 } = await navigator.storage.estimate()
+  return quota - usage
+}

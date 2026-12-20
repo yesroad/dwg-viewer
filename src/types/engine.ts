@@ -27,6 +27,9 @@ export type OpenErrorReason = 'damaged' | 'connection' | 'unknown'
 
 export type Background = 'dark' | 'light' | 'mono'
 
+// 모형과 배치가 따로 기억하는 배경
+export type SpaceBackgrounds = Record<'model' | 'layout', Exclude<Background, 'mono'>>
+
 // 이미지에 담을 범위. 도면 전체 또는 지금 보이는 화면
 export type CaptureRange = 'drawing' | 'view'
 

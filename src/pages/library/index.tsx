@@ -1,7 +1,10 @@
 import { PlusIcon } from '@phosphor-icons/react'
+import { cn } from 'cn'
+import { NavLink } from 'react-router'
+import { Help } from '@/components/common/Help'
 import { SearchField } from '@/components/common/SearchField'
 import { Tabs } from '@/components/common/Tabs'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { DRAWING_FILE_ACCEPT } from '@/utils/drawingFile'
 import { formatFileSize } from '@/utils/format'
 import { DropHint } from './components/DropHint'
@@ -11,6 +14,8 @@ import { LibraryList } from './components/LibraryList'
 import { useLibraryPage } from './useLibraryPage'
 
 const LIST_ID = 'library-list'
+
+const HEADER_BUTTON = 'px-3 aria-[current=page]:text-foreground dense:px-2'
 
 const LIBRARY_TABS = [
   { id: 'folder', label: '폴더' },
@@ -25,14 +30,31 @@ export function LibraryPage() {
   return (
     <section aria-label="도면 목록" className="flex min-h-0 flex-1 flex-col">
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
-        <h1 className="px-gutter pt-5 pb-3 text-2xl leading-tight font-bold tracking-tight dense:pt-3 dense:pb-2 dense:font-semibold dense:tracking-normal">
-          도면
-          {drawings.length > 0 && (
-            <span className="ml-1.5 text-sm font-medium text-muted-foreground tabular-nums max-lg:hidden">
-              {drawings.length}
-            </span>
-          )}
-        </h1>
+        <header className="flex items-end justify-between px-gutter pt-5 pb-3 dense:items-center dense:pt-3 dense:pb-1">
+          <h1 className="text-2xl leading-tight font-bold tracking-tight dense:font-semibold dense:tracking-normal">
+            도면
+            {drawings.length > 0 && (
+              <span className="ml-1.5 text-sm font-medium text-muted-foreground tabular-nums max-lg:hidden">
+                {drawings.length}
+              </span>
+            )}
+          </h1>
+          <div className="-mr-3 flex dense:-mr-2">
+            <Help
+              trigger={
+                <Button variant="link" size="sm" className={HEADER_BUTTON}>
+                  도움말
+                </Button>
+              }
+            />
+            <NavLink
+              {...page.settingsLink}
+              className={cn(buttonVariants({ variant: 'link', size: 'sm' }), HEADER_BUTTON)}
+            >
+              설정
+            </NavLink>
+          </div>
+        </header>
         <SearchField
           label="도면, 폴더 이름 검색"
           value={list.query}

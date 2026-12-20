@@ -20,37 +20,42 @@ src/
                   DrawingStage(도면과 그 위의 버튼. 돌려 보기),FullViewTools(도면만 볼 때의 버튼),FitButton(전체 보기),
                   ViewerMessage,OpenProgress,OpenFailureMessage,WorkingPill(전환 중 표시),
                   DrawingToolbar(PC의 도구 막대),ToolbarButton,DrawingTools(휴대폰의 도구 막대),ToolButton,
-                  LayoutTabs,StatusBar,MoreMenu,ExportMenu,Checkbox,Kbd(글쇠 이름),
+                  LayoutTabs,StatusBar,MoreMenu,ExportMenu,Checkbox,
                   PanelTabs(늘 보이는 오른쪽 패널),PanelSheet(서랍과 시트),
                   LayerPanel,InfoPanel,SearchPanel,MeasureMenu,MeasureGuide(재는 동안의 안내와 완료, 취소),MeasurePill(측정값),MarkupMenu,SheetList(도곽별로 내보낼 장)}/
     settings/      설정과 백업
-      index.tsx(SettingsPage)  useSettingsPage.ts
+      index.tsx(SettingsPage)
+      components/{SettingsContent(저장된 자료를 읽어 구역을 놓음),StorageSection,ClearLibraryDialog(전체 삭제 확인),UnitSection,ShortcutSection,
+                  AppSection,InstallRow(홈 화면에 추가),LicenseRow,LinkRow(새 탭으로 여는 행),SectionTitle}/
     not-found/     없는 주소의 안내
   components/      여러 페이지가 쓰는 것만
     ui/            shadcn으로 추가한 겹침 부품과 버튼. 모양만 시안에 맞게 고침
                    alert-dialog.tsx  dialog.tsx  drawer.tsx  dropdown-menu.tsx  popover.tsx  toast.tsx  button.tsx
     common/        여러 페이지가 쓰는 화면 조각: AppLayout/(왼쪽 목록과 본문의 틀. 목록 자리에 넣을 화면은 router.tsx가 넘김) Sheet/(휴대폰은 아래 시트, PC는 누른 자리 메뉴나 옆 서랍)
-                   ConfirmDialog/ ListRow/ Tabs/(밑줄 탭) Segments/(회색 띠 전환) TextField/(밑줄 입력 칸) SearchField/(회색 바탕 검색 칸)
-                   StateMessage/(빈 화면과 오류 문구) StorageBoundary/(저장된 자료를 읽는 동안과 읽지 못했을 때) Help/(화면 도움말, 낱말 설명)
+                   ConfirmDialog/ ListRow/ IconBox/(행 앞의 아이콘) RowCaret/(눌러 들어가는 행의 화살표) Kbd/(글쇠 이름)
+                   Tabs/(밑줄 탭) Segments/(회색 띠 전환) TextField/(밑줄 입력 칸) SearchField/(회색 바탕 검색 칸)
+                   StateMessage/(빈 화면과 오류 문구) StorageBoundary/(저장된 자료를 읽는 동안과 읽지 못했을 때)
+                   Help/(도움말 창) HelpButton/(위 막대의 ?) TermTip/(낱말 설명 ⓘ)
   engine/          엔진 초기화, 조작 함수, 상태 구독, 도면 자료 읽기(레이어, 문자, 블록, 선). React를 import하지 않음
     setup.ts(초기화)  drawing.ts(열기와 닫기)  openError.ts(열기 실패의 이유)  summary.ts(목록에 남길 요약)  info.ts(도면 정보)  engine.css(엔진 화면 숨기기)
     view.ts(다시 그리기, 전체 보기)  layout.ts(배치)  layer.ts(레이어 목록, 켜기와 끄기)  textSearch.ts(문자 찾기와 이동)  background.ts(배경)  input.ts(끌기, 확대, 글쇠)  measure.ts(측정 명령과 잰 값)  capture.ts(이미지)
     status.ts(화면이 구독하는 값)  store.ts(구독할 수 있는 값 하나를 만드는 함수)
   pdf/             PDF 열어 보기에서 PDF.js에 기대는 코드. React를 import하지 않음. 설정값을 켠 빌드에만 들어감
   services/        화면 밖과 주고받는 일
-    storage/         db.ts(IndexedDB 연결과 구조 버전)  drawing.ts  folder.ts  annotation.ts  setting.ts
+    storage/         db.ts(IndexedDB 연결과 구조 버전)  drawing.ts  folder.ts  annotation.ts  setting.ts  library.ts(전체 삭제)
     export/          image.ts  pdf.ts  zip.ts  (모두 Blob을 돌려줌)
     backup/          백업 내보내기와 가져오기. 쓸 때만 불러옴
-    files.ts  share.ts  print.ts  storageError.ts  storageSpace.ts(저장 유지 요청)  appUpdate.ts(서비스 워커 켜기, 새 버전 알림)
-  queries/         저장된 자료의 읽기와 쓰기. {drawing,folder,setting}/{queries,mutations}.ts  queryClient.ts
-  hooks/           두 곳 이상에서 쓰는 훅: useEngineState.ts  useMediaQuery.ts  useHotkey.ts
+    files.ts  share.ts  print.ts  storageError.ts  storageSpace.ts(저장 유지 요청, 더 저장할 수 있는 크기)
+    appUpdate.ts(서비스 워커 켜기, 새 버전 알림)  appInstall.ts(홈 화면에 추가)
+  queries/         저장된 자료의 읽기와 쓰기. {drawing,folder,setting}/{queries,mutations}.ts  library/mutations.ts(전체 삭제)  storageSpace/queries.ts  queryClient.ts
+  hooks/           두 곳 이상에서 쓰는 훅: useEngineState.ts  useMediaQuery.ts  useHotkey.ts  useGoBack.ts(뒤로 버튼)
   utils/           React 없는 순수 함수. 테스트는 바로 옆에
     searchText.ts(공백과 서식 코드를 지우고 맞춰 보기)  textView.ts(찾은 문자를 보여 줄 범위)  touchDrag.ts(손가락으로 옮기고 확대한 만큼)  sheetFrame.ts  whiteBackground.ts  region.ts(여백 더하기, 겹치는 범위)  fileName.ts(경로에서 이름만, 저장할 이름)  measure.ts(거리와 면적)  unit.ts(단위 환산)
     folderTree.ts(경로, 안의 개수, 옮길 수 있는 위치, 이름 검사)  contentHash.ts(도면의 ID가 되는 내용 해시)
     drawingFile.ts(확장자와 머리글로 도면 판별)  searchName.ts(이름 검색)  format.ts(크기와 날짜 표시)  addResult.ts(여러 파일을 넣은 결과 문구)  dwgFormat.ts(형식 이름과 설명)  replacedFonts.ts(대체된 폰트 고르기)
     backupFormat.ts(백업 형식 검사, 가져올 때 합치는 계획 세우기)
-  constants/       routes.ts  media.ts(배치가 바뀌는 폭)  background.ts(배경 이름)  measure.ts(측정 안내 문구)  unit.ts  storage.ts  query.ts  limits.ts  fileOutput.ts(저장과 공유의 알림 문구)  help.ts(도움말 주제와 낱말 설명 문구)  dwgFormat.ts(형식과 AutoCAD 연도 표)  objectLabel.ts(객체 종류의 이름)
-  types/           drawing.ts  folder.ts  setting.ts  storage.ts  engine.ts  measure.ts
+  constants/       routes.ts  media.ts(배치가 바뀌는 폭)  background.ts(배경 이름)  measure.ts(측정 안내 문구)  unit.ts  storage.ts  query.ts  limits.ts  fileOutput.ts(저장과 공유의 알림 문구)  help.ts(도움말 주제와 낱말 설명 문구)  dwgFormat.ts(형식과 AutoCAD 연도 표)  objectLabel.ts(객체 종류의 이름)  app.ts(소스 코드 주소)  licenses.ts(앱에 든 부품의 라이선스)
+  types/           drawing.ts  folder.ts  setting.ts  storage.ts  engine.ts  measure.ts  help.ts  env.d.ts(빌드할 때 넣는 값의 타입)
   providers/       queryProvider.tsx
   test/            setup.ts  screenWidth.ts(테스트에서 화면 폭 바꾸기)  storage.ts(메모리에서 도는 저장소와 시험 자료)  fixtures/(직접 만든 작은 DXF)
 public/
@@ -73,9 +78,9 @@ samples/           시험 도면을 두는 자리. 저장소에 올리지 않음
 |---|---|
 | `/` | 도면 목록. 폴더 위치는 `?folder=<폴더 ID>` |
 | `/viewer/<도면 ID>` | 뷰어. 도면 ID는 파일 내용의 해시. 폴더 위치(`?folder=`)를 그대로 가지고 있어 돌아오면 같은 폴더가 보임 |
+| `/settings` | 설정. 폴더 위치(`?folder=`)는 뷰어와 같음 |
 | 그 밖 | 페이지를 찾을 수 없다는 안내와 도면 목록으로 가는 버튼 |
 
-- 설정의 주소는 작업 `settings-help`에서 정해 `constants/routes.ts`와 이 표에 더함
 - 주소 문자열은 `constants/routes.ts`에만 적음
 
 ## 규칙
@@ -110,7 +115,7 @@ samples/           시험 도면을 두는 자리. 저장소에 올리지 않음
 | 자리 | 내용 |
 |---|---|
 | `services/storage/db.ts` | IndexedDB 연결 하나. 구조 버전과 올림 처리. 저장소는 `withDb`로만 씀 |
-| `services/storage/<대상>.ts` | 대상마다 객체 하나로 묶은 비동기 함수. 이름은 `drawingService`, `folderService`, `settingService`. 함수는 `getList`, `getDetail`, `create`, `update`, `remove` |
+| `services/storage/<대상>.ts` | 대상마다 객체 하나로 묶은 비동기 함수. 이름은 `drawingService`, `folderService`, `settingService`. 함수는 `getList`, `getDetail`, `create`, `update`, `remove`. 여러 대상을 한꺼번에 지우는 것은 `libraryService.clear` |
 | `services/storageError.ts` | 저장소 오류를 한 가지 타입(`StorageError`)으로 바꿔 던짐. 이유는 공간 부족(`full`), 다른 창에서 먼저 바뀜(`outdated`), 같은 위치에 같은 이름(`invalidName`), 그 밖에 저장소를 쓸 수 없음(`unavailable`) |
 | `queries/<대상>/queries.ts` | 키 상수(`as const`), `queryOptions`를 돌려주는 `<대상>Queries`, 그것을 쓰는 `useGet…` 훅 |
 | `queries/<대상>/mutations.ts` | 변경 훅(`useCreateFolder`, `useUpdateDrawing`). 끝나면(실패해도) 관련 키를 무효화하고, 성공하면 바뀐 한 건은 캐시에 바로 넣음 |

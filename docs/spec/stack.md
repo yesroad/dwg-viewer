@@ -91,7 +91,7 @@
 - TypeScript 7은 `baseUrl` 옵션이 없음. `@/` 별칭은 `paths`만 적음
 - Playwright는 브라우저를 따로 받지 않고 컴퓨터에 설치된 크롬으로 돌림
 - 서비스 워커를 켜는 코드가 찾는 `workbox-window`는 `vite-plugin-pwa`와 함께 설치되는 것. `package.json`에 넣지 않고 `pnpm-workspace.yaml`의 `publicHoistPattern`으로 맨 위에서 보이게 함
-- 새 부품을 넣을 때는 라이선스가 GPL-3.0과 함께 쓸 수 있는지 확인하고 README의 표에 더함
+- 새 부품을 넣을 때는 라이선스가 GPL-3.0과 함께 쓸 수 있는지 확인하고 README의 표에 더함. 앱에 들어가는 부품이면 설정의 라이선스 목록(`constants/licenses.ts`)에도 더함
 
 ## 용량 기준
 

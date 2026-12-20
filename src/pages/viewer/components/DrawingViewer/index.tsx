@@ -80,14 +80,12 @@ export function DrawingViewer({ drawing }: Props) {
 
   const bars = {
     layoutTabs,
-    menu: (
-      <>
-        <Button variant="ghost" size="icon" aria-label="도면만 보기" disabled={isMeasuring} onClick={openFullView}>
-          <ArrowsOutSimpleIcon />
-        </Button>
-        <MoreMenu {...backgroundProps} getPanelButtonProps={panels.getButtonProps} />
-      </>
+    fullViewButton: (
+      <Button variant="ghost" size="icon" aria-label="도면만 보기" disabled={isMeasuring} onClick={openFullView}>
+        <ArrowsOutSimpleIcon />
+      </Button>
     ),
+    menu: <MoreMenu {...backgroundProps} getPanelButtonProps={panels.getButtonProps} />,
     toolbar: (
       <DrawingToolbar isMeasureKeyOn={!isMeasuring && !fullView.isOpen} onFullView={openFullView} {...toolProps} />
     ),
@@ -98,6 +96,7 @@ export function DrawingViewer({ drawing }: Props) {
         {panel}
       </PanelTabs>
     ),
+    isMeasuring,
     isToolsHidden: isMeasuring && !measureGuide,
   }
 

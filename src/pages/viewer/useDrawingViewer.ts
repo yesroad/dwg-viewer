@@ -1,10 +1,12 @@
 import type { MouseEvent } from 'react'
-import { switchBackground } from '@/engine/background'
+import { getActiveSpace, switchBackground } from '@/engine/background'
 import { switchLayout } from '@/engine/layout'
 import { background, layoutState } from '@/engine/status'
 import { fitDrawing } from '@/engine/view'
 import { useEngineState } from '@/hooks/useEngineState'
 import { useHotkey } from '@/hooks/useHotkey'
+import { useUpdateSetting } from '@/queries/setting/mutations'
+import { useGetSettings } from '@/queries/setting/queries'
 import type { DrawingDetail } from '@/types/drawing'
 import type { Background } from '@/types/engine'
 import { useExport } from './useExport'
@@ -16,8 +18,10 @@ import { useTextSearch } from './useTextSearch'
 import { useWork } from './useWork'
 
 export function useDrawingViewer(drawing: DrawingDetail) {
-  const { containerRef, state } = useOpenDrawing(drawing)
-  const measure = useMeasure()
+  const { data: settings } = useGetSettings()
+  const updateSetting = useUpdateSetting()
+  const { containerRef, state } = useOpenDrawing(drawing, settings.backgrounds)
+  const measure = useMeasure(settings.lengthUnit)
   const { progressText, runWork } = useWork()
   const exportActions = useExport(drawing, runWork)
   const textSearch = useTextSearch(runWork)
@@ -40,7 +44,13 @@ export function useDrawingViewer(drawing: DrawingDetail) {
     void runWork({
       progressText: '배경을 바꾸는 중이에요',
       failureTitle: '배경을 바꾸지 못했어요',
-      run: () => switchBackground(next),
+      run: async () => {
+        await switchBackground(next)
+        // 흑백은 지금 도면을 보는 동안에만
+        if (next === 'mono') return
+        const backgrounds = { ...settings.backgrounds, [getActiveSpace()]: next }
+        updateSetting.mutate({ name: 'backgrounds', value: backgrounds })
+      },
     })
 
   const openFullView = (event: MouseEvent<HTMLElement>) => {

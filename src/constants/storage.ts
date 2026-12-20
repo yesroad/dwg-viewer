@@ -8,6 +8,8 @@ export const DB_VERSION = 2
 
 export const DEFAULT_SETTINGS: Settings = {
   libraryTab: 'folder',
+  lengthUnit: 'mm',
+  backgrounds: { model: 'dark', layout: 'light' },
 }
 
 export const STORAGE_ERROR_MESSAGE: Record<StorageErrorReason, { title: string; description: string }> = {

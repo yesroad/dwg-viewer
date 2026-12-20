@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { FolderIcon, FolderOpenIcon, FolderPlusIcon } from '@phosphor-icons/react'
+import { FolderIcon, FolderOpenIcon, FolderPlusIcon, type Icon } from '@phosphor-icons/react'
+import { IconBox } from '@/components/common/IconBox'
 import { ListRow } from '@/components/common/ListRow'
 import { MOVE_LIST_MAX_INDENT } from '@/constants/limits'
 import type { Folder } from '@/types/folder'
@@ -14,29 +14,27 @@ type Props = {
   onCreate?: () => void
 }
 
-type Target = { id: string | null; name: string; depth: number; icon: ReactNode }
+type Target = { id: string | null; name: string; depth: number; Icon: Icon }
 
-function MoveTargetIcon({ depth, children }: { depth: number; children: ReactNode }) {
+function MoveTargetIcon({ depth, Icon: TargetIcon }: Pick<Target, 'depth' | 'Icon'>) {
   return (
     <>
       {Array.from({ length: Math.min(depth, MOVE_LIST_MAX_INDENT) }, (_, level) => (
         <span key={level} className="w-3 shrink-0 dense:w-2" />
       ))}
-      <span className="grid size-10 shrink-0 place-items-center rounded-control bg-muted text-[20px] dense:size-7 dense:text-[15px]">
-        {children}
-      </span>
+      <IconBox Icon={TargetIcon} />
     </>
   )
 }
 
 export function MoveList({ movingName, folders, movingFolderId, currentParentId, onSelect, onCreate }: Props) {
   const targets: Target[] = [
-    { id: null, name: '맨 위(폴더 없음)', depth: 0, icon: <FolderOpenIcon /> },
+    { id: null, name: '맨 위(폴더 없음)', depth: 0, Icon: FolderOpenIcon },
     ...getMoveTargets(folders, movingFolderId).map(({ folder, depth }) => ({
       id: folder.id,
       name: folder.name,
       depth: depth + 1,
-      icon: <FolderIcon />,
+      Icon: FolderIcon,
     })),
   ]
 
@@ -47,14 +45,14 @@ export function MoveList({ movingName, folders, movingFolderId, currentParentId,
         {movingName}
       </p>
       <ul>
-        {targets.map(({ id, name, depth, icon }) => {
-          const leading = <MoveTargetIcon depth={depth}>{icon}</MoveTargetIcon>
+        {targets.map(({ id, name, depth, Icon: TargetIcon }) => {
+          const leading = <MoveTargetIcon depth={depth} Icon={TargetIcon} />
           return (
             <li key={id ?? 'top'}>
               {id === currentParentId ? (
                 <ListRow
-                  render={<div aria-current="true" />}
-                  className="cursor-default hover:bg-transparent active:bg-transparent"
+                  isStatic
+                  aria-current="true"
                   leading={leading}
                   label={name}
                   trailing={<span className="shrink-0 text-xs text-muted-foreground">지금 위치</span>}
@@ -69,11 +67,7 @@ export function MoveList({ movingName, folders, movingFolderId, currentParentId,
           <li>
             <ListRow
               className="text-muted-foreground"
-              leading={
-                <MoveTargetIcon depth={0}>
-                  <FolderPlusIcon />
-                </MoveTargetIcon>
-              }
+              leading={<MoveTargetIcon depth={0} Icon={FolderPlusIcon} />}
               label="새 폴더에 넣기"
               onClick={onCreate}
             />

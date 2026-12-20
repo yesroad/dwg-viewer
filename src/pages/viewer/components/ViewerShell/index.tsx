@@ -1,17 +1,20 @@
 import type { ReactNode } from 'react'
 import { CaretLeftIcon } from '@phosphor-icons/react'
 import { cn } from 'cn'
-import { useLocation, useNavigate } from 'react-router'
+import { HelpButton } from '@/components/common/HelpButton'
 import { Button } from '@/components/ui/button'
-import { ROUTES } from '@/constants/routes'
+import { useGoBack } from '@/hooks/useGoBack'
 
 export type ViewerBars = {
   layoutTabs?: ReactNode
+  // 휴대폰의 위 막대에서 도움말 버튼의 앞과 뒤
+  fullViewButton?: ReactNode
   menu?: ReactNode
   toolbar?: ReactNode
   tools?: ReactNode
   status?: ReactNode
   panel?: ReactNode
+  isMeasuring?: boolean
   // 휴대폰에서 점을 받는 동안 엔진의 입력 패널이 덮는 자리. 없애면 도면 영역의 크기가 바뀌어 도면이 움직임
   isToolsHidden?: boolean
 }
@@ -28,13 +31,7 @@ type Props = {
 }
 
 export function ViewerShell({ name, bars, isFullView = false, canvasClassName = 'bg-canvas', children }: Props) {
-  const navigate = useNavigate()
-  const { state, search } = useLocation()
-
-  const goBack = () => {
-    if (state?.isListBehind) void navigate(-1)
-    else void navigate({ pathname: ROUTES.library, search }, { replace: true })
-  }
+  const goBack = useGoBack()
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1">
@@ -49,11 +46,13 @@ export function ViewerShell({ name, bars, isFullView = false, canvasClassName = 
               {bars.layoutTabs}
             </div>
           )}
+          {bars?.fullViewButton}
+          <HelpButton topicId="view" isDisabled={bars?.isMeasuring} />
           {bars?.menu}
         </header>
         <header className="flex h-bar shrink-0 items-center gap-1 border-b px-3 max-lg:hidden">
           <h1 className="min-w-0 flex-1 truncate px-1 text-lg font-semibold">{name}</h1>
-          {bars?.toolbar}
+          {bars?.toolbar ?? <HelpButton topicId="view" />}
         </header>
         <div className="flex min-h-0 flex-1 flex-col sideways:flex-row">
           <div

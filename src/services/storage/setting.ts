@@ -9,11 +9,11 @@ export const settingService = {
       return { ...DEFAULT_SETTINGS, ...Object.fromEntries(records.map(({ name, value }) => [name, value])) }
     }),
 
-  update: ({ name, value }: SettingChange): Promise<void> =>
+  update: (change: SettingChange): Promise<void> =>
     withDb(async (db) => {
       const tx = db.transaction('settings', 'readwrite')
       const now = new Date().toISOString()
-      const createdAt = (await tx.store.get(name))?.createdAt ?? now
-      await Promise.all([tx.store.put({ name, value, createdAt, updatedAt: now }), tx.done])
+      const createdAt = (await tx.store.get(change.name))?.createdAt ?? now
+      await Promise.all([tx.store.put({ ...change, createdAt, updatedAt: now }), tx.done])
     }),
 }

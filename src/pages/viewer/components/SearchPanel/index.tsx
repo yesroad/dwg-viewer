@@ -1,7 +1,7 @@
+import { Kbd } from '@/components/common/Kbd'
 import { SearchField } from '@/components/common/SearchField'
 import { StateMessage } from '@/components/common/StateMessage'
 import type { TextSearch } from '@/pages/viewer/useTextSearch'
-import { Kbd } from '../Kbd'
 import { MatchRow } from './components/MatchRow'
 import { useSearchPanel } from './useSearchPanel'
 

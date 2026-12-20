@@ -10,6 +10,7 @@ import {
   RulerIcon,
   StackIcon,
 } from '@phosphor-icons/react'
+import { HelpButton } from '@/components/common/HelpButton'
 import { Button } from '@/components/ui/button'
 import { fitDrawing } from '@/engine/view'
 import type { ExportActions } from '@/pages/viewer/useExport'
@@ -76,6 +77,7 @@ export function DrawingToolbar({
         className="xl:hidden"
         {...getPanelButtonProps('info')}
       />
+      <HelpButton topicId="view" isDisabled={isMeasuring} />
       <span className="mx-2 h-5 w-px bg-border" />
       <ToolbarButton
         Icon={PrinterIcon}

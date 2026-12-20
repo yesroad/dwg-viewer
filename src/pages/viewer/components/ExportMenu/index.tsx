@@ -1,6 +1,8 @@
 import { useState, type ReactElement } from 'react'
-import { CaretRightIcon, FileIcon, ImageIcon, PrinterIcon } from '@phosphor-icons/react'
+import { FileIcon, ImageIcon, PrinterIcon } from '@phosphor-icons/react'
+import { IconBox } from '@/components/common/IconBox'
 import { ListRow } from '@/components/common/ListRow'
+import { RowCaret } from '@/components/common/RowCaret'
 import { Segments } from '@/components/common/Segments'
 import { Sheet } from '@/components/common/Sheet'
 import type { ExportActions } from '@/pages/viewer/useExport'
@@ -51,14 +53,10 @@ export function ExportMenu({ trigger, drawing, actions }: Props) {
         onShare={shareOriginal && closeAnd(shareOriginal)}
       />
       <ListRow
-        leading={
-          <span className="grid size-10 shrink-0 place-items-center rounded-control bg-muted text-[20px] group-hover/row:bg-border dense:size-7 dense:text-[15px]">
-            <PrinterIcon />
-          </span>
-        }
+        leading={<IconBox Icon={PrinterIcon} className="group-hover/row:bg-border" />}
         label="인쇄"
         description="흰 바탕에 검정 선"
-        trailing={<CaretRightIcon className="shrink-0 text-[18px] text-muted-foreground dense:text-[14px]" />}
+        trailing={<RowCaret />}
         onClick={closeAnd(printDrawing)}
       />
     </Sheet>

@@ -1,5 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
-import { getBox, openFixture, readInkRange, readScreen, switchLayout } from './screen.ts'
+import {
+  getBackground,
+  getBox,
+  openFixture,
+  readInkRange,
+  readScreen,
+  selectBackground,
+  switchLayout,
+  waitForDrawing,
+} from './screen.ts'
 
 const getLayout = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const getLayoutRow = (page: Page) => page.getByRole('group', { name: '모형/배치' })
@@ -9,11 +18,6 @@ const FILLED = { left: expect.closeTo(0.045, 2), right: expect.closeTo(0.955, 2)
 
 // 엔진이 뒤늦게 자기 기준으로 다시 맞춘다면 맞췄을 만큼의 시간
 const ENGINE_FIT_MS = 1000
-
-async function selectBackground(page: Page, name: string) {
-  await page.getByRole('combobox', { name: '배경' }).selectOption(name)
-  await expect(page.getByText('배경을 바꾸는 중이에요')).toHaveCount(0)
-}
 
 test('배치로 열린 도면을 모형으로 바꿨다가 돌아와도 문자가 모두 보이고 화면이 처음과 같다', async ({ page }) => {
   await openFixture(page, 'paper.dxf')
@@ -79,20 +83,29 @@ test('흰 배경에서는 흰색 문자가 검정으로, 흑백에서는 모든 
   expect(await readScreen(page)).toEqual(dark)
 })
 
-test('배경은 모형과 배치에 따로 남는다', async ({ page }) => {
+test('배경은 모형과 배치에 따로 남고, 앱을 다시 켜도 그대로다. 흑백은 남지 않는다', async ({ page }) => {
   await openFixture(page, 'paper.dxf')
-  const background = page.getByRole('combobox', { name: '배경' })
   await selectBackground(page, '검정')
+  const paper = await readScreen(page)
+  expect(paper.background).toBe('0,0,0')
 
   await switchLayout(page, '모형')
   await selectBackground(page, '흰색')
-  await switchLayout(page, 'Layout1')
-  await expect(background).toHaveValue('dark')
-  expect((await readScreen(page)).background).toBe('0,0,0')
+  const model = await readScreen(page)
+  expect(model.background).toBe('255,255,255')
 
+  await switchLayout(page, 'Layout1')
+  await expect(getBackground(page)).toHaveValue('dark')
+  expect(await readScreen(page)).toEqual(paper)
+
+  await selectBackground(page, '흑백')
+  await page.reload()
+  await waitForDrawing(page)
+  await expect(getBackground(page)).toHaveValue('dark')
+  expect(await readScreen(page)).toEqual(paper)
   await switchLayout(page, '모형')
-  await expect(background).toHaveValue('light')
-  expect((await readScreen(page)).background).toBe('255,255,255')
+  await expect(getBackground(page)).toHaveValue('light')
+  expect(await readScreen(page)).toEqual(model)
 })
 
 test('배치가 많으면 열린 배치가 보이게 줄이 밀려 있고, 나머지는 휠로 본다', async ({ page }) => {

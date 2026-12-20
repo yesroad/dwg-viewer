@@ -1,4 +1,5 @@
 import type { ReactElement, ReactNode } from 'react'
+import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
 import {
   Drawer,
@@ -19,20 +20,26 @@ type Props = {
   trigger?: ReactElement
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void
-  wideAs?: 'popover' | 'drawer'
+  // PC에서의 모습. 누른 자리의 메뉴, 제목이 보이는 누른 자리의 창, 옆 서랍
+  wideAs?: 'menu' | 'window' | 'drawer'
   children: ReactNode
 }
 
-export function Sheet({ title, trigger, isOpen, onOpenChange, wideAs = 'popover', children }: Props) {
+export function Sheet({ title, trigger, isOpen, onOpenChange, wideAs = 'menu', children }: Props) {
   const isWide = useMediaQuery(MEDIA.wide)
 
-  if (isWide && wideAs === 'popover') {
+  if (isWide && wideAs !== 'drawer') {
+    const isWindow = wideAs === 'window'
     return (
       <Popover open={isOpen} onOpenChange={onOpenChange}>
         <PopoverTrigger render={trigger} />
-        <PopoverContent>
-          <PopoverTitle className="sr-only">{title}</PopoverTitle>
-          {children}
+        <PopoverContent className={cn(isWindow && 'w-88 overflow-hidden py-0')}>
+          <PopoverTitle
+            className={isWindow ? 'flex h-bar shrink-0 items-center border-b px-gutter text-lg' : 'sr-only'}
+          >
+            {title}
+          </PopoverTitle>
+          {isWindow ? <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div> : children}
         </PopoverContent>
       </Popover>
     )

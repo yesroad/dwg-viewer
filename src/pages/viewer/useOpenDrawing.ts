@@ -5,11 +5,14 @@ import { OpenError } from '@/engine/openError'
 import { readSummary } from '@/engine/summary'
 import { useUpdateDrawing } from '@/queries/drawing/mutations'
 import type { DrawingDetail } from '@/types/drawing'
-import type { OpenErrorReason } from '@/types/engine'
+import type { OpenErrorReason, SpaceBackgrounds } from '@/types/engine'
 
 type OpenState = { status: 'loading' | 'opened' } | { status: 'failed'; reason: OpenErrorReason }
 
-export function useOpenDrawing({ hash, format, file, thumbnail, openFailure }: DrawingDetail) {
+export function useOpenDrawing(
+  { hash, format, file, thumbnail, openFailure }: DrawingDetail,
+  backgrounds: SpaceBackgrounds,
+) {
   const containerRef = useRef<HTMLDivElement>(null)
   const updateDrawing = useUpdateDrawing()
 
@@ -24,7 +27,7 @@ export function useOpenDrawing({ hash, format, file, thumbnail, openFailure }: D
 
   const open = useEffectEvent(async (container: HTMLElement, signal: AbortSignal) => {
     try {
-      await openDrawing({ container, format, content: await file.arrayBuffer(), signal })
+      await openDrawing({ container, format, content: await file.arrayBuffer(), backgrounds, signal })
     } catch (error) {
       if (signal.aborted) return
       console.error(error)

@@ -2,7 +2,7 @@ import { useEffect, useRef, type MouseEvent } from 'react'
 import { useLocation, useMatch, useNavigate, useSearchParams } from 'react-router'
 import { FOLDER_PARAM, ROUTES } from '@/constants/routes'
 import type { Folder } from '@/types/folder'
-import { toFolderSearch } from './address'
+import { toFolderSearch, toSettingsLink } from './address'
 
 type Removed = { hashes: string[]; folderIds?: string[]; parentId?: string | null }
 
@@ -61,5 +61,15 @@ export function useFolderLocation(folders: Folder[]) {
     if (isMissing) void navigate({ search: '' }, { replace: true })
   }, [isMissing, navigate])
 
-  return { currentHash, folder, folderId, scrollRef, upButtonRef, enterFolder, goUp, leaveRemoved }
+  return {
+    currentHash,
+    folder,
+    folderId,
+    settingsLink: toSettingsLink(folderId, location),
+    scrollRef,
+    upButtonRef,
+    enterFolder,
+    goUp,
+    leaveRemoved,
+  }
 }

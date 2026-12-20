@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { setScreenWidth } from '@/test/screenWidth'
 import { Sheet } from '.'
 
-function MeasureSheet({ wideAs }: { wideAs?: 'popover' | 'drawer' }) {
+function MeasureSheet({ wideAs }: { wideAs?: 'menu' | 'window' | 'drawer' }) {
   const [isOpen, setIsOpen] = useState(false)
 
   return (
@@ -23,9 +23,11 @@ function MeasureSheet({ wideAs }: { wideAs?: 'popover' | 'drawer' }) {
 afterEach(() => vi.unstubAllGlobals())
 
 it.each([
-  { width: 390, wideAs: 'popover', slot: 'drawer-popup', direction: 'down' },
+  { width: 390, wideAs: 'menu', slot: 'drawer-popup', direction: 'down' },
+  { width: 390, wideAs: 'window', slot: 'drawer-popup', direction: 'down' },
   { width: 390, wideAs: 'drawer', slot: 'drawer-popup', direction: 'down' },
-  { width: 1280, wideAs: 'popover', slot: 'popover-content', direction: null },
+  { width: 1280, wideAs: 'menu', slot: 'popover-content', direction: null },
+  { width: 1280, wideAs: 'window', slot: 'popover-content', direction: null },
   { width: 1100, wideAs: 'drawer', slot: 'drawer-popup', direction: 'right' },
 ] as const)('폭 $width px, PC 모습 $wideAs → $slot $direction', async ({ width, wideAs, slot, direction }) => {
   setScreenWidth(width)

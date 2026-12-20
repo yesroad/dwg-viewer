@@ -1,0 +1,35 @@
+import { Kbd } from '@/components/common/Kbd'
+import { ListRow } from '@/components/common/ListRow'
+import { SectionTitle } from '../SectionTitle'
+
+const SHORTCUTS = [
+  { label: '전체 보기', keys: ['F'] },
+  { label: '레이어', keys: ['L'] },
+  { label: '측정', keys: ['M'] },
+  { label: '문자 검색', keys: ['Ctrl', 'F'] },
+  { label: '인쇄', keys: ['Ctrl', 'P'] },
+  { label: '측정 완료', keys: ['Enter'] },
+  { label: '측정 취소, 도면만 보기 끝내기', keys: ['Esc'] },
+] as const
+
+export function ShortcutSection() {
+  return (
+    <section className="max-lg:hidden">
+      <SectionTitle className="pt-2 dense:pt-2">단축키</SectionTitle>
+      {SHORTCUTS.map(({ label, keys }) => (
+        <ListRow
+          key={label}
+          isStatic
+          label={label}
+          trailing={
+            <span className="flex shrink-0 gap-1">
+              {keys.map((key) => (
+                <Kbd key={key}>{key}</Kbd>
+              ))}
+            </span>
+          }
+        />
+      ))}
+    </section>
+  )
+}

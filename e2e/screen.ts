@@ -27,6 +27,13 @@ export async function switchLayout(page: Page, name: string) {
   await expect(page.getByText('배치를 바꾸는 중이에요')).toHaveCount(0)
 }
 
+export const getBackground = (page: Page) => page.getByRole('combobox', { name: '배경' })
+
+export async function selectBackground(page: Page, name: '검정' | '흰색' | '흑백') {
+  await getBackground(page).selectOption(name)
+  await expect(page.getByText('배경을 바꾸는 중이에요')).toHaveCount(0)
+}
+
 export async function getBox(page: Page, selector: string) {
   const box = await page.locator(selector).locator('visible=true').first().boundingBox()
   if (!box) throw new Error(`화면에 없는 요소: ${selector}`)

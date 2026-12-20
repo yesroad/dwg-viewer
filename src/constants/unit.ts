@@ -1,8 +1,9 @@
 import type { LengthUnit } from '@/types/measure'
 
-export const LENGTH_UNITS: readonly LengthUnit[] = ['mm', 'cm', 'm', 'inch']
+const LENGTH_UNITS: readonly LengthUnit[] = ['mm', 'cm', 'm', 'inch']
 
-export const DEFAULT_LENGTH_UNIT: LengthUnit = 'mm'
+// 단위를 고르는 전환의 칸
+export const LENGTH_UNIT_SEGMENTS = LENGTH_UNITS.map((unit) => ({ id: unit, label: unit }))
 
 // 배치의 종이는 도면의 단위와 관계없이 mm
 export const PAPER_UNIT: LengthUnit = 'mm'
