@@ -9,6 +9,7 @@ import { DrawingToolbar } from '../DrawingToolbar'
 import { DrawingTools } from '../DrawingTools'
 import { FitButton } from '../FitButton'
 import { FullViewTools } from '../FullViewTools'
+import { InfoPanel } from '../InfoPanel'
 import { LayerPanel } from '../LayerPanel'
 import { LayoutTabs } from '../LayoutTabs'
 import { MeasureGuide } from '../MeasureGuide'
@@ -66,6 +67,7 @@ export function DrawingViewer({ drawing }: Props) {
   )
   const panel = {
     layers: <LayerPanel />,
+    info: <InfoPanel drawing={drawing} />,
     search: (
       <SearchPanel
         textSearch={viewer.textSearch}
@@ -82,7 +84,7 @@ export function DrawingViewer({ drawing }: Props) {
         <Button variant="ghost" size="icon" aria-label="도면만 보기" disabled={isMeasuring} onClick={openFullView}>
           <ArrowsOutSimpleIcon />
         </Button>
-        <MoreMenu {...backgroundProps} />
+        <MoreMenu {...backgroundProps} getPanelButtonProps={panels.getButtonProps} />
       </>
     ),
     toolbar: (

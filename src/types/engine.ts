@@ -23,3 +23,13 @@ export type Drag = { from: Point; to: Point; scale: number }
 export type OpenErrorReason = 'damaged' | 'connection' | 'unknown'
 
 export type Background = 'dark' | 'light' | 'mono'
+
+// 파일에 있지만 화면에 그리지 못한 객체의 종류와 개수
+export type UndrawnObject = { label: string; count: number }
+
+export type DrawingInfo = {
+  unit: string
+  missingXrefs: string[]
+  undrawnObjects: UndrawnObject[]
+  replacedFonts: string[]
+}

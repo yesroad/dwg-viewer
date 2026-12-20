@@ -13,3 +13,32 @@ export const METERS_PER_UNIT: Record<LengthUnit, number> = { mm: 0.001, cm: 0.01
 export const UNIT_DECIMALS: Record<LengthUnit, number> = { mm: 1, cm: 2, m: 4, inch: 2 }
 
 export const SQUARE_METERS_PER_PYEONG = 400 / 121
+
+// 도면에 적힌 단위($INSUNITS)의 이름. 놓인 순서가 곧 그 값
+export const DRAWING_UNIT_LABELS: readonly string[] = [
+  '없음',
+  'inch',
+  'feet',
+  'mile',
+  'mm',
+  'cm',
+  'm',
+  'km',
+  'microinch',
+  'mil',
+  'yard',
+  'Å',
+  'nm',
+  'µm',
+  'dm',
+  'dam',
+  'hm',
+  'Gm',
+  'AU',
+  '광년',
+  'pc',
+  'US survey feet',
+  'US survey inch',
+  'US survey yard',
+  'US survey mile',
+]

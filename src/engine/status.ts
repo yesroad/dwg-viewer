@@ -14,6 +14,9 @@ export const measureDraft = createStore<MeasureDraft | null>(null)
 // 지금 배치에 남아 있는 측정
 export const measurement = createStore<Measurement | null>(null)
 
+// DWG에 있지만 파서가 종류를 몰라 도면 자료에 넣지 못한 객체의 수
+export const unknownObjectCount = createStore(0)
+
 // 전체 보기를 100으로 본 배율
 export const zoomPercent = createStore(100)
 
@@ -60,4 +63,5 @@ export function setupStatus(): void {
 export function resetStatus(): void {
   openProgress.set(0)
   cursorPoint.set(null)
+  unknownObjectCount.set(0)
 }

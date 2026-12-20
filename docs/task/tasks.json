@@ -661,7 +661,7 @@
           "dependsOn": [
             "viewer"
           ],
-          "status": "todo",
+          "status": "done",
           "spec": [
             "docs/spec/engine.md",
             "docs/spec/screens.md"
@@ -670,13 +670,14 @@
             {
               "id": "drawing-info-panel",
               "title": "정보 패널",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "DWG 버전(형식 이름과 AutoCAD 연도), 파일 크기, 도면에 적힌 단위",
                 "화면에 원본과 다르게 보이는 것: 없는 Xref, 표시 못 한 객체, 대체된 폰트. 하나도 없으면 없다고 알림",
                 "`constants/dwgFormat.ts`의 형식 표가 `docs/spec/screens.md`의 \"DWG 형식 표기\"와 같음",
                 "시험 도면의 값이 직접 센 값과 일치"
-              ]
+              ],
+              "note": "DWG의 호 길이 치수, 꺾기 치수, 언더레이, 조명은 파서가 알리지 않고 버려 표시 못 한 객체에 나오지 않음. 폰트가 적혀 있지 않은 문자 스타일은 엔진이 넣은 스타일 이름이 대체된 폰트에 나올 수 있음"
             }
           ]
         },

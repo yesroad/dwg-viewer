@@ -1,9 +1,10 @@
-export type PanelId = 'layers' | 'search'
+export type PanelId = 'layers' | 'info' | 'search'
 
 export const PANEL_TABS: { id: PanelId; label: string }[] = [
   { id: 'layers', label: '레이어' },
+  { id: 'info', label: '정보' },
   { id: 'search', label: '검색' },
 ]
 
 // 서랍과 시트의 제목
-export const PANEL_TITLES: Record<PanelId, string> = { layers: '레이어', search: '문자 검색' }
+export const PANEL_TITLES: Record<PanelId, string> = { layers: '레이어', info: '도면 정보', search: '문자 검색' }

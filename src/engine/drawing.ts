@@ -1,6 +1,11 @@
 import { AcApDocManager, AcEdOpenMode, eventBus, readLayoutBackgroundColor } from '@mlightcad/cad-simple-viewer'
 import type { AcApDocument, AcDbDocumentEventArgs } from '@mlightcad/cad-simple-viewer'
-import type { AcDbDatabase, AcDbProgressdEventArgs } from '@mlightcad/data-model'
+import {
+  AcDbUnitsValue,
+  type AcDbDatabase,
+  type AcDbParsingTaskStats,
+  type AcDbProgressdEventArgs,
+} from '@mlightcad/data-model'
 import { DRAW_TIMEOUT_MS, OPEN_CHUNK_SIZE } from '@/constants/limits'
 import type { DrawingFormat } from '@/types/drawing'
 import { startLayers } from './layer'
@@ -8,7 +13,7 @@ import { startLayouts } from './layout'
 import { cancelMeasuring, clearMeasurement } from './measure'
 import { OpenError } from './openError'
 import { canLoadParser, startEngine } from './setup'
-import { openProgress, resetStatus } from './status'
+import { openProgress, resetStatus, unknownObjectCount } from './status'
 import { fitDrawing, hasGradientHatch, redrawDrawing, releaseGeometries, waitUntilDrawn } from './view'
 
 type OpenOptions = {
@@ -37,11 +42,17 @@ function closeDrawing() {
   closing = AcApDocManager.instance.closeDocument()
 }
 
+function hasParsingStats(data: unknown): data is AcDbParsingTaskStats {
+  return typeof data === 'object' && data !== null && 'unknownEntityCount' in data
+}
+
 // 같은 신호가 다시 그릴 때도 오기 때문에 여는 동안에만 듣는 방식
-function listenProgress(database: AcDbDatabase, signal: AbortSignal): () => void {
+function listenProgress(database: AcDbDatabase, format: DrawingFormat, signal: AbortSignal): () => void {
   const handleProgress = (event: AcDbProgressdEventArgs) => {
     if (event.database !== database || signal.aborted) return
     openProgress.set(Math.round(event.percentage))
+    // DXF는 모르는 종류의 객체도 도면 자료에 남아 있어, 함께 세면 두 번 세는 문제
+    if (format === 'dwg' && hasParsingStats(event.data)) unknownObjectCount.set(event.data.unknownEntityCount)
     // 엔진은 문자를 만들 때의 바탕색으로 글자색을 굳히고, 새 도면의 바탕색은 다 읽은 뒤에야 맞추기 때문. 미리 맞추지 않으면 앞 도면과 바탕이 다를 때 기본색 문자가 바탕과 같은 색이 되는 문제
     if (event.subStage === 'HEADER' && event.subStageStatus === 'END') {
       AcApDocManager.instance.curView.backgroundColor = readLayoutBackgroundColor(database, database.tilemode !== 0)
@@ -76,8 +87,10 @@ export async function openDrawing({ container, format, content, signal }: OpenOp
 
   const { curDocument } = engine
   const { database } = curDocument
+  // 단위가 적혀 있지 않은 DXF를 열면 엔진이 제 기본값(mm)이나 앞 도면의 단위를 그대로 두는 문제
+  database.insunits = AcDbUnitsValue.Undefined
   const settled = waitUntilSettled(curDocument)
-  const stopListening = listenProgress(database, signal)
+  const stopListening = listenProgress(database, format, signal)
   // 엔진이 확장자를 보고 읽는 방법을 고르는데, 사용자의 파일 이름은 내용과 다를 수 있어 쓰지 않음
   const isOpened = await engine
     .openDocument(`drawing.${format}`, content, {

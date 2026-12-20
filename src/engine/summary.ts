@@ -1,20 +1,21 @@
 import { AcApDocManager } from '@mlightcad/cad-simple-viewer'
 import type { DrawingSummary } from '@/types/drawing'
+import { getReplacedFonts } from '@/utils/replacedFonts'
 import { layoutState } from './status'
 
-// 앱에 실은 도면 폰트. 이 이름이 아니면 이 폰트로 바꿔 그린 것
-const DRAWING_FONT_NAME = /^noto ?sans ?(cjk )?kr/i
+export function readReplacedFonts(): string[] {
+  const { textStyleTable } = AcApDocManager.instance.curDocument.database.tables
+  return getReplacedFonts(
+    [...textStyleTable.newIterator()].flatMap(({ fileName, bigFontFileName }) => [fileName, bigFontFileName]),
+  )
+}
 
 export function readSummary(): DrawingSummary {
-  const { tables } = AcApDocManager.instance.curDocument.database
-  const layoutBlocks = [...tables.blockTable.newIterator()].filter((block) => block.isModelSapce || block.isPaperSapce)
-  const fonts = [...tables.textStyleTable.newIterator()].flatMap(({ fileName, bigFontFileName }) => [
-    fileName,
-    bigFontFileName,
-  ])
+  const { blockTable } = AcApDocManager.instance.curDocument.database.tables
+  const layoutBlocks = [...blockTable.newIterator()].filter((block) => block.isModelSapce || block.isPaperSapce)
   return {
     entityCount: layoutBlocks.reduce((sum, block) => sum + block.newIterator().count, 0),
     layouts: layoutState.getSnapshot().layouts.map((layout) => layout.name),
-    replacedFonts: [...new Set(fonts)].filter((font) => font !== '' && !DRAWING_FONT_NAME.test(font)),
+    replacedFonts: readReplacedFonts(),
   }
 }

@@ -4,6 +4,7 @@ import {
   CaretDownIcon,
   CornersOutIcon,
   ExportIcon,
+  InfoIcon,
   MagnifyingGlassIcon,
   PrinterIcon,
   RulerIcon,
@@ -58,6 +59,13 @@ export function DrawingToolbar({ measure, isMeasureKeyOn, imageActions, getPanel
         isCompact
         className="xl:hidden"
         {...getPanelButtonProps('layers')}
+      />
+      <ToolbarButton
+        Icon={InfoIcon}
+        label="도면 정보"
+        isCompact
+        className="xl:hidden"
+        {...getPanelButtonProps('info')}
       />
       <span className="mx-2 h-5 w-px bg-border" />
       <ToolbarButton
