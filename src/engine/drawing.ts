@@ -1,7 +1,23 @@
 import { AcApDocManager, AcEdOpenMode, eventBus, readLayoutBackgroundColor } from '@mlightcad/cad-simple-viewer'
 import type { AcDbDatabase, AcDbProgressdEventArgs } from '@mlightcad/data-model'
-import { startEngine } from './setup'
-import { hasGradientHatch, redrawDrawing, releaseGeometries, waitUntilDrawn } from './view'
+import { DRAW_TIMEOUT_MS, OPEN_CHUNK_SIZE } from '@/constants/limits'
+import type { DrawingFormat } from '@/types/drawing'
+import { startLayouts } from './layout'
+import { OpenError } from './openError'
+import { canLoadParser, startEngine } from './setup'
+import { openProgress, resetStatus } from './status'
+import { fitDrawing, hasGradientHatch, redrawDrawing, releaseGeometries, waitUntilDrawn } from './view'
+
+type OpenOptions = {
+  container: HTMLElement
+  format: DrawingFormat
+  content: ArrayBuffer
+  // 중단하면 도면을 닫음. 여는 중이어도, 다 연 뒤여도 같음
+  signal: AbortSignal
+}
+
+// 앞 도면을 닫는 일. 끝나기 전에 다음 도면을 열면 엔진이 새 도면까지 함께 지우는 문제
+let closing: Promise<unknown> = Promise.resolve()
 
 function hasObject(database: AcDbDatabase): boolean {
   return [...database.tables.blockTable.newIterator()].some(
@@ -9,31 +25,61 @@ function hasObject(database: AcDbDatabase): boolean {
   )
 }
 
-// 엔진은 문자를 만들 때의 바탕색으로 글자색을 굳히고, 새 도면의 바탕색은 다 읽은 뒤에야 맞추기 때문. 미리 맞추지 않으면 앞 도면과 바탕이 다를 때 기본색 문자가 바탕과 같은 색이 되는 문제
-function prepareBackground({ database, subStage, subStageStatus }: AcDbProgressdEventArgs) {
-  if (subStage !== 'HEADER' || subStageStatus !== 'END') return
-  AcApDocManager.instance.curView.backgroundColor = readLayoutBackgroundColor(database, database.tilemode !== 0)
-}
-
-export async function closeDrawing(): Promise<void> {
+function closeDrawing() {
+  resetStatus()
   releaseGeometries()
-  await AcApDocManager.instance.closeDocument()
+  AcApDocManager.instance.curView.setReadingMode(false)
+  closing = AcApDocManager.instance.closeDocument()
 }
 
-export async function openDrawing(container: HTMLElement, fileName: string, content: ArrayBuffer): Promise<void> {
+// 같은 신호가 다시 그릴 때도 오기 때문에 여는 동안에만 듣는 방식
+function listenProgress(database: AcDbDatabase, signal: AbortSignal): () => void {
+  const handleProgress = (event: AcDbProgressdEventArgs) => {
+    if (event.database !== database || signal.aborted) return
+    openProgress.set(Math.round(event.percentage))
+    // 엔진은 문자를 만들 때의 바탕색으로 글자색을 굳히고, 새 도면의 바탕색은 다 읽은 뒤에야 맞추기 때문. 미리 맞추지 않으면 앞 도면과 바탕이 다를 때 기본색 문자가 바탕과 같은 색이 되는 문제
+    if (event.subStage === 'HEADER' && event.subStageStatus === 'END') {
+      AcApDocManager.instance.curView.backgroundColor = readLayoutBackgroundColor(database, database.tilemode !== 0)
+    }
+  }
+  eventBus.on('open-file-progress', handleProgress)
+  return () => eventBus.off('open-file-progress', handleProgress)
+}
+
+export async function openDrawing({ container, format, content, signal }: OpenOptions): Promise<void> {
   const engine = await startEngine(container)
-  // 엔진이 이전 도면을 닫지 않고 쌓아 두기 때문
-  await closeDrawing()
-  // 엔진과 폰트를 기다리는 동안 화면을 떠나면, 그때는 닫을 도면이 아직 없어서 안 보이는 도면이 메모리에 남기 때문
-  if (!container.isConnected) throw new Error(`여는 중에 화면을 떠남: ${fileName}`)
-  // 여는 동안에만 듣는 것은 같은 신호가 다시 그릴 때도 오기 때문
-  eventBus.on('open-file-progress', prepareBackground)
+  await closing
+  signal.throwIfAborted()
+  signal.addEventListener('abort', closeDrawing, { once: true })
+
+  const { database } = engine.curDocument
+  const stopListening = listenProgress(database, signal)
+  // 엔진이 확장자를 보고 읽는 방법을 고르는데, 사용자의 파일 이름은 내용과 다를 수 있어 쓰지 않음
   const isOpened = await engine
-    .openDocument(fileName, content, { mode: AcEdOpenMode.Review, progressiveRendering: true })
-    .finally(() => eventBus.off('open-file-progress', prepareBackground))
-  // 깨진 파일도 엔진이 빈 도면을 주고 성공으로 답하기 때문에 객체가 있는지도 확인
-  if (!isOpened || !hasObject(engine.curDocument.database)) throw new Error(`도면을 읽지 못함: ${fileName}`)
+    .openDocument(`drawing.${format}`, content, {
+      mode: AcEdOpenMode.Review,
+      progressiveRendering: true,
+      minimumChunkSize: OPEN_CHUNK_SIZE,
+      timeout: DRAW_TIMEOUT_MS,
+    })
+    .finally(stopListening)
+  signal.throwIfAborted()
+  if (!isOpened) {
+    // DXF는 워커 없이 읽으므로 연결과 관계없음
+    const isConnected = format === 'dxf' || (await canLoadParser())
+    throw new OpenError(isConnected ? 'unknown' : 'connection', { cause: database.lastOpenError })
+  }
+  // 깨진 파일도 엔진이 빈 도면을 주고 성공으로 답하기 때문
+  if (!hasObject(database)) throw new OpenError('damaged')
+
   await waitUntilDrawn()
+  signal.throwIfAborted()
   // 엔진이 다 읽은 뒤에 바탕색을 한 번 더 적용하면서, 기본색 그러데이션 해치의 두 색을 한 색으로 덮어쓰기 때문
   if (hasGradientHatch()) await redrawDrawing()
+  signal.throwIfAborted()
+  await startLayouts()
+  signal.throwIfAborted()
+  // 배치로 열리는 도면은 엔진이 저장된 범위를 보여 줄 때가 있어, 시작 화면을 전체 보기로 맞춤
+  await fitDrawing()
+  signal.throwIfAborted()
 }

@@ -9,11 +9,14 @@ import {
 import { AcDbDatabaseConverterManager, AcDbFileType } from '@mlightcad/data-model'
 import { AcDbLibreDwgConverter } from '@mlightcad/libredwg-converter'
 import { AcTrMTextRenderer } from '@mlightcad/three-renderer'
-import { setupNavigation } from './navigation'
+import { setupInput } from './input'
+import { OpenError } from './openError'
+import { setupStatus } from './status'
 import { redrawOnContextRestored } from './view'
 import './engine.css'
 
 const PARSER_WORKER_URL = `/workers/${LIBREDWG_PARSER_WORKER_FILE}`
+const PARSER_WASM_URL = '/workers/libredwg-web.wasm'
 const MTEXT_WORKER_URL = `/workers/${MTEXT_RENDERER_WORKER_FILE}`
 const DRAWING_FONT = 'noto-sans-kr'
 
@@ -31,9 +34,10 @@ const TOUCH_GUIDE = {
 const host = document.createElement('div')
 host.style.cssText = 'position: relative; width: 100%; height: 100%; outline: none'
 
-let starting: Promise<AcApDocManager> | undefined
+let engine: AcApDocManager | undefined
+let loadingFont: Promise<void> | undefined
 
-async function createEngine(): Promise<AcApDocManager> {
+function createEngine(): AcApDocManager {
   AcApI18n.mergeLocaleMessage('ko', { main: { touchPointTutorial: TOUCH_GUIDE } })
   AcApI18n.setCurrentLocale('ko')
   AcApSettingManager.instance.apply(
@@ -66,22 +70,45 @@ async function createEngine(): Promise<AcApDocManager> {
     openFileProgressShowBrand: false,
     entityHoverEnabled: false,
   })
-  setupNavigation(host)
+  setupInput(host)
+  setupStatus()
   redrawOnContextRestored()
-  await AcTrMTextRenderer.getInstance().setDefaultFonts([DRAWING_FONT])
   return AcApDocManager.instance
 }
 
-// 폰트가 늦거나 없어도 엔진은 문자를 뺀 채 다 그린 것으로 답하고, 나중에 받아도 다시 그리지 않기 때문
 async function loadDrawingFont() {
-  await AcApFontUtil.ensureDrawingFontLoaded(DRAWING_FONT)
-  if (!AcApFontUtil.isFontLoaded(DRAWING_FONT)) throw new Error('도면 폰트를 받지 못함')
+  try {
+    await AcTrMTextRenderer.getInstance().setDefaultFonts([DRAWING_FONT])
+    await AcApFontUtil.ensureDrawingFontLoaded(DRAWING_FONT)
+  } catch (cause) {
+    throw new OpenError('connection', { cause })
+  }
+  // 폰트가 늦거나 없어도 엔진은 문자를 뺀 채 다 그린 것으로 답하고, 나중에 받아도 다시 그리지 않기 때문
+  if (!AcApFontUtil.isFontLoaded(DRAWING_FONT)) throw new OpenError('connection')
 }
 
 export async function startEngine(container: HTMLElement): Promise<AcApDocManager> {
   container.append(host)
-  starting ??= createEngine()
-  const engine = await starting
-  await loadDrawingFont()
+  engine ??= createEngine()
+  // 받지 못한 결과를 남기면 연결이 돌아온 뒤에 다른 도면을 열어도 계속 실패하기 때문
+  loadingFont ??= loadDrawingFont().catch((error: unknown) => {
+    loadingFont = undefined
+    throw error
+  })
+  await loadingFont
   return engine
+}
+
+async function canFetch(url: string): Promise<boolean> {
+  try {
+    return (await fetch(url)).ok
+  } catch {
+    return false
+  }
+}
+
+// 엔진은 DWG 읽기 워커를 못 받은 것과 읽다가 멈춘 것을 같은 오류로 알리기 때문에, 실패한 뒤에 직접 받아 보고 구분
+export async function canLoadParser(): Promise<boolean> {
+  const results = await Promise.all([PARSER_WORKER_URL, PARSER_WASM_URL].map(canFetch))
+  return results.every(Boolean)
 }

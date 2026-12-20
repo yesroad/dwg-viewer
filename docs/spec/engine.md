@@ -58,27 +58,42 @@ await AcApFontUtil.ensureDrawingFontLoaded('noto-sans-kr')
 - 그 밖에 쓰는 것의 출처: `eventBus`, `readLayoutBackgroundColor`, `AcApDxfConvertor`는 뷰어(`@mlightcad/cad-simple-viewer`), `AcGeBox2d`, `AcGePoint2d`, `acdbHostApplicationServices`는 `@mlightcad/data-model`, `AcTrLineMaterialManager`는 `@mlightcad/three-renderer`, `AcApPdfConvertor`는 `@mlightcad/cad-pdf-plugin`
 - 엔진은 하나만 만들고 없애지 않음. 엔진이 그리는 자리(`div`)도 하나만 두고, 화면이 바뀌면 그 화면으로 옮겨 붙임. 없앴다 다시 만들면 이전 엔진의 구독이 남음
 - 교차 출처 격리 헤더(COOP, COEP) 없이 동작함
-- 읽는 동안의 회전 표시와 문구("파일 구문 분석 중 ...")는 엔진의 것. 엔진 로고는 `openFileProgressShowBrand: false`로 끔
+- 읽는 동안의 진행률은 앱이 그림(`eventBus`의 `open-file-progress`). 엔진의 회전 표시(`.ml-ccl-overlay`)는 `src/engine/engine.css`로 숨김
 - UCS 아이콘은 `src/engine/engine.css`의 스타일로 숨김. 시스템 변수 `UCSICON`은 도면을 읽는 동안과 이미 꺼진 도면에서 듣지 않음
 
 ## 열기
 
 ```ts
 await docManager.closeDocument()
-const isOpened = await docManager.openDocument(name, buffer, { mode: AcEdOpenMode.Review, progressiveRendering: true })
-await docManager.curView.waitUntilIdle()
+const isOpened = await docManager.openDocument(`drawing.${format}`, content, {
+  mode: AcEdOpenMode.Review, progressiveRendering: true, minimumChunkSize: 1000, timeout: 600_000,
+})
+await docManager.curView.waitUntilIdle(600_000)
 ```
 
-- 새 도면을 열기 전과 화면을 떠날 때 `closeDocument()`를 부름. 부르지 않으면 이전 도면이 메모리에 쌓임
+- 열기와 닫기는 `src/engine/drawing.ts`의 `openDrawing` 하나. 중단 신호(`AbortSignal`)를 받으면 여는 중이어도, 다 연 뒤여도 도면을 닫음. 화면을 떠나거나 다른 도면으로 바꿀 때 중단함. 닫지 않으면 이전 도면이 메모리에 쌓임
+- 다음 도면은 앞 도면의 `closeDocument()`가 끝난 뒤에 엶. 끝나기 전에 열면 엔진이 새 도면까지 함께 지움
 - 엔진과 폰트를 기다리는 동안 화면을 떠났으면 도면을 열지 않음. 그대로 열면 안 보이는 도면이 메모리에 남음
+- 엔진에는 파일 이름 대신 `drawing.dwg`, `drawing.dxf`를 넘김. 엔진이 확장자로 읽는 방법을 고르는데, 사용자의 파일은 확장자와 내용이 다를 수 있음
+- 한 번에 처리하는 객체 수(`minimumChunkSize`)는 1,000. 기본값 10은 작은 도면도 잘게 나눠 매번 화면을 기다리므로 3~4배 느림
+- 제한 시간(`timeout`)은 10분. 기본값은 30초에 1MB마다 1초를 더한 것이라 느린 휴대폰에서 큰 도면이 실패함
 - 도면을 닫기 전과 다시 그리기 전에 화면에 있는 도형의 `geometry.dispose()`를 모두 부름. 글자 묶음을 하나 지울 때마다 three가 그려 둔 도형 전체를 훑고 엔진이 일부 도형을 지우지 않고 남기므로, 빼면 도면을 이어 열거나 배치를 오갈수록 느려짐
 - `openDocument()`는 깨진 파일과 도면이 아닌 파일에도 빈 도면을 주고 `true`로 답함. 모형과 배치에 객체가 하나도 없으면 열기 실패로 처리
 - 그리기는 `openDocument()`가 끝난 뒤에도 이어짐. 시간을 재거나 캡처할 때는 `curView.waitUntilIdle()`로 기다림
 - 머리글을 읽은 때(`eventBus`의 `open-file-progress`, `HEADER`의 `END`) 바탕을 새 도면의 바탕색(`readLayoutBackgroundColor`)으로 바꿔 둠. `database.tilemode`가 0이면 배치, 아니면 모형으로 시작하는 도면. 엔진은 문자를 만들 때의 바탕색으로 글자색을 굳히고 새 도면의 바탕색은 다 읽은 뒤에야 맞추므로, 빼면 앞 도면과 바탕이 다를 때 기본색 문자가 바탕과 같은 색으로 남아 안 보임. 같은 신호가 다시 그릴 때도 오므로 여는 동안에만 들음
 - 다 그린 뒤 그러데이션 해치(재질에 `u_startColor`가 있음)가 있으면 한 번 다시 그림. 엔진이 다 읽은 뒤에 바탕색을 한 번 더 적용하면서 기본색 레이어를 따르는 그러데이션의 두 색을 한 색으로 덮어쓰므로, 빼면 해치가 통째로 흰색이나 검정이 됨
 - 다 그린 뒤에는 선 재질의 배율(`u_cameraZoom`)을 화면 배율을 따라 바뀌는 값(`AcTrLineMaterialManager.CameraZoomUniform`)에 다시 이음. 엔진이 재질을 복사하면서 그 순간의 값으로 굳으므로, 빼면 확대해도 점선과 중심선이 실선으로 남음
-- 읽는 중에 다른 도면을 열면 앞의 열기는 빈 도면으로 끝나고 뒤의 도면이 남음
+- 다 그린 뒤 전체 보기로 맞춤. 배치로 열리는 도면은 엔진이 저장된 범위를 보여 줄 때가 있음
+- 빈 배치를 보던 채로 저장된 도면은 모형으로 바꿔서 엶
 - DXF는 뷰어가 직접 읽음. 파서 워커와 wasm은 DWG를 열 때만 불러옴
+
+열기 실패의 이유(`src/engine/openError.ts`의 `OpenError`)
+
+| 이유 | 판단 | 목록의 행에 표시 |
+|---|---|---|
+| `damaged` | 다 읽었는데 모형과 배치에 객체가 하나도 없음 | 함 |
+| `connection` | 도면 폰트를 받지 못함. 또는 DWG를 열지 못했고 파서 워커와 wasm을 다시 받아도 받아지지 않음 | 하지 않음 |
+| `unknown` | 그 밖. 메모리 부족과 파일 손상을 엔진이 같은 오류로 알려 나눌 수 없음 | 하지 않음 |
 
 ## 정적 파일
 
@@ -135,22 +150,28 @@ await docManager.curView.waitUntilIdle()
 | 전체 보기 | `curView.zoomToFitDrawing()` |
 | 영역으로 이동 | `curView.zoomTo(new AcGeBox2d(...), margin)` |
 | 화면 좌표 | `curView.worldToScreen(p)` |
-| 배경 | `curView.backgroundColor = 0xffffff` → 다시 그리기 |
+| 배경 | 시스템 변수 `MODELBKCOLOR`(모형), `PAPERBKCOLOR`(배치)를 바꿈 → 다시 그리기. 이름은 `layoutBackgroundSysVar`, 값은 `layoutBackgroundColorFromRgb` |
 | 흑백(인쇄물처럼 검정 선) | `curView.setReadingMode(true)`. 다시 그리지 않아도 바로 바뀌고, 끄면 보던 바탕으로 돌아감. 캡처도 그 상태로 나옴 |
 
 - 배치를 바꾼 뒤에는 반드시 다시 그림. 배치는 흰 바탕, 모형은 검정 바탕이라 바꿀 때 배경색이 달라지는데, 트루타입 방식 폰트(도면 폰트)로 그린 흰색 문자는 다시 그려야 색이 맞춰짐. 빼면 배치로 열린 도면을 모형으로 바꿨을 때 문자가 검정 바탕에 검정으로 남아 안 보임
 - 배경을 바꾼 뒤에도 다시 그림. 빼면 흰 배경에서 흰색 문자가 안 보임
+- 배경을 `curView.backgroundColor`로 바꾸지 않음. 배치를 바꿀 때마다 엔진이 시스템 변수의 값으로 되돌림. 변수는 도면이 아니라 앱 전체의 값이라 다음 도면에도 이어지고, 새로고침하면 처음 값(모형 검정, 배치 흰색)으로 돌아감
+- 흑백인 채로 다시 그렸으면 흑백을 껐다 다시 켬. 엔진이 새로 그린 선에는 흑백을 적용하지 않음. 도면을 닫을 때는 흑백을 끔
+- 도면 영역의 높이가 소수인 화면에서는 마지막 줄에 영역 자신의 바탕색이 비침. 도면의 바탕색과 맞춰 두지 않으면 흰 도면 아래에 어두운 줄이 보임
 - 브라우저가 그래픽 연결을 끊었다가 다시 이으면(`webglcontextrestored`) 배경색을 다시 넣고 `curView.isDirty = true`로 다시 그리게 함. 휴대폰에서 다른 앱에 다녀오거나 메모리가 모자랄 때 생기는 일. 빼면 도면이 사라진 채로 남고, 움직여서 다시 나와도 배경색이 달라짐
 - 다시 그리기에 명령 `regen`은 쓰지 않음. 일을 시작하기 전에 끝난 것으로 답해서 기다릴 수 없음
 - 문자 검색은 직접 만듦. 모형 공간을 돌며 `textString ?? contents ?? text`를 읽고, MTEXT 서식 코드(`{\fGulim|b0|i0|c129|p50;...}`)와 공백을 지운 뒤 비교, `geometricExtents`로 이동. 글자 사이에 공백을 넣은 문자("사 무 실")가 흔함. 엔진의 `find` 명령은 엔진 패널에 묶여 있어 쓰지 않음
 
-## 이동과 확대
+## 입력
 
-- 엔진의 기본은 왼쪽 버튼으로 끌면 선택 상자를 그리는 방식. 앱은 끌면 늘 이동으로 바꿔 씀(`src/engine/navigation.ts`)
+끌기, 확대, 글쇠의 규칙은 `src/engine/input.ts`에 모음.
+
+- 엔진의 기본은 왼쪽 버튼으로 끌면 선택 상자를 그리는 방식. 앱은 끌면 늘 이동으로 바꿔 씀
 - 이동 방식(`curView.mode = AcEdViewMode.PAN`)은 누르는 순간마다 정함. 도면을 열거나 배치를 바꿀 때, 측정을 시작할 때 엔진이 선택 방식으로 되돌림
 - 측정 중에 끈 뒤의 `click`은 막음. 막지 않으면 손을 뗀 자리에 점이 찍힘
 - 두 손가락 확대의 속도(`zoomSpeed`)는 1. 엔진은 휠에 맞춘 5를 손가락에도 써서, 2배로 벌리면 32배로 커짐
 - 객체 선택과 마우스를 올렸을 때의 강조(`entityHoverEnabled`)는 끔. 휴대폰에서 길게 눌러 끌 때의 선택 상자도 끔
+- 글쇠는 점을 받는 중(`curView.editor.isActive`)에만 엔진에 넘김. 도면을 한 번 누른 뒤에는 엔진이 글쇠를 먼저 받아 Ctrl+9에 제 명령줄을 띄우고 Ctrl+C에 객체 고르기를 시작함
 
 ## 측정과 마크업
 
@@ -193,7 +214,7 @@ await docManager.curView.waitUntilIdle()
 | 쓰는 곳 | 읽는 것 |
 |---|---|
 | 도면 정보 | 버전(파일 머리글 AC10xx), 단위, 객체 수, 배치, 문자 스타일의 폰트, Xref, 표시 못 한 객체 |
-| 썸네일 | 파일 속 썸네일은 없는 파일이 많아 쓰지 않고 열 때 직접 캡처 |
+| 썸네일 | 파일 속 썸네일은 없는 파일이 많아 쓰지 않고 처음 열 때 직접 캡처. 도면 전체를 240px 폭(3:2)으로. 크게 그린 뒤 줄여 선이 뭉치지 않게 함 |
 | 블록 수량 | INSERT의 이름별 개수와 ATTRIB. 이름이 `A$C26F80365` 같은 자동 생성 이름인 도면이 많음 |
 | 길이, 면적 | LINE과 LWPOLYLINE의 길이, 닫힌 폴리선의 면적. LWPOLYLINE의 닫힘은 `flag & 512`. 해치의 면적은 읽는 방법을 작업 `qty-extract`에서 찾음 |
 | 도곽 인식 | 용지 비율(1.15~2.25)이고 축에 맞는 닫힌 LWPOLYLINE. 도곽이 닫힌 폴리선이 아닌 도면은 인식하지 못하므로 영역 지정을 함께 둠 |

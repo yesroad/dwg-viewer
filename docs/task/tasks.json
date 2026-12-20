@@ -486,7 +486,7 @@
           "dependsOn": [
             "library"
           ],
-          "status": "todo",
+          "status": "done",
           "spec": [
             "docs/spec/screens.md",
             "docs/spec/engine.md",
@@ -497,7 +497,7 @@
             {
               "id": "viewer-frame",
               "title": "캔버스와 막대",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "상태 4종: 도면 표시, 빈 상태, 읽는 중(진행률), 오류(상황, 이유, 해결)",
                 "엔진이나 도면 폰트를 받지 못하면 파일 탓으로 적지 않고 연결을 확인하고 다시 열도록 안내",

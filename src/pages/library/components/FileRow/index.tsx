@@ -6,7 +6,7 @@ import type { Drawing } from '@/types/drawing'
 import type { Folder } from '@/types/folder'
 import { getFolderPath } from '@/utils/folderTree'
 import { formatDate, formatFileSize } from '@/utils/format'
-import { toDrawingAddress } from '@/pages/library/address'
+import { toDrawingLink } from '@/pages/library/address'
 import type { LibraryActions } from '@/pages/library/useLibraryActions'
 import { FileMenu } from '../FileMenu'
 import { PathText } from '../PathText'
@@ -62,7 +62,7 @@ export function FileRow({ drawing, folders, folderId, isCurrent, isPathShown, ac
   return (
     <li className="group relative flex items-center">
       <ListRow
-        render={<Link to={toDrawingAddress(hash, folderId)} />}
+        render={<Link {...toDrawingLink(hash, folderId)} />}
         aria-current={isCurrent ? 'page' : undefined}
         className="min-w-0 flex-1 aria-[current=page]:bg-muted"
         leading={

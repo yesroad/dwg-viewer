@@ -13,6 +13,13 @@
   }
 }
 
+/* 가로로 든 휴대폰. 높이가 모자라 도구 막대를 옆에 세우는 조건 */
+@custom-variant sideways {
+  @media (orientation: landscape) and (max-height: 480px) and (width < 1024px) {
+    @slot;
+  }
+}
+
 @font-face {
   font-family: 'Pretendard Variable';
   font-weight: 45 920;

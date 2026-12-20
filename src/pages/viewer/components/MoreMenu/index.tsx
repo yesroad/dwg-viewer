@@ -1,0 +1,41 @@
+import { DotsThreeIcon } from '@phosphor-icons/react'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { BACKGROUND_LABEL } from '@/constants/background'
+import type { Background } from '@/types/engine'
+
+type Props = {
+  background: Background
+  isDisabled: boolean
+  onBackgroundChange: (background: Background) => void
+}
+
+export function MoreMenu({ background, isDisabled, onBackgroundChange }: Props) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="더 보기" disabled={isDisabled} />}>
+        <DotsThreeIcon />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>배경</DropdownMenuLabel>
+          <DropdownMenuRadioGroup value={background} onValueChange={onBackgroundChange}>
+            {Object.entries(BACKGROUND_LABEL).map(([id, label]) => (
+              <DropdownMenuRadioItem key={id} value={id} closeOnClick>
+                {label}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}

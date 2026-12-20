@@ -13,9 +13,12 @@ src/
       index.tsx(LibraryPage)  useLibraryPage.ts  useFolderLocation.ts(주소의 폴더 위치)  useOpenFiles.ts(파일을 읽어 넣기)  address.ts(주소 만들기)
       components/{LibraryList,FileRow,FolderRow,FolderPath,FileMenu,FolderMenu,MoveList,LibraryDialogs(이름, 삭제, 실패 안내 창),SelectBar}/
     viewer/        뷰어
-      index.tsx(ViewerPage)  useViewerPage.ts
-      components/{ViewerCanvas,ViewerToolbar,LayoutTabs,LayerPanel,InfoPanel,SearchPanel,
-                  MeasureMenu,MarkupMenu,ExportMenu,DrawingCheck}/
+      index.tsx(ViewerPage)  useDrawingViewer.ts  useOpenDrawing.ts(열기, 썸네일과 요약 저장)  useWork.ts(도면을 다시 그리는 일을 하나씩)
+      useMeasure.ts  useImageActions.ts(이미지 저장, 공유, 인쇄)
+      components/{SavedDrawing(열기 전의 안내),DrawingViewer(엔진이 든 묶음. 도면을 열 때 받음),ViewerShell(막대의 자리),
+                  ViewerMessage,OpenProgress,OpenFailureMessage,WorkingPill(전환 중 표시),
+                  LayoutTabs,StatusBar,MoreMenu,ExportMenu,ToolbarButton(PC),ToolButton(휴대폰),
+                  LayerPanel,InfoPanel,SearchPanel,MeasureMenu,MarkupMenu,DrawingCheck}/
     export/        내보내기 옵션과 일괄 작업
       index.tsx(ExportPage)  useExportPage.ts  components/{TargetTable,FormatList,OptionList}/
     takeoff/       수량산출
@@ -24,7 +27,6 @@ src/
       index.tsx(ToolsPage. 도구 목록)
       scale/  unit/  script/  version/  settings/    도구마다 index.tsx와 use이름.ts
     not-found/     없는 주소의 안내
-    spike/         시험 페이지. 작업 `viewer`에서 지움
   components/      여러 페이지가 쓰는 것만
     ui/            shadcn으로 추가한 겹침 부품과 버튼. 모양만 시안에 맞게 고침
                    alert-dialog.tsx  dialog.tsx  drawer.tsx  dropdown-menu.tsx  popover.tsx  toast.tsx  button.tsx
@@ -32,6 +34,9 @@ src/
                    ConfirmDialog/ ListRow/ Tabs/(밑줄 탭) Segments/(회색 띠 전환) TextField/(밑줄 입력 칸) SearchField/(회색 바탕 검색 칸)
                    StateMessage/(빈 화면과 오류 문구) StorageBoundary/(저장된 자료를 읽는 동안과 읽지 못했을 때) Help/(화면 도움말, 낱말 설명)
   engine/          엔진 초기화, 조작 함수, 상태 구독, 도면 자료 읽기(레이어, 문자, 블록, 선). React를 import하지 않음
+    setup.ts(초기화)  drawing.ts(열기와 닫기)  openError.ts(열기 실패의 이유)  summary.ts(목록에 남길 요약)  engine.css(엔진 화면 숨기기)
+    view.ts(다시 그리기, 전체 보기)  layout.ts(배치)  background.ts(배경)  input.ts(끌기, 확대, 글쇠)  measure.ts  capture.ts(이미지)
+    status.ts(화면이 구독하는 값)  store.ts(구독할 수 있는 값 하나를 만드는 함수)
   services/        화면 밖과 주고받는 일
     storage/         db.ts(IndexedDB 연결과 구조 버전)  drawing.ts  folder.ts  annotation.ts  setting.ts
     export/          image.ts  pdf.ts  dxf.ts  zip.ts  (모두 Blob을 돌려줌)
@@ -45,7 +50,7 @@ src/
     drawingFile.ts(확장자와 머리글로 도면 판별)  searchName.ts(이름 검색)  format.ts(크기와 날짜 표시)  addResult.ts(여러 파일을 넣은 결과 문구)
     backupFormat.ts(백업 형식 검사, 가져올 때 합치는 계획 세우기)
     takeoff/         blockCount.ts  lengthArea.ts  coords.ts  toCsv.ts
-  constants/       routes.ts  media.ts(배치가 바뀌는 폭)  unit.ts  storage.ts  query.ts  limits.ts  help.ts(도움말 주제와 낱말 설명 문구)  dwgFormat.ts(형식과 AutoCAD 연도 표)
+  constants/       routes.ts  media.ts(배치가 바뀌는 폭)  background.ts(배경 이름)  unit.ts  storage.ts  query.ts  limits.ts  help.ts(도움말 주제와 낱말 설명 문구)  dwgFormat.ts(형식과 AutoCAD 연도 표)
   types/           drawing.ts  folder.ts  setting.ts  storage.ts  engine.ts  takeoff.ts
   providers/       queryProvider.tsx
   test/            setup.ts  screenWidth.ts(테스트에서 화면 폭 바꾸기)  storage.ts(메모리에서 도는 저장소와 시험 자료)  fixtures/(직접 만든 작은 DXF)
@@ -70,7 +75,6 @@ samples/           시험 도면을 두는 자리. 저장소에 올리지 않음
 | `/` | 도면 목록. 폴더 위치는 `?folder=<폴더 ID>` |
 | `/viewer/<도면 ID>` | 뷰어. 도면 ID는 파일 내용의 해시. 폴더 위치(`?folder=`)를 그대로 가지고 있어 돌아오면 같은 폴더가 보임 |
 | `/tools` | 도구 목록 |
-| `/spike` | 시험 페이지. 메뉴에 넣지 않고 작업 `viewer`에서 지움 |
 | 그 밖 | 페이지를 찾을 수 없다는 안내와 도면 목록으로 가는 버튼 |
 
 - 내보내기, 수량산출, 도구별 화면, 설정의 주소는 그 화면을 만드는 작업에서 정해 `constants/routes.ts`와 이 표에 더함
@@ -279,13 +283,12 @@ oxlint와 Prettier. 아래 설정은 oxlint 1.93.0, Prettier 3.10.1, `prettier-p
     { "files": ["**/*.tsx"], "rules": { "max-lines": ["warn", { "max": 150, "skipBlankLines": true, "skipComments": true }] } },
     { "files": ["**/use*.ts"], "rules": { "max-lines": ["warn", { "max": 100, "skipBlankLines": true, "skipComments": true }] } },
     { "files": ["src/constants/help.ts", "**/*.test.ts", "**/*.test.tsx"], "rules": { "max-lines": "off" } },
-    { "files": ["src/pages/library/**"], "rules": { "no-restricted-imports": ["error", { "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }, { "group": ["@/pages/viewer", "@/pages/viewer/**", "@/pages/export", "@/pages/export/**", "@/pages/takeoff", "@/pages/takeoff/**", "@/pages/tools", "@/pages/tools/**", "@/pages/not-found", "@/pages/not-found/**", "@/pages/spike", "@/pages/spike/**"], "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로" }] }] } },
-    { "files": ["src/pages/viewer/**"], "rules": { "no-restricted-imports": ["error", { "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }, { "group": ["@/pages/library", "@/pages/library/**", "@/pages/export", "@/pages/export/**", "@/pages/takeoff", "@/pages/takeoff/**", "@/pages/tools", "@/pages/tools/**", "@/pages/not-found", "@/pages/not-found/**", "@/pages/spike", "@/pages/spike/**"], "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로" }] }] } },
-    { "files": ["src/pages/export/**"], "rules": { "no-restricted-imports": ["error", { "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }, { "group": ["@/pages/library", "@/pages/library/**", "@/pages/viewer", "@/pages/viewer/**", "@/pages/takeoff", "@/pages/takeoff/**", "@/pages/tools", "@/pages/tools/**", "@/pages/not-found", "@/pages/not-found/**", "@/pages/spike", "@/pages/spike/**"], "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로" }] }] } },
-    { "files": ["src/pages/takeoff/**"], "rules": { "no-restricted-imports": ["error", { "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }, { "group": ["@/pages/library", "@/pages/library/**", "@/pages/viewer", "@/pages/viewer/**", "@/pages/export", "@/pages/export/**", "@/pages/tools", "@/pages/tools/**", "@/pages/not-found", "@/pages/not-found/**", "@/pages/spike", "@/pages/spike/**"], "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로" }] }] } },
-    { "files": ["src/pages/tools/**"], "rules": { "no-restricted-imports": ["error", { "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }, { "group": ["@/pages/library", "@/pages/library/**", "@/pages/viewer", "@/pages/viewer/**", "@/pages/export", "@/pages/export/**", "@/pages/takeoff", "@/pages/takeoff/**", "@/pages/not-found", "@/pages/not-found/**", "@/pages/spike", "@/pages/spike/**"], "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로" }] }] } },
-    { "files": ["src/pages/not-found/**"], "rules": { "no-restricted-imports": ["error", { "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }, { "group": ["@/pages/library", "@/pages/library/**", "@/pages/viewer", "@/pages/viewer/**", "@/pages/export", "@/pages/export/**", "@/pages/takeoff", "@/pages/takeoff/**", "@/pages/tools", "@/pages/tools/**", "@/pages/spike", "@/pages/spike/**"], "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로" }] }] } },
-    { "files": ["src/pages/spike/**"], "rules": { "no-restricted-imports": ["error", { "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }, { "group": ["@/pages/library", "@/pages/library/**", "@/pages/viewer", "@/pages/viewer/**", "@/pages/export", "@/pages/export/**", "@/pages/takeoff", "@/pages/takeoff/**", "@/pages/tools", "@/pages/tools/**", "@/pages/not-found", "@/pages/not-found/**"], "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로" }] }] } },
+    { "files": ["src/pages/library/**"], "rules": { "no-restricted-imports": ["error", { "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }, { "group": ["@/pages/viewer", "@/pages/viewer/**", "@/pages/export", "@/pages/export/**", "@/pages/takeoff", "@/pages/takeoff/**", "@/pages/tools", "@/pages/tools/**", "@/pages/not-found", "@/pages/not-found/**"], "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로" }] }] } },
+    { "files": ["src/pages/viewer/**"], "rules": { "no-restricted-imports": ["error", { "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }, { "group": ["@/pages/library", "@/pages/library/**", "@/pages/export", "@/pages/export/**", "@/pages/takeoff", "@/pages/takeoff/**", "@/pages/tools", "@/pages/tools/**", "@/pages/not-found", "@/pages/not-found/**"], "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로" }] }] } },
+    { "files": ["src/pages/export/**"], "rules": { "no-restricted-imports": ["error", { "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }, { "group": ["@/pages/library", "@/pages/library/**", "@/pages/viewer", "@/pages/viewer/**", "@/pages/takeoff", "@/pages/takeoff/**", "@/pages/tools", "@/pages/tools/**", "@/pages/not-found", "@/pages/not-found/**"], "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로" }] }] } },
+    { "files": ["src/pages/takeoff/**"], "rules": { "no-restricted-imports": ["error", { "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }, { "group": ["@/pages/library", "@/pages/library/**", "@/pages/viewer", "@/pages/viewer/**", "@/pages/export", "@/pages/export/**", "@/pages/tools", "@/pages/tools/**", "@/pages/not-found", "@/pages/not-found/**"], "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로" }] }] } },
+    { "files": ["src/pages/tools/**"], "rules": { "no-restricted-imports": ["error", { "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }, { "group": ["@/pages/library", "@/pages/library/**", "@/pages/viewer", "@/pages/viewer/**", "@/pages/export", "@/pages/export/**", "@/pages/takeoff", "@/pages/takeoff/**", "@/pages/not-found", "@/pages/not-found/**"], "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로" }] }] } },
+    { "files": ["src/pages/not-found/**"], "rules": { "no-restricted-imports": ["error", { "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }, { "group": ["@/pages/library", "@/pages/library/**", "@/pages/viewer", "@/pages/viewer/**", "@/pages/export", "@/pages/export/**", "@/pages/takeoff", "@/pages/takeoff/**", "@/pages/tools", "@/pages/tools/**"], "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로" }] }] } },
     { "files": ["src/components/ui/**"], "rules": { "eqeqeq": ["error", "always", { "null": "ignore" }], "max-lines": "off", "react/only-export-components": "off", "react/no-object-type-as-default-prop": "off", "no-restricted-imports": ["error", { "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }, { "group": ["@/pages/**", "@/components/common/**"], "message": "ui 조각은 페이지와 common을 import하지 않음" }] }] } },
     { "files": ["src/components/common/**"], "rules": { "no-restricted-imports": ["error", { "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }, { "group": ["@/pages/**"], "message": "공용 조각은 페이지를 import하지 않음" }] }] } },
     { "files": ["src/engine/**", "src/services/**", "src/queries/**", "src/hooks/**", "src/utils/**", "src/constants/**", "src/types/**"], "rules": { "no-restricted-imports": ["error", { "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }, { "group": ["@/components/**", "@/pages/**"], "message": "화면 조각을 거꾸로 import하지 않음" }] }] } },

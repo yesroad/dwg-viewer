@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { openFixture, readScreen } from './screen.ts'
+import { openFixture, readScreen, switchLayout } from './screen.ts'
 
 const DRAG = { x: 60, y: 40 }
 
@@ -12,10 +12,7 @@ async function dragMouse(page: Page) {
 
 test('왼쪽 버튼으로 끌면 배치를 바꾼 뒤에도 도면이 움직인다', async ({ page }) => {
   await openFixture(page, 'paper.dxf')
-  await expect(page.getByText('도면을 열었어요')).toBeVisible()
-  await page.getByRole('button', { name: '배치 전환' }).click()
-  await page.getByRole('button', { name: '모형' }).click()
-  await expect(page.getByText(/배치 \d/)).toBeVisible()
+  await switchLayout(page, '모형')
 
   const before = await readScreen(page)
   await dragMouse(page)
@@ -26,8 +23,7 @@ test('왼쪽 버튼으로 끌면 배치를 바꾼 뒤에도 도면이 움직인�
 
 test('측정 중에 끌면 도면만 움직이고 점은 눌렀을 때만 찍힌다', async ({ page }) => {
   await openFixture(page, 'basic.dxf')
-  await expect(page.getByText('도면을 열었어요')).toBeVisible()
-  const measureButton = page.getByRole('button', { name: '거리 측정' })
+  const measureButton = page.getByRole('button', { name: '측정' })
   await measureButton.click()
   await expect(measureButton).toBeDisabled()
 
@@ -55,7 +51,6 @@ test.describe('휴대폰', () => {
 
   test('누르고 있다가 끌어도 도면이 움직인다', async ({ page }) => {
     await openFixture(page, 'basic.dxf')
-    await expect(page.getByText('도면을 열었어요')).toBeVisible()
     const before = await readScreen(page)
 
     const touch = await createTouch(page)
@@ -73,7 +68,6 @@ test.describe('휴대폰', () => {
 
   test('두 손가락을 절반으로 오므리면 도면도 절반으로 줄어든다', async ({ page }) => {
     await openFixture(page, 'basic.dxf')
-    await expect(page.getByText('도면을 열었어요')).toBeVisible()
     const before = await readScreen(page)
 
     const touch = await createTouch(page)

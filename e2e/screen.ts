@@ -1,8 +1,19 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { openFiles } from './library.ts'
+
+export async function waitForDrawing(page: Page) {
+  await expect(page.getByText('도면을 열었어요')).toBeVisible()
+}
 
 export async function openFixture(page: Page, fileName: string) {
-  await page.goto('/spike')
-  await page.getByLabel('파일 열기').setInputFiles(`src/test/fixtures/${fileName}`)
+  await page.goto('/')
+  await openFiles(page, fileName)
+  await waitForDrawing(page)
+}
+
+export async function switchLayout(page: Page, name: string) {
+  await page.getByRole('button', { name, exact: true }).click()
+  await expect(page.getByText('배치를 바꾸는 중이에요')).toHaveCount(0)
 }
 
 // 시험 도면의 선은 빨간색, 문자는 노란색, 그러데이션은 회색에서 흰색. 가장자리 처리로 색이 옅어져 값 대신 비율로 구분

@@ -1,14 +1,14 @@
 import { useState } from 'react'
+import { measureDistance } from '@/engine/measure'
 
 export function useMeasure() {
   const [isMeasuring, setIsMeasuring] = useState(false)
 
-  const measureDistance = async () => {
-    const measure = await import('@/engine/measure')
+  const startMeasuring = async () => {
     setIsMeasuring(true)
-    await measure.measureDistance()
+    await measureDistance()
     setIsMeasuring(false)
   }
 
-  return { isMeasuring, measureDistance }
+  return { isMeasuring, startMeasuring }
 }

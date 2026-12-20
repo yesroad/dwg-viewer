@@ -4,12 +4,17 @@ type Props<T extends string> = {
   label: string
   segments: readonly Segment<T>[]
   value: T
+  isDisabled?: boolean
   onChange: (id: T) => void
 }
 
-export function Segments<T extends string>({ label, segments, value, onChange }: Props<T>) {
+export function Segments<T extends string>({ label, segments, value, isDisabled, onChange }: Props<T>) {
   return (
-    <fieldset aria-label={label} className="inline-flex gap-1 rounded-control bg-muted p-1">
+    <fieldset
+      aria-label={label}
+      disabled={isDisabled}
+      className="inline-flex gap-1 rounded-control bg-muted p-1 disabled:opacity-50"
+    >
       {segments.map((segment) => (
         <button
           key={segment.id}

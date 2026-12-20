@@ -10,7 +10,7 @@ import type { Folder } from '@/types/folder'
 import { describeAddResult } from '@/utils/addResult'
 import { isDrawingFile } from '@/utils/drawingFile'
 import { getPathText } from '@/utils/folderTree'
-import { toDrawingAddress } from './address'
+import { toDrawingLink } from './address'
 
 type Options = {
   drawings: Drawing[]
@@ -58,7 +58,8 @@ export function useOpenFiles({ drawings, folders, folderId, onOpenFailure }: Opt
         toast.add({ title: '이미 목록에 있는 도면이에요', description })
       }
     }
-    void navigate(toDrawingAddress(drawing.hash, folderId))
+    const { to, state } = toDrawingLink(drawing.hash, folderId)
+    void navigate(to, { state })
   }
 
   const addAll = async (files: File[], targetId: string | null) => {

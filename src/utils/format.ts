@@ -15,3 +15,9 @@ export function formatDate(time: string): string {
     .map((part) => String(part).padStart(2, '0'))
     .join('-')
 }
+
+// 0을 더하는 것은 아주 작은 음수를 반올림하면 "-0.0"으로 나오기 때문
+export function formatCoordinate(value: number): string {
+  const rounded = Math.round(value * 10) / 10 + 0
+  return rounded.toLocaleString('ko-KR', { minimumFractionDigits: 1 })
+}
