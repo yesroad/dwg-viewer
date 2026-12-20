@@ -342,7 +342,7 @@
           "dependsOn": [
             "emulator-check"
           ],
-          "status": "todo",
+          "status": "done",
           "spec": [
             "docs/spec/screens.md",
             "docs/spec/mockup.html",
@@ -353,7 +353,7 @@
             {
               "id": "shell-layout",
               "title": "휴대폰 2단 구조와 PC 작업 공간",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "주 메뉴 2개(도면, 도구): 휴대폰은 아래 탭, PC는 왼쪽 목록 위의 전환",
                 "1024px에서 배치 전환, 1280px부터 오른쪽 패널 고정",
@@ -364,7 +364,7 @@
             {
               "id": "shell-ui",
               "title": "겹쳐 뜨는 부품",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "`components/ui/`에 dialog, alert-dialog, drawer, popover, dropdown-menu, toast, button",
                 "크기, 모서리, 포커스 표시, 확인 창의 버튼 배치를 시안과 `docs/spec/screens.md`의 디자인 값에 맞춤",
@@ -375,7 +375,7 @@
             {
               "id": "shell-common",
               "title": "공용 조각",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "`components/common/`: AppLayout, Sheet(휴대폰은 아래 시트, PC는 누른 자리 메뉴나 옆 패널), ConfirmDialog, ListRow, Tabs",
                 "밑줄 입력 칸, 회색 띠 전환, 밑줄 탭은 직접 만듦",
@@ -688,6 +688,7 @@
               "checks": [
                 "흑백으로 캡처해 인쇄 전용 영역에 넣고 브라우저 인쇄 창을 엶. PC는 Ctrl+P",
                 "인쇄 미리보기에 도면만 흰 바탕에 검정 선으로 나옴",
+                "도면 둘레의 빈 여백을 잘라 종이에 크게 나옴. 확대해 둔 상태면 보이는 부분만 나옴",
                 "휴대폰에서도 종이 한 장으로 나옴",
                 "캡처가 끝나면 보던 배경으로 돌아옴"
               ]

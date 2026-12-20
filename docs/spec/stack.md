@@ -107,6 +107,8 @@
 - 초기화가 넣는 `lucide-react`, Geist 폰트, `src/lib/utils.ts`는 지우고, `components.json`의 `lib`와 `utils` 별칭은 `src/utils/` 쪽으로 바꿈. 생성 파일은 `cn`을 패키지에서 직접 import
 - CSS의 `@custom-variant dark (&:is(.dark *));` 줄은 남김. 지우면 생성 파일의 `dark:` 클래스가 기기 설정에 따라 켜짐. 앱은 어두운 모드를 두지 않음
 - 모서리는 shadcn이 넣는 눈금(`--radius-*`)을 빼고 Tailwind 기본 눈금을 씀(8, 12, 16px)
+- 크기 값(글자, 버튼, 행, 막대, 모서리)은 `src/index.css`의 `@theme` 한 곳에 휴대폰 값으로 두고, 마우스로 쓰는 넓은 화면(`dense`)에서 PC 값으로 바꿈. 배치는 `lg:`, 크기는 `dense:`로 나눔
+- 글자 크기는 Tailwind의 이름(`text-xs`, `text-sm` 등)에 시안의 값을 넣음. `text-title`처럼 이름을 새로 지으면 `cn`이 글자색으로 보고 지움
 - 생성 파일의 크기(버튼 높이 등), 포커스 표시, 배치(확인 창의 버튼이 위아래로 쌓임)는 shadcn 기본값이므로 `docs/spec/screens.md`의 디자인 값으로 고침
 - `AlertDialogAction`은 창을 저절로 닫지 않음. 누른 뒤 직접 닫음
 - 시트를 쓰는 화면은 `body { position: relative }`를 둠(아이폰 사파리의 화면 고정)

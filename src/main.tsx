@@ -1,4 +1,5 @@
 import { StrictMode } from 'react'
+import { IconContext } from '@phosphor-icons/react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router/dom'
 import { toast, Toaster } from '@/components/ui/toast'
@@ -9,8 +10,10 @@ import './index.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <RouterProvider router={router} />
-    <Toaster timeout={TOAST_TIMEOUT_MS} />
+    <IconContext value={{ size: '1em', weight: 'bold', 'aria-hidden': true }}>
+      <RouterProvider router={router} />
+      <Toaster timeout={TOAST_TIMEOUT_MS} />
+    </IconContext>
   </StrictMode>,
 )
 

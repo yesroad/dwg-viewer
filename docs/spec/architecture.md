@@ -6,7 +6,7 @@
 
 ```
 src/
-  main.tsx  router.tsx  index.css(색과 크기 값. 이름은 shadcn의 것, 값은 시안의 것)
+  main.tsx  router.tsx  index.css(색과 크기 값. 이름은 shadcn과 Tailwind의 것, 값은 시안의 것)
   assets/fonts/    화면 폰트 파일과 라이선스
   pages/           주소마다의 화면. 영역별 폴더이고, 폴더의 index.tsx가 그 페이지
     library/       도면 목록과 폴더
@@ -28,7 +28,8 @@ src/
   components/      여러 페이지가 쓰는 것만
     ui/            shadcn으로 추가한 겹침 부품과 버튼. 모양만 시안에 맞게 고침
                    alert-dialog.tsx  dialog.tsx  drawer.tsx  dropdown-menu.tsx  popover.tsx  toast.tsx  button.tsx
-    common/        여러 페이지가 쓰는 화면 조각: AppLayout/ Sheet/(휴대폰은 아래 시트, PC는 누른 자리 메뉴나 옆 패널) ConfirmDialog/ ListRow/ Tabs/ Help/(화면 도움말, 낱말 설명)
+    common/        여러 페이지가 쓰는 화면 조각: AppLayout/(왼쪽 목록과 본문의 틀. 목록 자리에 넣을 화면은 router.tsx가 넘김) Sheet/(휴대폰은 아래 시트, PC는 누른 자리 메뉴나 옆 패널)
+                   ConfirmDialog/ ListRow/ Tabs/(밑줄 탭) Segments/(회색 띠 전환) TextField/(밑줄 입력 칸) Help/(화면 도움말, 낱말 설명)
   engine/          엔진 초기화, 조작 함수, 상태 구독, 도면 자료 읽기(레이어, 문자, 블록, 선). React를 import하지 않음
   services/        화면 밖과 주고받는 일
     storage/         db.ts(IndexedDB 연결과 구조 버전)  drawing.ts  folder.ts  annotation.ts  setting.ts
@@ -42,10 +43,10 @@ src/
     folderTree.ts(경로, 안의 개수, 옮길 수 있는 위치, 이름 검사)
     backupFormat.ts(백업 형식 검사, 가져올 때 합치는 계획 세우기)
     takeoff/         blockCount.ts  lengthArea.ts  coords.ts  toCsv.ts
-  constants/       routes.ts  unit.ts  storage.ts  query.ts  limits.ts  help.ts(도움말 주제와 낱말 설명 문구)  dwgFormat.ts(형식과 AutoCAD 연도 표)
+  constants/       routes.ts  media.ts(배치가 바뀌는 폭)  unit.ts  storage.ts  query.ts  limits.ts  help.ts(도움말 주제와 낱말 설명 문구)  dwgFormat.ts(형식과 AutoCAD 연도 표)
   types/           drawing.ts  folder.ts  engine.ts  takeoff.ts
   providers/       queryProvider.tsx
-  test/            setup.ts  fixtures/(직접 만든 작은 DXF)
+  test/            setup.ts  screenWidth.ts(테스트에서 화면 폭 바꾸기)  fixtures/(직접 만든 작은 DXF)
 public/
   cad-data/fonts/  도면 폰트(noto-sans-kr.woff)와 fonts.json
   workers/         엔진의 워커 둘과 wasm. 스크립트로 복사

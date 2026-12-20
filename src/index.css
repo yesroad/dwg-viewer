@@ -6,6 +6,13 @@
 /* 생성 파일의 dark: 클래스가 기기의 어두운 모드에서 저절로 켜지는 것 방지. 앱은 밝은 화면 하나 */
 @custom-variant dark (&:is(.dark *));
 
+/* 마우스로 쓰는 넓은 화면의 작은 크기. 배치는 lg로 나눔. 넓은 터치 화면은 배치만 PC이고 크기는 휴대폰 값 */
+@custom-variant dense {
+  @media (min-width: 1024px) and (pointer: fine) {
+    @slot;
+  }
+}
+
 @font-face {
   font-family: 'Pretendard Variable';
   font-weight: 45 920;
@@ -38,6 +45,46 @@
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-canvas: var(--canvas);
+}
+
+/* 크기는 휴대폰 값. PC 값은 아래 dense. 글자 크기는 이름을 새로 지으면 cn이 글자색으로 보고 지워서 Tailwind의 이름 사용 */
+@theme {
+  --text-*: initial;
+  --text-2xs: 12px;
+  --text-xs: 13px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-2xl: 24px;
+  --text-3xl: 28px;
+  --spacing-gutter: 20px;
+  --spacing-control: 44px;
+  --spacing-button: 52px;
+  --spacing-segment: 44px;
+  --spacing-row: 60px;
+  --spacing-bar: 56px;
+  --radius-control: 12px;
+  --radius-overlay: 16px;
+}
+
+:root {
+  @variant dense {
+    --text-2xs: 11px;
+    --text-xs: 12px;
+    --text-sm: 13px;
+    --text-base: 13px;
+    --text-lg: 15px;
+    --text-2xl: 15px;
+    --text-3xl: 22px;
+    --spacing-gutter: 16px;
+    --spacing-control: 32px;
+    --spacing-button: 36px;
+    --spacing-segment: 28px;
+    --spacing-row: 40px;
+    --spacing-bar: 48px;
+    --radius-control: 8px;
+    --radius-overlay: 12px;
+  }
 }
 
 :root {
@@ -73,19 +120,23 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-base text-foreground antialiased;
     /* 아이폰 사파리에서 시트의 어두운 바탕이 화면 전체를 덮는 조건 */
     position: relative;
-    font-size: 16px;
     line-height: 1.6;
-
-    @media (min-width: 1024px) {
-      font-size: 13px;
-    }
   }
 
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 }
