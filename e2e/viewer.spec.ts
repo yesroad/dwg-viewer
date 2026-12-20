@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { addFolder, enterFolder, openFiles } from './library.ts'
-import { openFixture, readScreen, switchLayout, waitForDrawing } from './screen.ts'
+import { getBox, openFixture, readScreen, switchLayout, waitForDrawing } from './screen.ts'
 
 const LARGE_BYTES = 8 * 1024 * 1024
 
@@ -12,12 +12,6 @@ async function readDarkest(page: Page, png: Buffer) {
     context.drawImage(image, 0, 0)
     return Math.min(...context.getImageData(0, 0, image.width, image.height).data)
   }, png.toString('base64'))
-}
-
-async function getBox(page: Page, selector: string) {
-  const box = await page.locator(selector).locator('visible=true').first().boundingBox()
-  if (!box) throw new Error(`화면에 없는 요소: ${selector}`)
-  return { ...box, right: box.x + box.width, bottom: box.y + box.height }
 }
 
 test('F를 누르면 전체 보기로 돌아온다', async ({ page }) => {

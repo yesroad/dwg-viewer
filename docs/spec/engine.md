@@ -148,7 +148,7 @@ await docManager.curView.waitUntilIdle(600_000)
 | 배치 목록 | `db.objects.layout.newIterator()` |
 | 배치 전환 | `acdbHostApplicationServices().layoutManager.setCurrentLayoutBtrId(id)` → 다시 그리기 → 전체 보기 |
 | 다시 그리기 | 도형의 `geometry.dispose()` → `curView.clearForRegen()` → `await curDocument.database.regen()` → `curView.waitUntilIdle()` → 선 재질의 배율 잇기 |
-| 전체 보기 | `curView.zoomToFitDrawing()` |
+| 전체 보기 | `curView.zoomTo(범위)`. 범위는 `curView.getDrawingExtents()`에 지금 배치에 있는 문자의 범위를 더한 값 |
 | 영역으로 이동 | `curView.zoomTo(new AcGeBox2d(...), margin)` |
 | 화면 좌표 | `curView.worldToScreen(p)` |
 | 배경 | 시스템 변수 `MODELBKCOLOR`(모형), `PAPERBKCOLOR`(배치)를 바꿈 → 다시 그리기. 이름은 `layoutBackgroundSysVar`, 값은 `layoutBackgroundColorFromRgb` |
@@ -161,6 +161,7 @@ await docManager.curView.waitUntilIdle(600_000)
 - 배치를 바꾼 뒤에는 반드시 다시 그림. 배치는 흰 바탕, 모형은 검정 바탕이라 바꿀 때 배경색이 달라지는데, 트루타입 방식 폰트(도면 폰트)로 그린 흰색 문자는 다시 그려야 색이 맞춰짐. 빼면 배치로 열린 도면을 모형으로 바꿨을 때 문자가 검정 바탕에 검정으로 남아 안 보임
 - 배경을 바꾼 뒤에도 다시 그림. 빼면 흰 배경에서 흰색 문자가 안 보임
 - 배경을 `curView.backgroundColor`로 바꾸지 않음. 배치를 바꿀 때마다 엔진이 시스템 변수의 값으로 되돌림. 변수는 도면이 아니라 앱 전체의 값이라 다음 도면에도 이어지고, 새로고침하면 처음 값(모형 검정, 배치 흰색)으로 돌아감
+- 전체 보기에 엔진의 `zoomToFitDrawing()`을 쓰지 않음. 엔진이 세는 범위에는 문자가 빠져 있어, 문자만 있는 배치가 빈 화면으로 나오고 선 밖에 있는 문자가 잘림. 이미지로 저장할 범위도 문자를 더한 값을 씀. 꺼진 레이어의 문자와, 배치의 뷰포트로 비쳐 보이는 모형의 문자는 뺌
 - 흑백인 채로 다시 그렸으면 흑백을 껐다 다시 켬. 엔진이 새로 그린 선에는 흑백을 적용하지 않음. 도면을 닫을 때는 흑백을 끔
 - 선 재질의 배율 잇기는 흑백을 입힌 뒤에 함. 흑백을 입힐 때 엔진이 여러 번 놓은 블록의 재질을 복사하면서 배율이 다시 끊김
 - 도면 영역의 높이가 소수인 화면에서는 마지막 줄에 영역 자신의 바탕색이 비침. 도면의 바탕색과 맞춰 두지 않으면 흰 도면 아래에 어두운 줄이 보임

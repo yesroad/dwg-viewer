@@ -82,6 +82,5 @@ export async function openDrawing({ container, format, content, signal }: OpenOp
   signal.throwIfAborted()
   startLayers()
   // 배치로 열리는 도면은 엔진이 저장된 범위를 보여 줄 때가 있어, 시작 화면을 전체 보기로 맞춤
-  await fitDrawing()
-  signal.throwIfAborted()
+  fitDrawing()
 }

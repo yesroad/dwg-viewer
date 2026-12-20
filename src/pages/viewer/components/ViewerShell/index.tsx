@@ -43,7 +43,7 @@ export function ViewerShell({ name, bars, canvasClassName = 'bg-canvas', childre
           </Button>
           <h1 className="min-w-0 flex-1 truncate text-lg leading-(--spacing-bar) font-bold">{name}</h1>
           {bars && (
-            <div className="order-last h-15 basis-full sideways:order-none sideways:h-auto sideways:max-w-1/2 sideways:basis-auto">
+            <div className="order-last h-15 min-w-0 basis-full sideways:order-none sideways:h-auto sideways:max-w-1/2 sideways:basis-auto">
               {bars.layoutTabs}
             </div>
           )}

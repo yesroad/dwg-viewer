@@ -1,6 +1,6 @@
 import { AcApDocManager } from '@mlightcad/cad-simple-viewer'
 import { THUMBNAIL_WIDTH } from '@/constants/limits'
-import { waitUntilDrawn } from './view'
+import { getDrawingExtents, waitUntilDrawn } from './view'
 
 // 도면 영역의 왼쪽 위를 원점으로 본 범위(px). 화면에 안 보이는 곳까지 넓게 잡아도 됨
 type Region = { x: number; y: number; width: number; height: number }
@@ -65,7 +65,7 @@ function getViewRegion(): Region {
 
 function getDrawingRegion(): Region | undefined {
   const { curView } = AcApDocManager.instance
-  const extents = curView.getDrawingExtents()
+  const extents = getDrawingExtents()
   if (!extents) return undefined
 
   const from = curView.worldToScreen({ x: extents.min.x, y: extents.max.y })

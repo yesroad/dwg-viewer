@@ -763,6 +763,32 @@ Standard
 100
 AcDbText
   0
+TEXT
+  5
+5C
+330
+1F
+100
+AcDbEntity
+  8
+0
+100
+AcDbText
+ 10
+3750.0
+ 20
+1000.0
+ 30
+0.0
+ 40
+200.0
+  1
+모형 기본색 문자
+  7
+굴림
+100
+AcDbText
+  0
 MTEXT
   5
 5B

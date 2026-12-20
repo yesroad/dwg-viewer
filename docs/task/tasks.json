@@ -543,7 +543,7 @@
           "dependsOn": [
             "viewer"
           ],
-          "status": "todo",
+          "status": "done",
           "spec": [
             "docs/spec/screens.md",
             "docs/spec/engine.md"
@@ -552,7 +552,7 @@
             {
               "id": "layouts-switch",
               "title": "배치 전환과 배경",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "배치 전환: 휴대폰은 위 막대 아래의 줄, PC는 아래 탭",
                 "양방향 전환 뒤 다시 그리기와 전체 보기",
