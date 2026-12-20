@@ -17,7 +17,7 @@
 
 ## 배포
 
-- 시점: 만들 것을 다 만든 뒤(작업 `deploy`). 실제 휴대폰 확인은 배포한 주소에서 함(작업 `device-check`)
+- 시점: 1단계 확인이 끝나면 처음 배포하고(작업 `deploy`), 그 뒤로는 단계가 끝날 때마다 다시 배포함. 실제 휴대폰 확인은 배포한 주소에서 짧게 함(작업 `device-check`)
 - Vercel에 정적 파일만 올림. 명령 도구로 직접 배포함
 - 명령: `vercel link` → `vercel build --prod` → `vercel deploy --prebuilt --prod`. 이 컴퓨터에서 빌드한 결과만 올라가고 소스는 올라가지 않음. `vercel link`가 저장소를 연결할지 물으면 하지 않음을 고름
 - 설정은 맨 위의 `vercel.json`. 화면 주소는 모두 `index.html`로 답하고, `assets/`, `workers/`, `cad-data/`에 없는 파일은 404로 답함. 화면으로 답하면 서비스 워커가 그 내용을 파일로 잘못 캐시함

@@ -16,8 +16,8 @@
 | 화면 폰트 | Pretendard 가변 폰트 | 버튼, 목록, 표 같은 화면 글자 |
 | 도면 폰트 | Noto Sans KR | 엔진이 도면 속 글자를 그릴 때 |
 | 저장 | IndexedDB(`idb`) | 파일 사본, 폴더, 썸네일, 마크업, 설정 |
-| ZIP | `fflate` | 일괄 내보내기와 백업 |
-| 엑셀 | `write-excel-file` | 수량산출을 진행할 때 추가 |
+| ZIP | `fflate` | 도곽별 이미지 묶음과 백업 |
+| PDF 보기 | PDF.js(`pdfjs-dist`) | PDF 열어 보기. 설정값을 켠 빌드에만 들어감 |
 | PWA | `vite-plugin-pwa` | 오프라인 캐시, 설치 정보 |
 | 테스트 | Vitest, Testing Library, jsdom, `fake-indexeddb`, Playwright | 순수 함수 단위 테스트, 화면 조각 테스트(jsdom이 브라우저를 대신함), 저장소 테스트(`fake-indexeddb`가 IndexedDB를 대신함), 도면을 여는 화면 흐름 테스트 |
 | 린트 | oxlint, Prettier | 폴더 경계 규칙을 린트로 강제 |
@@ -27,7 +27,7 @@
 뼈대는 `pnpm create vite`의 React + TypeScript 템플릿으로 만듦. 템플릿의 린트 설정은 쓰지 않고 `docs/spec/architecture.md`의 oxlint 설정을 씀.
 
 쓰지 않는 것
-- Next.js와 서버 렌더링, 서버 함수. 서버 DB는 5단계를 시작하기 전까지 없음
+- Next.js와 서버 렌더링, 서버 함수, 서버 DB
 - 전역 스토어
 - shadcn의 입력 칸, 드롭다운, 탭, 전환. 이 넷은 직접 만듦(밑줄 입력 칸, 회색 띠 전환). 드롭다운은 기기의 기본 선택 창을 씀
 - 버튼은 shadcn이 함께 넣는 파일 하나를 시안 모양으로 고쳐 앱 전체에서 씀
@@ -51,7 +51,7 @@
 
 - 직접 import하는 것은 다섯(뷰어, `data-model`, `libredwg-converter`, PDF 플러그인, `three-renderer`). 나머지는 함께 설치되는 것
 - 마지막 셋은 `data-model`이 범위로 요구하므로 `pnpm-workspace.yaml`의 `overrides`로 고정
-- 엔진 부품은 한 묶음으로 올림. 올릴 때마다 확인하는 것: 한글 표시, PDF 숫자 자간, DXF 다시 열기, 바탕색이 다른 DWG를 이어 열었을 때의 문자색(모형 다음에 배치, 배치를 오간 뒤에 모형. DXF로는 드러나지 않음), 확대했을 때의 점선과 중심선, 저장한 이미지에 든 뷰포트 속 내용, 8MB 도면에서 배치를 여러 번 오가거나 이어서 다른 도면을 열 때 시간이 늘지 않는지
+- 엔진 부품은 한 묶음으로 올림. 올릴 때마다 확인하는 것: 한글 표시, PDF 숫자 자간, DXF 열기, 바탕색이 다른 DWG를 이어 열었을 때의 문자색(모형 다음에 배치, 배치를 오간 뒤에 모형. DXF로는 드러나지 않음), 확대했을 때의 점선과 중심선, 저장한 이미지에 든 뷰포트 속 내용, 8MB 도면에서 배치를 여러 번 오가거나 이어서 다른 도면을 열 때 시간이 늘지 않는지
 
 아래 조합으로 빌드와 실행이 됨. 새로 설치할 때의 기준.
 
@@ -87,7 +87,7 @@
 
 - Node 26(`.nvmrc`), pnpm 11(`package.json`의 `packageManager`)
 - 정확히 고정하는 것은 엔진 부품뿐. 그 밖의 부품은 잠금 파일로 맞춤
-- 위 표에 버전이 없는 부품(`fflate`)은 설치할 때의 최신을 쓰고, 설치한 버전을 이 표에 더함
+- 위 표에 버전이 없는 부품(`fflate`, `pdfjs-dist`)은 설치할 때의 최신을 쓰고, 설치한 버전을 이 표에 더함
 - TypeScript 7은 `baseUrl` 옵션이 없음. `@/` 별칭은 `paths`만 적음
 - Playwright는 브라우저를 따로 받지 않고 컴퓨터에 설치된 크롬으로 돌림
 - 서비스 워커를 켜는 코드가 찾는 `workbox-window`는 `vite-plugin-pwa`와 함께 설치되는 것. `package.json`에 넣지 않고 `pnpm-workspace.yaml`의 `publicHoistPattern`으로 맨 위에서 보이게 함
@@ -96,7 +96,7 @@
 ## 용량 기준
 
 - 첫 화면은 엔진 없이 뜸. 엔진은 도면을 열 때 따로 불러옴
-- PDF 플러그인, 백업 코드, 엑셀 부품은 쓸 때만 불러옴
+- PDF 플러그인과 백업 코드는 쓸 때만 불러옴
 - 참고 값(같은 조합의 시험 빌드에서 잰 압축 크기): 첫 화면 스크립트 약 80KB, 겹쳐 뜨는 부품 여섯 종류를 더하면 약 166KB, 엔진 약 1.4MB. 실제 값은 작업 `setup`에서 다시 재서 `docs/plan/check-results.md`에 적음
 
 ## shadcn 설정
@@ -147,7 +147,6 @@
 - 첫 방문에서는 파일을 받는 동안 기기 기본 글꼴로 보였다가 바뀜. 폰트가 없으면 시스템 폰트
 - 영문 폰트를 따로 싣지 않음. 영문과 숫자는 Pretendard 안의 것을 씀
 - 비교하는 숫자는 `tabular-nums`로 고정폭
-- 글자 폭이 같아야 하는 곳(좌표 → 스크립트의 결과)은 기기의 고정폭 글꼴
 - Pretendard에 없는 글자(⌀, ∅, µ, 한자 대부분)는 기기 기본 글꼴로 보임
 - 라이선스: OFL 1.1. 전문을 함께 실음(`docs/spec/deploy.md`)
 

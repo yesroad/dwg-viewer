@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CAD 유틸 목업</title>
+<title>도면 뷰어 목업</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/bold/style.css">
@@ -55,7 +55,6 @@
   .note { @apply max-w-[600px] px-5 py-2 text-[13px] text-sub lg:px-4 lg:text-[12px]; }
   .group-title { @apply px-5 pt-5 pb-1 text-[13px] font-semibold text-sub lg:px-4 lg:pt-4 lg:text-[12px]; }
   .field-label { @apply block text-[13px] font-medium text-sub lg:text-[12px]; }
-  .num { @apply text-right tabular-nums; }
   .chip { @apply inline-flex h-6 shrink-0 items-center rounded-full bg-fill px-2 text-[12px] font-medium whitespace-nowrap text-sub tabular-nums lg:h-5 lg:text-[11px]; }
   .kbd { @apply inline-flex h-5 min-w-5 items-center justify-center rounded border border-line bg-fill px-1 text-[11px] font-medium text-sub; }
 
@@ -64,8 +63,6 @@
   .topbar h1 { @apply min-w-0 flex-1 truncate text-[18px] font-bold lg:px-1 lg:text-[15px] lg:font-semibold; }
   .tabs { @apply flex shrink-0 border-b border-line px-5 lg:px-4; }
   .tabs > button { @apply h-11 flex-1 cursor-pointer border-b-2 border-transparent text-[14px] font-medium whitespace-nowrap text-sub hover:text-ink aria-selected:border-accent aria-selected:font-semibold aria-selected:text-ink lg:h-9 lg:flex-none lg:px-3 lg:text-[13px]; }
-  .cta-bar { @apply shrink-0 border-t border-line bg-white px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:px-4 lg:py-2; }
-  .cta-bar > div { @apply mx-auto flex w-full gap-2 lg:justify-end; }
 
   /* 버튼: 바탕색으로 구분. 주 버튼 52/36px, 작은 버튼과 아이콘 버튼 44/32px. 누르면 한 단계 진해짐 */
   .cta { @apply inline-flex h-13 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-accent px-5 text-[16px] font-semibold whitespace-nowrap text-white transition-colors lg:h-9 lg:w-auto lg:min-w-24 lg:rounded-lg lg:px-4 lg:text-[13px]; }
@@ -79,8 +76,7 @@
   .text-btn { @apply inline-flex h-11 cursor-pointer items-center justify-center px-3 text-[14px] font-medium whitespace-nowrap text-sub hover:text-ink active:text-ink lg:h-8 lg:px-2 lg:text-[13px]; }
   .icon-btn { @apply grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl text-[22px] transition-colors hover:bg-fill active:bg-fill lg:size-8 lg:rounded-lg lg:text-[18px]; }
 
-  /* 전환(도면/도구, 모형/배치): 회색 띠 안에서 켜진 칸만 흰색. 도구: 지금 쓰는 것은 옅은 강조색 바탕에 강조색 아이콘, 글자는 대비를 위해 ink 유지 */
-  .tab { @apply flex min-h-14 flex-1 cursor-pointer flex-col items-center justify-center gap-1 text-[12px] font-semibold text-sub aria-[current=page]:text-ink lg:min-h-8 lg:flex-row lg:gap-2 lg:rounded-md lg:text-[13px] lg:hover:text-ink lg:aria-[current=page]:bg-white lg:aria-[current=page]:shadow-sm; }
+  /* 전환(모형/배치, 범위): 회색 띠 안에서 켜진 칸만 흰색. 도구: 지금 쓰는 것은 옅은 강조색 바탕에 강조색 아이콘, 글자는 대비를 위해 ink 유지 */
   .segs { @apply inline-flex gap-1 rounded-xl bg-fill p-1 lg:rounded-lg; }
   .seg { @apply h-11 shrink-0 cursor-pointer rounded-lg px-4 text-[14px] font-medium whitespace-nowrap text-sub hover:text-ink aria-pressed:bg-white aria-pressed:font-semibold aria-pressed:text-ink aria-pressed:shadow-sm lg:h-7 lg:rounded-md lg:px-3 lg:text-[13px]; }
   .tool { @apply m-1 flex min-h-12 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl text-[12px] font-medium text-ink active:bg-fill aria-pressed:bg-accent/10 aria-pressed:font-semibold; }
@@ -96,7 +92,6 @@
   .row-sub { @apply block truncate text-[13px] text-sub lg:text-[12px]; }
   .caret { @apply shrink-0 text-[16px] text-sub lg:text-[12px]; }
   .ico { @apply grid size-10 shrink-0 place-items-center rounded-xl bg-fill text-[20px] text-ink lg:size-7 lg:rounded-lg lg:text-[15px]; }
-  .ico-warn { @apply bg-warn/10 text-warn; }
   .thumb { @apply h-12 w-18 shrink-0 rounded-xl bg-canvas lg:h-8 lg:w-11 lg:rounded-lg; }
   .menu-item { @apply flex min-h-12 w-full cursor-pointer items-center gap-2 px-5 text-left font-medium hover:bg-fill active:bg-fill; }
   /* 도움말: 화면마다 아이콘과 한 줄 설명 몇 개. 설명은 줄바꿈 허용 */
@@ -111,10 +106,6 @@
   .search > input { @apply h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-sub; }
   .sel { @apply h-11 max-w-44 cursor-pointer appearance-none bg-transparent text-right text-[14px] text-sub lg:h-8 lg:text-[13px]; }
 
-  /* 표: 휴대폰 44px, PC 32px. 구분선 있음 */
-  .th { @apply h-9 border-b border-line px-2 text-left text-[13px] font-medium whitespace-nowrap text-sub first:pl-5 last:pr-5 lg:h-8 lg:text-[12px] lg:first:pl-4 lg:last:pr-4; }
-  .td { @apply h-11 border-b border-line px-2 py-1 text-[14px] first:pl-5 last:pr-5 lg:h-8 lg:py-0 lg:text-[13px] lg:first:pl-4 lg:last:pr-4; }
-
   /* 시트와 다이얼로그. 그림자는 떠 있는 것(메뉴, 도면 위 값 표시, 토스트)과 전환의 켜진 칸에만 */
   .sheet { @apply m-0 mt-auto max-h-[88dvh] w-full max-w-none flex-col rounded-t-2xl bg-white p-0 text-ink open:flex lg:mt-0 lg:ml-auto lg:h-dvh lg:max-h-none lg:w-80 lg:rounded-none lg:border-l lg:border-line; }
   .grabber { @apply mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-line lg:hidden; }
@@ -126,19 +117,17 @@
   .v-pill { @apply pointer-events-auto inline-flex h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-[14px] font-medium whitespace-nowrap text-ink shadow-md lg:h-8 lg:px-3 lg:text-[13px]; }
 }
 /* 폭을 꽉 채우는 행과 막대의 버튼은 바깥 테두리가 화면 끝이나 스크롤 영역에서 잘려 안쪽에 표시 */
-.row:focus-visible, .menu-item:focus-visible, .tab:focus-visible, .tool:focus-visible, .seg:focus-visible, .tabs > button:focus-visible { outline-offset: -2px; }
+.row:focus-visible, .menu-item:focus-visible, .tool:focus-visible, .seg:focus-visible, .tabs > button:focus-visible { outline-offset: -2px; }
 /* 행에 올리거나 고르면 행이 회색이 되므로 아이콘 바탕은 한 단계 더 진하게 */
 @media (hover: hover) {
-  .row:not(.row-static):hover > .ico:not(.ico-warn) { background-color: var(--color-line); }
+  .row:not(.row-static):hover > .ico { background-color: var(--color-line); }
 }
-.row:active > .ico:not(.ico-warn) { background-color: var(--color-line); }
+.row:active > .ico { background-color: var(--color-line); }
 @media (min-width: 1024px) {
-  .row[aria-current="true"] > .ico:not(.ico-warn) { background-color: var(--color-line); }
+  .row[aria-current="true"] > .ico { background-color: var(--color-line); }
 }
 .chk { appearance: none; width: 1.5rem; height: 1.5rem; flex-shrink: 0; cursor: pointer; border: 2px solid var(--edge); border-radius: 0.375rem; background: #fff center / 100% no-repeat; }
 .chk:checked { border-color: var(--color-accent); background-color: var(--color-accent); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.6 8.4l2.9 2.9 5.9-6.6'/%3E%3C/svg%3E"); }
-summary::-webkit-details-marker { display: none; }
-details[open] > summary .caret { transform: rotate(180deg); }
 /* PC의 도움말 창: 제목과 맨 아래 줄은 고정하고 가운데만 스크롤 */
 #pop[data-kind="help"] { display: flex; flex-direction: column; width: 22rem; padding-block: 0; overflow: hidden; }
 /* 낱말 설명: 시트 위에도 떠야 해서 브라우저의 popover 사용. 위치는 누른 버튼 근처로 직접 지정 */
@@ -148,10 +137,6 @@ details[open] > summary .caret { transform: rotate(180deg); }
   .row:hover > .fbox { background-color: var(--color-line); }
 }
 .row:active > .fbox { background-color: var(--color-line); }
-/* 선택 모드에서는 도면만 고름. 폴더 행은 흐리게 하고 누를 수 없게 */
-body[data-select] [data-folder-row] { opacity: 0.4; }
-body:not([data-select]) .sel-only { display: none; }
-body[data-select] .sel-hide { display: none !important; }
 body:not([data-cmd]) .cmd-only { display: none !important; }
 body[data-cmd] .cmd-hide { display: none !important; }
 /* 뷰어: 위 막대, 도면, 아래 막대. 막대가 도면을 덮지 않아 도면 영역이 곧 보이는 범위 */
@@ -188,7 +173,7 @@ body[data-cmd] .cmd-hide { display: none !important; }
 }
 </style>
 </head>
-<body class="bg-white text-ink antialiased" data-side="home" data-main="viewer" data-screen="side">
+<body class="bg-white text-ink antialiased" data-main="viewer" data-screen="side">
 
 <svg width="0" height="0" class="absolute" aria-hidden="true">
   <symbol id="mini-plan" viewBox="0 0 900 560"><path d="M80 90h740v380H80zM200 90v140M300 90v320M520 90v140M620 90v140M600 230v180M80 230h740M80 410h740"/></symbol>
@@ -198,19 +183,14 @@ body[data-cmd] .cmd-hide { display: none !important; }
 
 <div class="mx-auto flex h-dvh max-w-[1920px] flex-col lg:flex-row">
 
-  <!-- 왼쪽: 휴대폰은 첫 화면(도면, 도구), PC는 항상 보이는 목록 -->
+  <!-- 왼쪽: 도면 목록. 휴대폰은 첫 화면, PC는 항상 보임 -->
   <aside id="side" class="flex min-h-0 flex-1 flex-col bg-white lg:w-64 lg:flex-none lg:border-r lg:border-line">
-    <div class="hidden h-12 shrink-0 items-center px-4 text-[15px] font-bold lg:flex">CAD 유틸</div>
-    <nav id="tabbar" aria-label="주 메뉴" class="order-last flex shrink-0 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:order-none lg:mx-3 lg:mb-1 lg:gap-1 lg:rounded-lg lg:border-0 lg:bg-fill lg:p-1">
-      <a href="#home" data-go="home" aria-current="page" class="tab"><i class="ph-bold ph-folder-open text-[24px] lg:text-[16px]" aria-hidden="true"></i>도면</a>
-      <a href="#tools" data-go="tools" class="tab"><i class="ph-bold ph-toolbox text-[24px] lg:text-[16px]" aria-hidden="true"></i>도구</a>
-    </nav>
-
-    <div data-side-panel="home" class="flex min-h-0 flex-1 flex-col">
+    <div class="hidden h-12 shrink-0 items-center px-4 text-[15px] font-bold lg:flex">도면 뷰어</div>
+    <div class="flex min-h-0 flex-1 flex-col">
       <div class="min-h-0 flex-1 overflow-y-auto">
         <header class="flex items-end justify-between px-5 pt-5 pb-3 lg:items-center lg:px-4 lg:pt-3 lg:pb-1">
           <h1 class="page-title">도면 <span id="lib-count" class="hidden text-[13px] font-medium text-sub tabular-nums lg:inline">8</span></h1>
-          <span class="-mr-3 flex"><button class="text-btn" data-help="">도움말</button><button class="text-btn" id="btn-select" aria-pressed="false">선택</button></span>
+          <span class="-mr-3 flex"><button class="text-btn" data-help="">도움말</button><button class="text-btn" data-go="settings">설정</button></span>
         </header>
         <label class="search mx-5 mb-2 lg:mx-3">
           <span class="sr-only">도면, 폴더 이름 검색</span>
@@ -234,25 +214,14 @@ body[data-cmd] .cmd-hide { display: none !important; }
         <label class="flex items-center gap-2 px-5 py-4 text-[13px] text-sub lg:px-4">목업 상태
           <select id="mock-home" class="h-9 rounded-lg border border-(--edge) bg-white px-1 text-[13px] lg:h-8"><option value="list">목록</option><option value="empty">빈 상태</option></select></label>
       </div>
-      <div class="shrink-0 border-t border-line bg-white px-5 py-3 lg:px-3">
-        <div class="sel-hide flex flex-col gap-2">
+      <div class="shrink-0 border-t border-line bg-white px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:px-3">
+        <div class="flex flex-col gap-2">
           <button id="btn-open" class="cta lg:w-full lg:bg-fill lg:text-ink lg:hover:bg-line lg:active:bg-line" data-toast="파일 선택 (기기 파일 선택 화면)"><i class="ph-bold ph-plus" aria-hidden="true"></i>파일 열기</button>
           <p class="hidden text-center text-[12px] text-sub lg:block">파일을 끌어다 놓아도 열림. 기기 안에서만 처리</p>
-        </div>
-        <div class="sel-only flex gap-2">
-          <button class="btn-grey flex-1 px-2 lg:min-w-0 lg:px-2" data-open="dlg-remove">삭제</button>
-          <button class="btn-grey flex-1 px-2 lg:min-w-0 lg:px-2" data-move="sel" aria-expanded="false">이동</button>
-          <button class="cta flex-[2] px-2 lg:min-w-0 lg:px-2" data-go="export">내보내기 <span id="sel-count" class="tabular-nums">0</span>개</button>
         </div>
       </div>
     </div>
 
-    <div data-side-panel="tools" hidden class="flex min-h-0 flex-1 flex-col">
-      <div class="min-h-0 flex-1 overflow-y-auto">
-        <header class="flex items-end justify-between px-5 pt-5 pb-3 lg:items-center lg:px-4 lg:pt-3 lg:pb-1"><h1 class="page-title">도구</h1><button class="text-btn -mr-3" data-help="tools">도움말</button></header>
-        <div id="tool-list"></div>
-      </div>
-    </div>
   </aside>
 
   <main id="main" class="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -383,213 +352,9 @@ body[data-cmd] .cmd-hide { display: none !important; }
       </aside>
     </section>
 
-    <!-- 내보내기 옵션, 일괄 내보내기 -->
-    <section data-main-panel="export" hidden class="flex min-h-0 flex-1 flex-col">
-      <header class="topbar"><button class="icon-btn" data-back aria-label="뒤로"><i class="ph-bold ph-caret-left" aria-hidden="true"></i></button><h1>내보내기</h1><button class="icon-btn" data-help="export" aria-label="도움말"><i class="ph-bold ph-question" aria-hidden="true"></i></button></header>
-      <div class="min-h-0 flex-1 overflow-y-auto">
-        <div class="mx-auto w-full max-w-3xl pb-4 lg:grid lg:min-h-full lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_20rem] lg:pb-0">
-          <div class="min-w-0">
-            <div class="px-5 pt-2 pb-3 lg:px-4 lg:pt-4">
-              <p class="big">도면 8개</p>
-              <p class="lead mt-1 tabular-nums" aria-live="polite">완료 4, 변환 중 1, 대기 2, 실패 1</p>
-              <div class="mt-3 h-1 overflow-hidden rounded-full bg-fill" role="progressbar" aria-label="전체 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><div class="h-full w-1/2 rounded-full bg-accent"></div></div>
-            </div>
-            <div class="hidden h-8 items-center gap-3 border-b border-line px-4 text-[12px] font-medium text-sub lg:flex"><span class="min-w-0 flex-1">파일명</span><span class="w-14">형식</span><span class="w-16 text-right">크기</span><span class="w-24 text-right">상태</span></div>
-            <ul id="export-rows"></ul>
-          </div>
-          <div class="min-w-0 lg:border-l lg:border-line">
-            <h2 class="group-title">형식</h2>
-            <div role="radiogroup" aria-label="형식" id="format-list"></div>
-            <h2 class="group-title">옵션</h2>
-            <label class="row"><span class="row-label flex items-center">범위<button type="button" class="info" data-term="range" aria-label="범위와 도곽 설명" aria-expanded="false"><i class="ph-bold ph-info" aria-hidden="true"></i></button></span><select class="sel"><option>전체</option><option>현재 화면</option><option>영역 지정</option><option selected>도곽별 (3장 인식)</option><option>배치별</option></select><i class="ph-bold ph-caret-down text-[12px] text-sub" aria-hidden="true"></i></label>
-            <label class="row"><span class="row-label">해상도 (긴 변)</span><select class="sel"><option>4,000 px</option><option selected>8,000 px</option><option>최대 (기기별 한계)</option></select><i class="ph-bold ph-caret-down text-[12px] text-sub" aria-hidden="true"></i></label>
-            <label class="row"><span class="row-label">배경</span><select class="sel"><option selected>흰색</option><option>검정</option><option>흑백</option></select><i class="ph-bold ph-caret-down text-[12px] text-sub" aria-hidden="true"></i></label>
-            <label class="row"><span class="row-label">ZIP 1개로 저장</span><input type="checkbox" class="chk" checked></label>
-            <label class="row"><span class="row-label">마크업, 측정 표시 포함</span><input type="checkbox" class="chk"></label>
-          </div>
-        </div>
-      </div>
-      <div class="cta-bar"><div class="max-w-3xl lg:max-w-5xl">
-        <button class="btn-grey flex-1 lg:flex-none" data-toast="공유 대상 선택 (기기 공유 화면)">공유</button>
-        <button class="cta flex-[2] lg:flex-none" data-toast="PNG 7개를 ZIP 1개로 저장 완료">저장</button>
-      </div></div>
-    </section>
-
-    <!-- 수량산출 -->
-    <section data-main-panel="takeoff" hidden class="flex min-h-0 flex-1 flex-col">
-      <header class="topbar"><button class="icon-btn" data-back aria-label="뒤로"><i class="ph-bold ph-caret-left" aria-hidden="true"></i></button><h1>수량산출</h1><button class="icon-btn" data-help="takeoff" aria-label="도움말"><i class="ph-bold ph-question" aria-hidden="true"></i></button>
-        <div class="hidden gap-2 lg:flex"><button class="btn-grey" data-toast="CSV 1개 저장 완료">CSV</button><button class="cta" data-toast="XLSX 1개 저장 완료">엑셀로 저장</button></div></header>
-      <div class="mx-auto w-full max-w-5xl shrink-0">
-        <div class="px-5 pt-1 pb-3 lg:px-4 lg:pt-3">
-          <p class="lead truncate">1층 평면도.dwg</p>
-          <p class="big" id="tk-big">블록 148개</p>
-        </div>
-        <div class="tabs" role="tablist" aria-label="산출 항목">
-          <button role="tab" aria-selected="true" data-tab="blocks" data-big="블록 148개">블록</button>
-          <button role="tab" aria-selected="false" data-tab="lengths" data-big="길이 208.2 m">길이, 면적</button>
-          <button role="tab" aria-selected="false" data-tab="texts" data-big="문자 11개">문자</button>
-          <button role="tab" aria-selected="false" data-tab="coords" data-big="좌표 4개">좌표</button>
-        </div>
-      </div>
-      <div class="min-h-0 flex-1 overflow-y-auto">
-        <div class="mx-auto w-full max-w-5xl">
-          <div data-panel="blocks" class="overflow-x-auto">
-            <table class="w-full border-collapse">
-              <thead><tr><th class="th">블록명 / 속성</th><th class="th hidden sm:table-cell">레이어</th><th class="th num">수량</th><th class="th hidden w-20 sm:table-cell"><span class="sr-only">작업</span></th></tr></thead>
-              <tbody id="block-rows"></tbody>
-            </table>
-            <p class="note">모형 공간 기준. 중첩 블록, Xref 제외.</p>
-          </div>
-          <div data-panel="lengths" hidden class="overflow-x-auto">
-            <table class="w-full border-collapse">
-              <thead><tr><th class="th">레이어</th><th class="th num">선, 폴리선</th><th class="th num">길이 (m)</th><th class="th num">면적 (m²)</th><th class="th num">평</th></tr></thead>
-              <tbody>
-                <tr><td class="td font-medium">A-벽체</td><td class="td num">38</td><td class="td num">61.20</td><td class="td num text-sub">-</td><td class="td num text-sub">-</td></tr>
-                <tr><td class="td font-medium">A-실경계 <span class="chip ml-1">닫힌 폴리선</span></td><td class="td num">10</td><td class="td num">128.40</td><td class="td num">84.52</td><td class="td num">25.57</td></tr>
-                <tr><td class="td font-medium">A-창호</td><td class="td num">24</td><td class="td num">18.60</td><td class="td num text-sub">-</td><td class="td num text-sub">-</td></tr>
-                <tr><td class="td font-medium">A-해치 <span class="chip ml-1">해치</span></td><td class="td num">3</td><td class="td num text-sub">-</td><td class="td num">9.36</td><td class="td num">2.83</td></tr>
-              </tbody>
-            </table>
-            <p class="note">면적은 닫힌 폴리선과 해치만 계산. 도면 단위 mm 기준.</p>
-          </div>
-          <div data-panel="texts" hidden class="overflow-x-auto">
-            <table class="w-full border-collapse">
-              <thead><tr><th class="th">내용</th><th class="th">레이어</th><th class="th num">높이</th></tr></thead>
-              <tbody>
-                <tr><td class="td font-medium">거실</td><td class="td">A-문자</td><td class="td num">300</td></tr>
-                <tr><td class="td font-medium">주방/식당</td><td class="td">A-문자</td><td class="td num">300</td></tr>
-                <tr><td class="td font-medium">침실1</td><td class="td">A-문자</td><td class="td num">300</td></tr>
-                <tr><td class="td font-medium">침실2</td><td class="td">A-문자</td><td class="td num">300</td></tr>
-                <tr><td class="td font-medium">1층 평면도 S=1:100</td><td class="td">A-문자</td><td class="td num">450</td></tr>
-              </tbody>
-            </table>
-            <p class="note">11개 중 5개 표시. 전체는 엑셀로 저장.</p>
-          </div>
-          <div data-panel="coords" hidden class="overflow-x-auto">
-            <table class="w-full border-collapse">
-              <thead><tr><th class="th">대상</th><th class="th hidden sm:table-cell">레이어</th><th class="th num">X</th><th class="th num">Y</th></tr></thead>
-              <tbody>
-                <tr><td class="td font-medium">CONCENT #1</td><td class="td hidden sm:table-cell">E-전등</td><td class="td num">1,250.0</td><td class="td num">3,400.0</td></tr>
-                <tr><td class="td font-medium">CONCENT #2</td><td class="td hidden sm:table-cell">E-전등</td><td class="td num">4,480.0</td><td class="td num">3,400.0</td></tr>
-                <tr><td class="td font-medium">LIGHT-DN #1</td><td class="td hidden sm:table-cell">E-전등</td><td class="td num">2,100.0</td><td class="td num">1,275.0</td></tr>
-                <tr><td class="td font-medium">POINT #1</td><td class="td hidden sm:table-cell">0</td><td class="td num">0.0</td><td class="td num">0.0</td></tr>
-              </tbody>
-            </table>
-            <p class="note">블록 삽입점과 POINT 좌표. 도면 단위 mm 기준.</p>
-          </div>
-        </div>
-      </div>
-      <div class="cta-bar lg:hidden"><div class="max-w-5xl">
-        <button class="btn-grey flex-1" data-toast="CSV 1개 저장 완료">CSV</button>
-        <button class="cta flex-[2]" data-toast="XLSX 1개 저장 완료">엑셀로 저장</button>
-      </div></div>
-    </section>
-
-    <!-- 도구 화면 -->
-    <section data-main-panel="tool" hidden class="flex min-h-0 flex-1 flex-col">
-      <header class="topbar"><button class="icon-btn lg:hidden" data-back aria-label="도구 목록"><i class="ph-bold ph-caret-left" aria-hidden="true"></i></button><h1 id="tool-title">도구</h1><button class="icon-btn" data-help="tools" aria-label="도움말"><i class="ph-bold ph-question" aria-hidden="true"></i></button></header>
-      <div class="min-h-0 flex-1 overflow-y-auto">
-        <div class="mx-auto w-full max-w-3xl pb-4 lg:mx-0 lg:max-w-2xl lg:pt-4">
-
-          <div data-tool-panel="scale" class="px-5 lg:px-4">
-            <p class="field-label pt-2">모형 문자 높이</p>
-            <p class="big" id="sc-out">300</p>
-            <p class="lead mt-1">용지에 들어가는 범위 <span class="font-semibold text-ink tabular-nums" id="sc-range">84.1 x 59.4 m</span></p>
-            <div class="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-3">
-              <label class="focus-within:[&>span]:text-accent"><span class="field-label">축척 1 :</span><input id="sc-den" type="number" inputmode="numeric" value="100" class="field"></label>
-              <label class="focus-within:[&>span]:text-accent"><span class="field-label">출력 문자 높이 (mm)</span><input id="sc-h" type="number" inputmode="decimal" value="3" class="field"></label>
-              <label class="col-span-2 focus-within:[&>span]:text-accent lg:col-span-1"><span class="field-label">용지</span><select id="sc-paper" class="field"><option value="841x594">A1 (841 x 594 mm)</option><option value="420x297">A3 (420 x 297 mm)</option><option value="297x210">A4 (297 x 210 mm)</option></select></label>
-            </div>
-          </div>
-
-          <div data-tool-panel="unit" hidden class="px-5 lg:grid lg:grid-cols-2 lg:gap-8 lg:px-4">
-            <div>
-              <p class="field-label pt-2">평</p>
-              <p class="big" id="u-py">25.57</p>
-              <label class="mt-4 block focus-within:[&>span]:text-accent"><span class="field-label">m²</span><input id="u-m2" type="number" inputmode="decimal" value="84.52" class="field"></label>
-            </div>
-            <div>
-              <p class="field-label pt-8 lg:pt-2">inch</p>
-              <p class="big" id="u-in">141.73</p>
-              <label class="mt-4 block focus-within:[&>span]:text-accent"><span class="field-label">mm</span><input id="u-mm" type="number" inputmode="decimal" value="3600" class="field"></label>
-            </div>
-          </div>
-
-          <div data-tool-panel="script" hidden>
-            <div class="px-5 lg:px-4">
-              <label class="block focus-within:[&>span]:text-accent"><span class="field-label pt-2">좌표 (X,Y 한 줄에 하나. 엑셀에서 붙여넣기)</span>
-                <textarea id="co-in" rows="4" class="mt-1 w-full rounded-xl border border-(--edge) bg-white p-3 tabular-nums focus:border-accent lg:rounded-lg lg:p-2">0,0
-3600,0
-3600,2400
-0,2400</textarea></label>
-            </div>
-            <div class="tabs mt-4" role="tablist" aria-label="명령" data-cmd>
-              <button role="tab" aria-selected="true" data-cmd-name="PLINE">PLINE</button>
-              <button role="tab" aria-selected="false" data-cmd-name="POINT">POINT</button>
-              <button role="tab" aria-selected="false" data-cmd-name="CIRCLE">CIRCLE</button>
-            </div>
-            <pre id="co-out" class="mx-5 mt-4 overflow-x-auto rounded-xl bg-fill p-3 text-[14px] lg:mx-4 lg:rounded-lg lg:p-2 lg:text-[13px]">_PLINE 0,0 3600,0 3600,2400 0,2400 C</pre>
-          </div>
-
-          <div data-tool-panel="version" hidden>
-            <div class="px-5 pt-2 pb-3 lg:px-4">
-              <p class="lead truncate">전기_조명배치도.dwg</p>
-              <p class="big" id="ver-name">2018 형식</p>
-              <p class="lead mt-1" id="ver-desc">AutoCAD 2018부터 최신 버전까지 쓰는 형식 (AC1032)</p>
-            </div>
-            <!-- 형식 이름의 연도는 프로그램 연도와 달라 헷갈리므로 어느 AutoCAD에서 열리는지 함께 표시. 목록은 연 파일의 형식보다 낮고 한글이 유지되는 형식(2007 이상)만 -->
-            <div id="ver-save">
-              <h2 class="group-title flex items-center">하위 버전으로 저장<span class="chip ml-2">실험</span><button type="button" class="info -my-3" data-term="lab" aria-label="실험 설명" aria-expanded="false"><i class="ph-bold ph-info" aria-hidden="true"></i></button></h2>
-              <p class="note">받는 쪽 캐드가 오래되어 이 파일이 안 열릴 때 사용. 받는 쪽 버전을 모르면 가장 넓게 열리는 형식.</p>
-              <div role="radiogroup" aria-label="저장 형식" id="ver-list"></div>
-              <p class="note">2004 이하 형식은 한글 깨짐으로 미지원. 객체 10만 개 이상은 수 분 소요. 저장 후 받는 쪽 캐드에서 열어 확인. 2007보다 오래된 캐드에는 DXF 내보내기(R14 형식) 권장.</p>
-            </div>
-            <div id="ver-none" hidden class="px-5 pt-4 lg:px-4">
-              <p class="title">더 낮은 형식으로 저장 불가</p>
-              <p class="lead mt-1">2007보다 낮은 형식은 한글 깨짐으로 미지원. 더 오래된 캐드에는 DXF 내보내기(R14 형식) 사용.</p>
-            </div>
-            <label class="flex items-center gap-2 px-5 py-4 text-[13px] text-sub lg:px-4">목업 상태
-              <select id="mock-ver" class="h-9 rounded-lg border border-(--edge) bg-white px-1 text-[13px] lg:h-8"><option value="0">2018 형식 파일</option><option value="1">2013 형식 파일</option><option value="2">2010 형식 파일</option><option value="3">2007 형식 파일</option></select></label>
-          </div>
-
-          <div data-tool-panel="compare" hidden>
-            <button class="row"><span class="lead w-16 shrink-0">기준 (A)</span><span class="row-label truncate">1층 평면도_rev1.dwg</span><i class="ph-bold ph-caret-right caret" aria-hidden="true"></i></button>
-            <button class="row"><span class="lead w-16 shrink-0">비교 (B)</span><span class="row-label truncate">1층 평면도_rev2.dwg</span><i class="ph-bold ph-caret-right caret" aria-hidden="true"></i></button>
-            <div class="px-5 pt-3 lg:px-4">
-              <p class="big">변경 4건</p>
-              <p class="lead mt-1 tabular-nums">추가 2, 삭제 2</p>
-              <div class="mt-4 overflow-hidden rounded-xl bg-canvas lg:rounded-lg">
-                <svg role="img" aria-label="두 도면 겹쳐 보기. 추가는 굵은 실선, 삭제는 점선" viewBox="0 0 900 560" class="block w-full" fill="none">
-                  <use href="#mini-plan" stroke="#737373" stroke-width="2"/>
-                  <path stroke="#fafafa" stroke-width="5" d="M450 230v180M300 320h150"/>
-                  <path stroke="#fafafa" stroke-width="2" stroke-dasharray="8 6" d="M700 300h90v100h-90zM520 170h100"/>
-                </svg>
-                <div class="flex flex-wrap gap-x-4 gap-y-1 px-4 py-3 text-[13px] text-white/80 lg:text-[12px]">
-                  <span class="flex items-center gap-2"><span class="h-1 w-5 bg-white"></span>추가</span>
-                  <span class="flex items-center gap-2"><span class="w-5 border-t-2 border-dashed border-white"></span>삭제</span>
-                  <span class="flex items-center gap-2"><span class="w-5 border-t-2 border-white/40"></span>동일</span>
-                </div>
-              </div>
-            </div>
-            <div class="pt-2">
-              <button class="row"><span class="chip">추가</span><span class="row-label truncate">벽체 LINE 2</span><i class="ph-bold ph-caret-right caret" aria-hidden="true"></i></button>
-              <button class="row"><span class="chip">삭제</span><span class="row-label truncate">가구 블록 BED-D</span><i class="ph-bold ph-caret-right caret" aria-hidden="true"></i></button>
-              <button class="row"><span class="chip">삭제</span><span class="row-label truncate">벽체 LINE 1</span><i class="ph-bold ph-caret-right caret" aria-hidden="true"></i></button>
-            </div>
-          </div>
-
-          <div data-tool-panel="pdf" hidden class="flex flex-col items-center px-5 py-20 text-center lg:items-start lg:px-4 lg:py-6 lg:text-left">
-            <p class="title">벡터 PDF를 DXF로 변환</p>
-            <p class="lead mt-1">스캔본(이미지 PDF)은 변환 불가</p>
-          </div>
-        </div>
-      </div>
-      <div class="cta-bar" id="tool-cta"><div class="max-w-3xl lg:mx-0 lg:max-w-2xl lg:justify-start"></div></div>
-    </section>
-
     <!-- 설정 -->
     <section data-main-panel="settings" hidden class="flex min-h-0 flex-1 flex-col">
-      <header class="topbar"><button class="icon-btn lg:hidden" data-back aria-label="뒤로"><i class="ph-bold ph-caret-left" aria-hidden="true"></i></button><h1>설정</h1><button class="icon-btn" data-help="keep" aria-label="도움말"><i class="ph-bold ph-question" aria-hidden="true"></i></button></header>
+      <header class="topbar"><button class="icon-btn" data-back aria-label="뒤로"><i class="ph-bold ph-caret-left" aria-hidden="true"></i></button><h1>설정</h1><button class="icon-btn" data-help="keep" aria-label="도움말"><i class="ph-bold ph-question" aria-hidden="true"></i></button></header>
       <div class="min-h-0 flex-1 overflow-y-auto">
         <div class="mx-auto w-full max-w-3xl pb-6 lg:mx-0 lg:grid lg:max-w-4xl lg:grid-cols-2 lg:items-start lg:gap-x-4 lg:pt-2">
           <div>
@@ -598,14 +363,14 @@ body[data-cmd] .cmd-hide { display: none !important; }
               <p class="big">7개, 10.7 MB</p>
               <p class="lead mt-1">사용 가능 약 1.2 GB. 마크업, 측정 기록 3개 도면</p>
             </div>
-            <button class="row" data-open="dlg-backup"><span class="min-w-0 flex-1"><span class="row-label block">백업 내보내기</span><span class="row-sub tabular-nums">마지막 백업 2026-12-12</span></span><i class="ph-bold ph-caret-right caret" aria-hidden="true"></i></button>
+            <div class="row row-static"><span class="min-w-0 flex-1"><span class="row-label block">백업 내보내기</span><span class="row-sub tabular-nums">약 10.7 MB. 마지막 2026-12-12</span></span>
+              <span class="flex shrink-0 gap-1"><button class="icon-btn bg-fill hover:bg-line active:bg-line" data-toast="공유 대상 선택 (기기 공유 화면)" aria-label="백업 공유"><i class="ph-bold ph-share-network" aria-hidden="true"></i></button><button class="btn-small" data-toast="백업 파일 저장 완료 (도면 7개)" aria-label="백업 저장">저장</button></span></div>
             <button class="row" data-open="dlg-restore"><span class="min-w-0 flex-1"><span class="row-label block">백업 가져오기</span><span class="row-sub">백업 파일에서 없는 것만 추가</span></span><i class="ph-bold ph-caret-right caret" aria-hidden="true"></i></button>
             <button class="row" data-open="dlg-clear"><span class="row-label">저장된 도면 전체 삭제</span><i class="ph-bold ph-caret-right caret" aria-hidden="true"></i></button>
-            <p class="note">이 기기의 브라우저에만 보관. 다른 기기나 다른 사람에게 보이지 않음. 브라우저 데이터를 지우면 함께 삭제.</p>
+            <p class="note">이 기기의 브라우저에만 보관. 다른 기기나 다른 사람에게 보이지 않음. 브라우저 데이터를 지우면 함께 삭제되므로 백업 파일은 직접 보관.</p>
 
             <h2 class="group-title">기본값</h2>
             <label class="row"><span class="row-label">측정 단위</span><select class="sel"><option selected>mm</option><option>cm</option><option>m</option><option>inch</option></select><i class="ph-bold ph-caret-down text-[12px] text-sub" aria-hidden="true"></i></label>
-            <label class="row"><span class="row-label">배경색</span><select class="sel"><option selected>검정</option><option>흰색</option><option>흑백</option></select><i class="ph-bold ph-caret-down text-[12px] text-sub" aria-hidden="true"></i></label>
           </div>
           <div>
             <div class="hidden lg:block">
@@ -651,20 +416,17 @@ body[data-cmd] .cmd-hide { display: none !important; }
   <div class="sheet-head"><h2 id="dlg-info-t" tabindex="-1" autofocus>도면 정보</h2></div>
   <div id="sheet-info" class="flex min-h-0 flex-1 flex-col">
     <div id="body-info" class="min-h-0 flex-1 overflow-y-auto">
-      <div class="px-5 pb-2 lg:px-4 lg:pt-3"><p class="big">2013 형식</p><p class="lead mt-1 tabular-nums">AutoCAD 2013~2017의 형식 (AC1027). 1.2 MB, 2026-12-03 수정</p></div>
+      <div class="px-5 pb-2 lg:px-4 lg:pt-3"><p class="big">2013 형식</p><p class="lead mt-1 tabular-nums">AutoCAD 2013~2017의 형식 (AC1027)</p></div>
       <dl class="grid grid-cols-[auto_1fr] items-center gap-x-4 px-5 lg:px-4 [&>dd]:min-h-11 [&>dd]:content-center [&>dd]:text-right [&>dd]:font-medium [&>dd]:tabular-nums lg:[&>dd]:min-h-8 [&>dt]:text-sub">
-        <dt><label for="info-unit">단위</label></dt><dd><select id="info-unit" class="sel"><option selected>mm (직접 지정)</option><option>cm</option><option>m</option><option>inch</option></select></dd>
-        <dt>객체</dt><dd>1,268</dd>
-        <dt>블록 정의</dt><dd>41</dd>
-        <dt>배치</dt><dd>모형 외 2</dd>
-        <dt>폰트</dt><dd>4 (대체 2)</dd>
-        <dt class="flex items-center">Xref<button type="button" class="info" data-term="xref" aria-label="Xref 설명" aria-expanded="false"><i class="ph-bold ph-info" aria-hidden="true"></i></button></dt><dd>1 (누락 1)</dd>
-        <dt>표시 못 한 객체</dt><dd>2 (OLE 1, 3D 솔리드 1)</dd>
+        <dt>파일 크기</dt><dd>1.2 MB</dd>
+        <dt>도면에 적힌 단위</dt><dd>mm</dd>
       </dl>
-      <div class="mt-2 border-t border-line pt-1">
-        <button class="row" data-go="takeoff"><span class="ico"><i class="ph-bold ph-table" aria-hidden="true"></i></span><span class="min-w-0 flex-1"><span class="row-title">수량산출</span><span class="row-sub">블록 148, 길이 208.2 m</span></span><i class="ph-bold ph-caret-right caret" aria-hidden="true"></i></button>
-        <button class="row" data-open="dlg-check"><span class="ico ico-warn"><i class="ph-bold ph-clipboard-text" aria-hidden="true"></i></span><span class="min-w-0 flex-1"><span class="row-title">도면 검사</span><span class="row-sub">확인 필요 3, 참고 3</span></span><i class="ph-bold ph-caret-right caret" aria-hidden="true"></i></button>
-      </div>
+      <h3 class="group-title">원본과 다르게 보이는 것</h3>
+      <dl class="grid grid-cols-[auto_1fr] items-center gap-x-4 px-5 lg:px-4 [&>dd]:min-h-11 [&>dd]:content-center [&>dd]:text-right [&>dd]:font-medium [&>dd]:tabular-nums lg:[&>dd]:min-h-8 [&>dt]:text-sub">
+        <dt class="flex items-center">없는 Xref<button type="button" class="info" data-term="xref" aria-label="Xref 설명" aria-expanded="false"><i class="ph-bold ph-info" aria-hidden="true"></i></button></dt><dd>X-GRID.dwg</dd>
+        <dt>표시 못 한 객체</dt><dd>2 (OLE 1, 3D 솔리드 1)</dd>
+        <dt>대체된 폰트</dt><dd>ghs.shx 외 1</dd>
+      </dl>
     </div>
   </div>
   <div class="sheet-foot"><button class="text-btn" data-close>닫기</button></div>
@@ -722,17 +484,15 @@ body[data-cmd] .cmd-hide { display: none !important; }
   <div class="sheet-head"><h2 id="dlg-export-t" tabindex="-1" autofocus>내보내기</h2></div>
   <div id="sheet-export" class="min-h-0 flex-1 overflow-y-auto">
     <div id="body-export">
+      <div class="flex items-center gap-1 pt-1 pr-2 pb-2 pl-5 lg:pr-1 lg:pl-3"><div class="segs flex min-w-0 flex-1" role="group" aria-label="범위" id="export-range">
+        <button aria-pressed="true" class="seg flex-1 px-2">전체</button>
+        <button aria-pressed="false" class="seg flex-1 px-2">현재 화면</button>
+        <button aria-pressed="false" class="seg flex-1 px-2">도곽별</button>
+      </div><button type="button" class="info" data-term="range" aria-label="범위와 도곽 설명" aria-expanded="false"><i class="ph-bold ph-info" aria-hidden="true"></i></button></div>
       <div id="export-list"></div>
-      <div class="mt-1 border-t border-line pt-1"><button class="row" data-go="export"><span class="row-label text-sub">옵션 변경, 다른 형식</span><i class="ph-bold ph-caret-right caret" aria-hidden="true"></i></button></div>
+      <div class="mt-1 border-t border-line pt-1"><label class="row"><span class="row-label">마크업, 측정 표시 포함</span><input type="checkbox" class="chk" checked></label></div>
     </div>
   </div>
-  <div class="sheet-foot"><button class="text-btn" data-close>닫기</button></div>
-</dialog>
-
-<dialog id="dlg-check" class="sheet" aria-labelledby="dlg-check-t">
-  <div class="grabber"></div>
-  <div class="sheet-head"><h2 id="dlg-check-t" tabindex="-1" autofocus>도면 검사</h2><span class="lead shrink-0 tabular-nums">확인 필요 3, 참고 3</span></div>
-  <div class="min-h-0 flex-1 overflow-y-auto" id="check-rows"></div>
   <div class="sheet-foot"><button class="text-btn" data-close>닫기</button></div>
 </dialog>
 
@@ -759,21 +519,9 @@ body[data-cmd] .cmd-hide { display: none !important; }
 </dialog>
 
 <dialog id="dlg-remove" class="dialog" aria-labelledby="dlg-remove-t">
-  <h2 id="dlg-remove-t" class="title" tabindex="-1" autofocus>선택한 도면 삭제</h2>
+  <h2 id="dlg-remove-t" class="title" tabindex="-1" autofocus>도면 삭제</h2>
   <p class="mt-2 text-sub">이 기기에 저장된 사본과 마크업 삭제. 원본 파일은 그대로. 삭제 후 되돌릴 수 없음.</p>
-  <div class="mt-5 flex gap-2"><button class="btn-grey flex-1" data-close>취소</button><button class="cta flex-1" data-close data-toast="선택한 도면 삭제 완료">삭제</button></div>
-</dialog>
-
-<!-- 백업 내보내기: 범위 하나를 고르면 바로 만들고 닫힘 -->
-<dialog id="dlg-backup" class="sheet" aria-labelledby="dlg-backup-t">
-  <div class="grabber"></div>
-  <div class="sheet-head"><h2 id="dlg-backup-t" tabindex="-1" autofocus>백업 내보내기</h2></div>
-  <div class="min-h-0 flex-1 overflow-y-auto">
-    <button class="row" data-close data-toast="백업 파일 저장 완료 (도면 7개 포함)"><span class="ico"><i class="ph-bold ph-archive" aria-hidden="true"></i></span><span class="min-w-0 flex-1"><span class="row-title">도면 파일까지</span><span class="row-sub">약 10.7 MB. 다른 기기에서 그대로 복원</span></span></button>
-    <button class="row" data-close data-toast="백업 파일 저장 완료 (목록만)"><span class="ico"><i class="ph-bold ph-list-bullets" aria-hidden="true"></i></span><span class="min-w-0 flex-1"><span class="row-title">목록만</span><span class="row-sub">약 0.3 MB. 도면은 가져온 뒤 다시 열어야 함</span></span></button>
-    <p class="note">폴더, 도면 목록, 마크업과 측정, 설정이 들어감. 만든 파일은 직접 보관.</p>
-  </div>
-  <div class="sheet-foot"><button class="text-btn" data-close>닫기</button></div>
+  <div class="mt-5 flex gap-2"><button class="btn-grey flex-1" data-close>취소</button><button class="cta flex-1" data-close data-toast="도면 삭제 완료">삭제</button></div>
 </dialog>
 
 <!-- 백업 가져오기: 파일을 고른 뒤, 넣기 전에 무엇이 달라지는지 먼저 보여 줌 -->
@@ -792,8 +540,6 @@ body[data-cmd] .cmd-hide { display: none !important; }
 <!-- 휴대폰 뷰어: 더 보기 버튼 아래에 펼치는 메뉴 -->
 <div id="v-menu" role="menu" hidden class="surface fixed z-30 max-h-[70dvh] w-60 overflow-y-auto py-1 lg:hidden">
   <button role="menuitem" class="menu-item" data-open="dlg-info">도면 정보</button>
-  <button role="menuitem" class="menu-item" data-go="takeoff">수량산출</button>
-  <button role="menuitem" class="menu-item" data-open="dlg-check">도면 검사</button>
   <label class="flex min-h-12 items-center justify-between gap-2 px-5 font-medium">배경
     <select class="bg-select h-11 rounded-xl border border-(--edge) bg-white px-2 text-[14px] font-normal"><option value="dark">검정</option><option value="light">흰색</option><option value="mono">흑백</option></select></label>
   <label class="flex min-h-12 items-center justify-between gap-2 border-t border-line px-5 text-[13px] text-sub">목업 상태
@@ -807,11 +553,10 @@ body[data-cmd] .cmd-hide { display: none !important; }
   <div class="sheet-head"><h2 id="dlg-file-t" tabindex="-1" autofocus>1층 평면도.dwg</h2></div>
   <div id="sheet-file" class="min-h-0 flex-1 overflow-y-auto">
   <div id="body-file">
-    <button class="row" data-go="export" data-close><span class="row-label">내보내기</span></button>
-    <button class="row" data-go="takeoff" data-close><span class="row-label">수량산출</span></button>
-    <button class="row" data-move="file"><span class="row-label">폴더로 이동</span></button>
+    <button class="row" data-close data-toast="원본 파일 저장 완료"><span class="row-label">원본 파일 저장</span></button>
     <button class="row" data-close data-toast="공유 대상 선택 (기기 공유 화면)"><span class="row-label">원본 파일 공유</span></button>
-    <button class="row" data-close data-toast="목록에서 삭제함"><span class="min-w-0 flex-1"><span class="row-label block">목록에서 삭제</span><span class="row-sub">원본 파일은 그대로</span></span></button>
+    <button class="row" data-move="file"><span class="row-label">폴더로 이동</span></button>
+    <button class="row" data-open="dlg-remove"><span class="min-w-0 flex-1"><span class="row-label block">목록에서 삭제</span><span class="row-sub">원본 파일은 그대로</span></span></button>
   </div>
   </div>
   <div class="sheet-foot"><button class="text-btn" data-close>닫기</button></div>
@@ -869,24 +614,24 @@ const ic = (n, c = '') => `<i class="ph-bold ph-${n} ${c}" aria-hidden="true"></
 const check = on => `<i data-check class="ph-bold ph-check text-[20px] text-accent lg:text-[16px] ${on ? '' : 'invisible'}" aria-hidden="true"></i>`;
 const lg = matchMedia('(min-width: 1024px)'), xl = matchMedia('(min-width: 1280px)');
 
-// 목업 데이터. 일곱 번째 값은 도면이 든 폴더(빈 값은 맨 위)
+// 목업 데이터. 여섯 번째 값은 도면이 든 폴더(빈 값은 맨 위)
 const files = [
-  ['1층 평면도.dwg', '2013', '1.2 MB', '2026-12-03', 'mini-plan', '완료', 'f2'],
-  ['2층 평면도.dwg', '2013', '1.1 MB', '2026-12-03', 'mini-plan', '완료', 'f2'],
-  ['입면도_남측.dwg', '2018', '864 KB', '2026-11-28', 'mini-elev', '완료', 'f3'],
-  ['단면도_A-A.dwg', '2018', '912 KB', '2026-11-28', 'mini-sect', '완료', 'f3'],
-  ['지하1층_기계실_배관_평면도_최종_수정3_발주처검토반영.dwg', '2010', '3.4 MB', '2026-11-21', 'mini-plan', '변환 중 62%', 'f1'],
-  ['창호일람표.dwg', '2007', '412 KB', '2026-11-14', 'mini-sect', '대기', 'f4'],
-  ['전기_조명배치도.dxf', 'DXF', '2.8 MB', '2026-11-14', 'mini-plan', '대기', ''],
-  ['배치도_구버전.dwg', '', '', '2026-10-30', '', '실패', '']
+  ['1층 평면도.dwg', '2013', '1.2 MB', '2026-12-03', 'mini-plan', 'f2'],
+  ['2층 평면도.dwg', '2013', '1.1 MB', '2026-12-03', 'mini-plan', 'f2'],
+  ['입면도_남측.dwg', '2018', '864 KB', '2026-11-28', 'mini-elev', 'f3'],
+  ['단면도_A-A.dwg', '2018', '912 KB', '2026-11-28', 'mini-sect', 'f3'],
+  ['지하1층_기계실_배관_평면도_최종_수정3_발주처검토반영.dwg', '2010', '3.4 MB', '2026-11-21', 'mini-plan', 'f1'],
+  ['창호일람표.dwg', '2007', '412 KB', '2026-11-14', 'mini-sect', 'f4'],
+  ['전기_조명배치도.dxf', 'DXF', '2.8 MB', '2026-11-14', 'mini-plan', ''],
+  ['배치도_구버전.dwg', '', '', '2026-10-30', '', '']
 ];
 // 폴더: [id, 이름, 상위 폴더]. 현장별 폴더 안에 다시 폴더. 깊이 제한 없음
 let folders = [['f1', '판교 테크노밸리 오피스 리모델링 금속공사', ''], ['f2', '평면도', 'f1'], ['f3', '입면, 단면', 'f1'], ['f4', '성수동 카페', ''], ['f5', '광교 상가', '']];
 
 // 도면 목록. 폴더 탭은 지금 폴더(cwd)의 폴더와 도면, 최근 탭과 검색 결과는 폴더와 무관하게 전체
 let lib = 'folder', cwd = '', openFile = 0, libEmpty = false, moving = null, naming = null, menuFile = 0, menuFolder = '', nextFolder = 6;
-// 고른 도면과 삭제한 도면은 번호로 기억. files의 번호를 뷰어와 내보내기 화면이 함께 써서 목록을 다시 그려도 번호는 그대로
-const picked = new Set(), removed = new Set();
+// 삭제한 도면은 번호로 기억. files의 번호를 뷰어와 함께 써서 목록을 다시 그려도 번호는 그대로
+const removed = new Set();
 const folderOf = id => folders.find(f => f[0] === id);
 // 폴더는 이름순. 도면은 연 순서(목업 자료의 순서)
 const byName = (a, b) => a[1].localeCompare(b[1], 'ko');
@@ -895,11 +640,11 @@ const subtree = id => [id, ...kids(id).flatMap(f => subtree(f[0]))];
 const pathOf = id => { const out = []; for (let f = folderOf(id); f; f = folderOf(f[2])) out.unshift(f[1]); return out; };
 const alive = () => files.map((f, i) => i).filter(i => !removed.has(i));
 // 폴더 안의 것은 아래 폴더까지 모두 셈. 삭제 확인 문구와 같은 숫자
-const inside = id => { const ids = subtree(id); return [ids.length - 1, alive().filter(i => ids.includes(files[i][6])).length]; };
+const inside = id => { const ids = subtree(id); return [ids.length - 1, alive().filter(i => ids.includes(files[i][5])).length]; };
 const countText = ([fo, dr]) => [fo && `폴더 ${fo}개`, dr && `도면 ${dr}개`].filter(Boolean).join(', ');
-const rowMenu = (attr, label) => `<button class="icon-btn sel-hide mr-2 text-sub lg:absolute lg:right-1 lg:mr-0 lg:hidden lg:border lg:border-line lg:bg-white lg:hover:text-ink lg:group-focus-within:grid lg:group-hover:grid" ${attr} aria-label="${label}" aria-expanded="false">${ic('dots-three-vertical')}</button>`;
+const rowMenu = (attr, label) => `<button class="icon-btn mr-2 text-sub lg:absolute lg:right-1 lg:mr-0 lg:hidden lg:border lg:border-line lg:bg-white lg:hover:text-ink lg:group-focus-within:grid lg:group-hover:grid" ${attr} aria-label="${label}" aria-expanded="false">${ic('dots-three-vertical')}</button>`;
 function fileRow(i, withPath) {
-  const [n, , s, d, th, , fo] = files[i];
+  const [n, , s, d, th, fo] = files[i];
   if (!th) return `<li class="flex items-center"><button class="row min-w-0 flex-1" data-open="dlg-fail">
         <span class="thumb grid place-items-center bg-error/10 text-[22px] text-error lg:text-[16px]">${ic('warning')}</span>
         <span class="min-w-0 flex-1"><span class="row-title">${n}</span><span class="row-sub">열 수 없음. 눌러서 확인</span></span>
@@ -910,7 +655,6 @@ function fileRow(i, withPath) {
   const sub = where.length ? `<span class="row-sub flex" title="${where.join(' › ')}"><span class="min-w-0 truncate">${where.slice(0, -1).join(' › ') || where[0]}</span>${where.length > 1 ? `<span class="max-w-[60%] shrink-0 truncate">&nbsp;› ${where.at(-1)}</span>` : ''}</span>`
     : `<span class="row-sub tabular-nums">${s}, ${d}</span>`;
   return `<li class="group relative flex items-center">
-      <label class="sel-only -mr-2 py-4 pl-5 lg:-mr-1 lg:py-2 lg:pl-4"><input type="checkbox" class="chk" data-sel="${i}" ${picked.has(i) ? 'checked' : ''} aria-label="${n} 선택"></label>
       <a href="#viewer" data-file="${i}" ${i === openFile ? 'aria-current="true"' : ''} class="row min-w-0 flex-1 lg:aria-[current=true]:bg-fill">
         <svg viewBox="0 0 900 560" class="thumb" aria-hidden="true"><use href="#${th}" fill="none" stroke="#e5e5e5" stroke-width="10"/></svg>
         <span class="min-w-0 flex-1"><span class="row-title" title="${n}">${n}</span>${sub}</span>
@@ -918,13 +662,13 @@ function fileRow(i, withPath) {
       ${rowMenu('data-file-menu', `${n} 작업`)}</li>`;
 }
 // 검색 결과의 폴더 행은 안의 개수 대신 어디에 있는 폴더인지 표시
-const folderRow = ([id, name, parent], withPath) => `<li class="group relative flex items-center" data-folder-row>
+const folderRow = ([id, name, parent], withPath) => `<li class="group relative flex items-center">
       <button class="row min-w-0 flex-1" data-folder="${id}">
         <span class="thumb fbox grid place-items-center bg-fill text-[22px] text-sub lg:text-[16px]">${ic('folder')}</span>
         <span class="min-w-0 flex-1"><span class="row-title" title="${name}">${name}</span><span class="row-sub tabular-nums">${withPath ? ['도면', ...pathOf(parent)].join(' › ') : countText(inside(id)) || '비어 있음'}</span></span>
       </button>
       ${rowMenu(`data-folder-menu="${id}"`, `${name} 폴더 작업`)}</li>`;
-const newFolderRow = `<li class="sel-hide"><button class="row text-sub" data-new-folder>
+const newFolderRow = `<li><button class="row text-sub" data-new-folder>
       <span class="thumb grid place-items-center border border-dashed border-(--edge) bg-transparent text-[22px] lg:text-[16px]">${ic('folder-plus')}</span><span class="row-label">새 폴더</span></button></li>`;
 function renderLib(moveFocus) {
   const q = $('#lib-q').value.trim().toLowerCase(), all = libEmpty ? [] : alive();
@@ -933,48 +677,25 @@ function renderLib(moveFocus) {
   const found = q && !libEmpty ? folders.filter(f => f[1].toLowerCase().includes(q)).sort(byName) : [];
   $('#file-list').innerHTML = q ? found.map(f => folderRow(f, true)).join('') + all.filter(i => files[i][0].toLowerCase().includes(q)).map(i => fileRow(i, true)).join('')
     : lib === 'recent' ? all.map(i => fileRow(i, true)).join('')
-    : newFolderRow + (libEmpty ? '' : kids(cwd).map(f => folderRow(f)).join('')) + all.filter(i => files[i][6] === cwd).map(i => fileRow(i)).join('');
+    : newFolderRow + (libEmpty ? '' : kids(cwd).map(f => folderRow(f)).join('')) + all.filter(i => files[i][5] === cwd).map(i => fileRow(i)).join('');
   $('#lib-here').hidden = !here;
   if (here) { $('#lib-here-name').textContent = here[1]; $('#lib-here-path').textContent = ['도면', ...pathOf(here[2])].join(' › '); }
   const none = !$('#file-list [data-file], #file-list [data-folder], #file-list [data-open]');
   $('#home-empty').hidden = !none;
-  const [t, d] = q ? ['검색 결과 없음', '도면이나 폴더 이름의 일부로 검색. 폴더와 무관하게 전체에서 찾음'] : here ? ['빈 폴더', '파일 열기로 이 폴더에 도면 추가. 다른 도면은 선택한 뒤 이동'] : [browse ? '도면 없음' : '최근 도면 없음', 'DWG, DXF 파일을 열면 여기에 표시'];
+  const [t, d] = q ? ['검색 결과 없음', '도면이나 폴더 이름의 일부로 검색. 폴더와 무관하게 전체에서 찾음'] : here ? ['빈 폴더', '파일 열기로 이 폴더에 도면 추가. 있는 도면은 행의 메뉴에서 이동'] : [browse ? '도면 없음' : '최근 도면 없음', 'DWG, DXF 파일을 열면 여기에 표시'];
   $('#home-empty-t').textContent = t; $('#home-empty-d').textContent = d;
   $('#lib-count').textContent = all.length;
   $('#btn-open').dataset.toast = here ? `파일 선택 (기기 파일 선택 화면). 연 도면은 "${here[1]}" 폴더에 추가` : '파일 선택 (기기 파일 선택 화면)';
-  // 고른 도면은 지금 보이는 목록 안의 것만 유지. 안 보이는 도면이 함께 삭제되거나 이동되지 않게
-  [...picked].forEach(i => { if (!$(`[data-sel="${i}"]`)) picked.delete(i); });
-  syncPicked();
   if (moveFocus) (here ? $('#lib-up') : $('#lib-tabs [aria-selected=true]')).focus();
-}
-function syncPicked() {
-  $('#sel-count').textContent = picked.size;
-  $$('[data-folder-row]').forEach(el => el.inert = !!B.dataset.select);
 }
 function openFolder(id, moveFocus) { cwd = id; renderLib(moveFocus); $('#file-list').parentElement.scrollTop = 0; }
 renderLib();
 
-$('#export-rows').innerHTML = files.map(([n, v, s, , , st]) => {
-  const fail = st === '실패', done = st === '완료', run = st.startsWith('변환');
-  const right = fail ? `<button class="inline-flex h-11 cursor-pointer items-center gap-1 font-semibold text-error lg:h-8" data-open="dlg-fail">${ic('warning', 'text-[16px] lg:text-[14px]')}실패</button>`
-    : done ? `<span class="inline-flex items-center gap-1 text-sub">${ic('check-circle', 'text-[16px] text-ok lg:text-[14px]')}완료</span>`
-    : `<span class="tabular-nums ${run ? 'font-semibold' : 'text-sub'}">${st}</span>`;
-  return `<li class="flex min-h-11 items-center gap-3 border-b border-line px-5 text-[14px] lg:min-h-8 lg:px-4 lg:text-[13px]"><span class="min-w-0 flex-1 truncate font-medium ${fail ? 'text-sub' : ''}" title="${n}">${n}</span>
-    <span class="hidden w-14 text-sub lg:block">${v || '-'}</span><span class="hidden w-16 text-right text-sub tabular-nums lg:block">${s || '-'}</span>
-    <span class="flex shrink-0 justify-end lg:w-24">${right}</span></li>`;
-}).join('');
-
-const formats = [['PNG', '선명한 이미지', 1], ['JPG', '용량 작은 이미지'], ['PDF', '벡터. 인쇄용. 도곽, 배치별 1장'], ['DXF', 'R14 형식. 구버전 캐드와 다른 프로그램 전달용']];
-$('#format-list').innerHTML = formats.map(([n, d, on]) => `<button role="radio" aria-checked="${!!on}" class="row"><span class="min-w-0 flex-1"><span class="row-title">${n}</span><span class="row-sub">${d}</span></span>${check(on)}</button>`).join('');
-
-const quick = [['image', '이미지로 저장', 'PNG, 긴 변 4,000 px, 전체 범위', 'PNG 1개 저장 완료'], ['file-pdf', 'PDF로 저장', '벡터, 흑백, 도곽 3장', 'PDF 1개 저장 완료'], ['file-text', 'DXF로 저장', 'R14 형식. 구버전 캐드 전달용', 'DXF 1개 저장 완료'], ['printer', '인쇄', '브라우저 인쇄 창 열기', ''], ['share-network', '공유', '이미지로 공유', '공유 대상 선택 (기기 공유 화면)']];
-$('#export-list').innerHTML = quick.map(([i, n, d, msg]) => `<button class="row ${msg ? '' : 'lg:hidden'}" data-close ${msg ? `data-toast="${msg}"` : 'data-print'}><span class="ico">${ic(i)}</span><span class="min-w-0 flex-1"><span class="row-title">${n}</span><span class="row-sub">${d}</span></span></button>`).join('');
-
-const blocks = [['CONCENT', 'E-전등', 44], ['LIGHT-DN', 'E-전등', 28], ['DOOR', 'A-창호', 16, [['D1 900 x 2,100', 2], ['D2 800 x 2,100', 7], ['D3 1,500 x 2,100', 1], ['D4 1,500 x 2,100', 1], ['D5 700 x 2,100', 1], ['D6 1,500 x 2,100', 4]]], ['WINDOW', 'A-창호', 42, [['W1 800 x 1,200', 3], ['W2 500 x 1,200', 20], ['W3 1,800 x 1,200', 7], ['외 4종', 12]]], ['*U48', '-', 10, null, '익명 블록'], ['A$C26F80365', 'A-가구', 6, null, '자동 생성 이름'], ['BATH-TUB', 'A-가구', 2]];
-// 휴대폰은 레이어와 이름 지정을 블록명 아래 줄에, 넓은 화면은 따로 열에 표시
-const rename = '<button class="text-btn -mx-3 underline underline-offset-2">이름 지정</button>';
-$('#block-rows').innerHTML = blocks.map(([n, l, c, sub, anon]) => `<tr><td class="td"><span class="font-semibold">${n}</span>${anon ? ` <span class="chip ml-1">${anon}</span>` : ''}<span class="flex items-center gap-4 text-[13px] text-sub sm:hidden">${l}${anon ? rename : ''}</span></td><td class="td hidden sm:table-cell">${l}</td><td class="td num font-semibold">${c}</td><td class="td hidden text-right sm:table-cell">${anon ? rename : ''}</td></tr>`
-  + (sub || []).map(([a, q]) => `<tr><td class="td pl-9 text-sub first:pl-9 lg:first:pl-8">${a}</td><td class="td hidden sm:table-cell"></td><td class="td num">${q}</td><td class="td hidden sm:table-cell"></td></tr>`).join('')).join('');
+const quick = [['image', '이미지', '보는 배경 그대로', 'PNG 1개'], ['file-pdf', 'PDF', '확대해도 선명함', 'PDF 1개'], ['file', '원본 파일', 'DWG, 1.2 MB', '원본 파일']];
+// 한 줄에 저장과 공유. 공유가 안 되는 기기에서는 공유 버튼이 없음
+$('#export-list').innerHTML = quick.map(([i, n, d, what]) => `<div class="row row-static"><span class="ico">${ic(i)}</span><span class="min-w-0 flex-1"><span class="row-title">${n}</span><span class="row-sub">${d}</span></span>
+    <span class="flex shrink-0 gap-1"><button class="icon-btn bg-fill hover:bg-line active:bg-line" data-close data-toast="공유 대상 선택 (기기 공유 화면)" aria-label="${n} 공유">${ic('share-network')}</button><button class="btn-small" data-close data-toast="${what} 저장 완료" aria-label="${n} 저장">저장</button></span></div>`).join('')
+  + `<button class="row" data-close data-print><span class="ico">${ic('printer')}</span><span class="min-w-0 flex-1"><span class="row-title">인쇄</span><span class="row-sub">브라우저 인쇄 창 열기</span></span>${ic('caret-right', 'caret')}</button>`;
 
 const layers = [['wall', 'A-벽체', 412, '#fafafa'], ['door', 'A-창호', 268, '#a3a3a3'], ['furn', 'A-가구', 187, '#8a8a8a'], ['elec', 'E-전등', 96, '#d4d4d4'], ['dim', 'A-치수', 214, '#a3a3a3'], ['text', 'A-문자', 11, '#e5e5e5'], ['cen', 'A-중심선', 44, '#737373'], ['-', 'A-실경계', 10, '#9ca3af'], ['-', 'A-해치', 3, '#6b7280'], ['-', '0', 23, '#fafafa'], ['', 'S-기둥', 0, '#525252'], ['', 'M-설비_급수배관_지하1층_기계실_연결부', 0, '#525252'], ['', 'Defpoints', 0, '#525252']];
 // 레이어 색은 테두리 있는 원으로 표시. 네모는 이 화면의 체크박스와 모양이 같아 빈 체크박스처럼 보이고, 테두리가 없으면 흰 패널에서 흰색 레이어가 안 보임
@@ -984,81 +705,28 @@ $('#layer-rows').innerHTML = layers.map(([k, n, c, col]) => `<li data-layer-name
 function layerCount() { const all = $$('#layer-rows [data-layer]'); $('#layer-count').textContent = `${all.length}개 중 ${all.filter(c => c.checked).length}개 켜짐`; }
 layerCount();
 
-const measures = [['ruler', '거리', '두 점', 1], ['path', '연속 거리', '꺾인 경로의 구간별 길이와 합계'], ['polygon', '면적', 'm², 평 함께 표시'], ['angle', '각도', ''], ['crosshair', '좌표', '']];
+const measures = [['ruler', '거리', '두 점', 1], ['polygon', '면적', '㎡, 평 함께 표시']];
 $('#measure-list').innerHTML = measures.map(([i, n, d, on]) => `<button role="radio" aria-checked="${!!on}" class="row" data-close data-measure="${n}"><span class="ico">${ic(i)}</span><span class="min-w-0 flex-1"><span class="row-title">${n}</span>${d ? `<span class="row-sub">${d}</span>` : ''}</span>${check(on)}</button>`).join('');
 
 const markups = [['cloud', '구름', 1], ['arrow-up-right', '화살표'], ['text-t', '문자'], ['square', '사각형'], ['circle', '원'], ['highlighter', '형광펜']];
 $('#markup-list').innerHTML = markups.map(([i, n, on]) => `<button role="radio" aria-checked="${!!on}" data-close class="opt">${ic(i, 'text-[22px] lg:text-[18px]')}${n}</button>`).join('');
 
-const checks = [['warning', 1, '폰트 대체 2', "ghs.shx (문자 스타일 'KOR') 외 1"], ['warning', 1, 'Xref 누락 1', '..\\xref\\X-GRID.dwg'], ['warning', 1, '표시 못 한 객체 2', 'OLE 1, 3D 솔리드 1'], ['info', 0, '미사용 레이어 3', 'S-기둥 외 2. PURGE 대상'], ['info', 0, '0 레이어 객체 23', 'LINE 19, CIRCLE 4'], ['info', 0, '익명 블록 11', '수량산출에서 이름 지정']];
-$('#check-rows').innerHTML = checks.map(([i, w, n, d]) => `<button class="row"><span class="ico ${w ? 'ico-warn' : ''}">${ic(i)}</span><span class="min-w-0 flex-1"><span class="row-title">${n}</span><span class="row-sub">${d}</span></span>${ic('caret-right', 'caret')}</button>`).join('');
-
-const tools = [['scale', 'scales', '축척 계산', '문자 높이, 용지 범위'], ['unit', 'arrows-left-right', '단위 환산', 'm² ↔ 평, mm ↔ inch'], ['script', 'terminal-window', '좌표 → 스크립트', '엑셀 좌표를 SCR 명령으로'], ['version', 'file-magnifying-glass', 'DWG 버전', '버전 확인, 하위 버전 저장'], ['compare', 'git-diff', '도면 비교', '두 도면의 추가, 삭제 표시', 1], ['pdf', 'file-pdf', 'PDF → DXF', '벡터 PDF 변환', 1], ['settings', 'gear', '설정', '저장 공간, 기본값, 라이선스']];
-$('#tool-list').innerHTML = tools.map(([k, i, n, d, exp]) => `<button class="row lg:aria-[current=true]:bg-fill" data-tool="${k}"><span class="ico">${ic(i)}</span><span class="min-w-0 flex-1"><span class="row-title">${n}${exp ? ' <span class="chip ml-1 align-middle">실험</span>' : ''}</span><span class="row-sub">${d}</span></span><span class="lg:hidden">${ic('caret-right', 'caret')}</span></button>`).join('');
-const toolCta = { script: '<button class="btn-grey flex-1 lg:flex-none" data-toast="클립보드에 복사함">복사</button><button class="cta flex-[2] lg:flex-none" data-toast="SCR 1개 저장 완료">SCR 저장</button>', version: '<button class="btn-grey flex-1 lg:flex-none" data-go="export">DXF 내보내기</button><button class="cta flex-[2] lg:flex-none" data-toast="2007 형식으로 저장 완료">하위 버전으로 저장</button>', compare: '<button class="cta" data-toast="비교 완료. 변경 4건">비교</button>', pdf: '<button class="cta" data-toast="PDF 파일 선택 (기기 파일 선택 화면)">PDF 파일 선택</button>' };
-
 // 화면 전환. 휴대폰은 왼쪽 목록과 본문 중 하나만, PC는 둘 다 표시
-const parent = { export: 'viewer', takeoff: 'viewer' };
 function sync() {
-  $$('[data-side-panel]').forEach(el => el.hidden = el.dataset.sidePanel !== B.dataset.side);
   $$('[data-main-panel]').forEach(el => el.hidden = el.dataset.mainPanel !== B.dataset.main);
-  $$('#tabbar [data-go]').forEach(a => a.setAttribute('aria-current', a.dataset.go === B.dataset.side ? 'page' : 'false'));
   $$('dialog[open]').forEach(d => d.close());
   hidePop(); endCmd(); closeMenus(); hideTip();
 }
-function side(tab) { B.dataset.side = tab; B.dataset.screen = 'side'; if (tab !== 'home') selectMode(false); sync(); }
-function main(view, remember = true) {
-  if (remember && (view === 'export' || view === 'takeoff')) parent[view] = !lg.matches && B.dataset.screen === 'side' ? '@side' : B.dataset.main === view ? parent[view] : B.dataset.main;
-  B.dataset.main = view; B.dataset.screen = 'main';
-  if (view === 'tool' || view === 'settings') B.dataset.side = 'tools';
-  if (view === 'viewer') B.dataset.side = 'home';
-  if (view !== 'tool' && view !== 'settings') $$('[data-tool]').forEach(b => b.removeAttribute('aria-current'));
-  selectMode(false); sync();
-}
-function go(v) { v === 'home' || v === 'tools' ? side(v) : main(v); }
-function back() {
-  const v = B.dataset.main;
-  if (v === 'viewer') return side('home');
-  if (v === 'tool' || v === 'settings') return side('tools');
-  parent[v] === '@side' ? side('home') : main(parent[v] || 'viewer', false);
-}
-// DWG 형식 이름의 연도는 그 형식을 처음 쓴 AutoCAD 연도. 형식은 몇 해에 한 번만 바뀌어 2018 형식이 최신
-const dwgFormats = [['2018', 'AC1032', 'AutoCAD 2018부터 최신 버전까지 쓰는 형식'], ['2013', 'AC1027', 'AutoCAD 2013~2017의 형식'], ['2010', 'AC1024', 'AutoCAD 2010~2012의 형식'], ['2007', 'AC1021', 'AutoCAD 2007~2009의 형식']];
-let dwgFormat = 0;
-function showVersion() {
-  const [name, code, desc] = dwgFormats[dwgFormat], lower = dwgFormats.slice(dwgFormat + 1);
-  $('#ver-name').textContent = `${name} 형식`; $('#ver-desc').textContent = `${desc} (${code})`;
-  // 받는 쪽 버전을 몰라도 열리도록 가장 낮은 형식이 기본 선택
-  $('#ver-list').innerHTML = lower.map(([n], j) => { const on = j === lower.length - 1; return `<button role="radio" aria-checked="${on}" class="row" data-ver="${n}"><span class="min-w-0 flex-1"><span class="row-label block">${n} 형식</span><span class="row-sub">AutoCAD ${n} 이상에서 열림</span></span>${check(on)}</button>`; }).join('');
-  $('#ver-save').hidden = !lower.length; $('#ver-none').hidden = !!lower.length;
-  // 낮출 형식이 없으면 저장 버튼을 숨기고 DXF 내보내기가 주 버튼
-  const [dxf, save] = $$('#tool-cta button');
-  dxf.className = lower.length ? 'btn-grey flex-1 lg:flex-none' : 'cta lg:flex-none';
-  save.hidden = !lower.length; if (lower.length) save.dataset.toast = `${lower[lower.length - 1][0]} 형식으로 저장 완료`;
-}
-function showTool(k) {
-  const t = tools.find(x => x[0] === k) || tools[0];
-  main(t[0] === 'settings' ? 'settings' : 'tool');
-  $$('[data-tool]').forEach(b => b.setAttribute('aria-current', b.dataset.tool === t[0]));
-  if (t[0] === 'settings') return;
-  $$('[data-tool-panel]').forEach(p => p.hidden = p.dataset.toolPanel !== t[0]);
-  $('#tool-title').textContent = t[2];
-  $('#tool-cta').hidden = !toolCta[t[0]];
-  $('#tool-cta > div').innerHTML = toolCta[t[0]] || '';
-  if (t[0] === 'version') showVersion();
-}
-function selectMode(on) {
-  on ? B.dataset.select = '1' : delete B.dataset.select;
-  $('#btn-select').textContent = on ? '완료' : '선택';
-  $('#btn-select').setAttribute('aria-pressed', on);
-  if (!on) { picked.clear(); $$('[data-sel]').forEach(c => c.checked = false); }
-  syncPicked();
-}
-// 이동: 도면 하나(행 메뉴), 고른 도면 여러 개(선택 모드), 폴더 하나(폴더 행 메뉴). 폴더는 자기 자신과 그 아래로는 옮길 수 없어 목록에서 뺌
+function side() { B.dataset.screen = 'side'; sync(); }
+function main(view) { B.dataset.main = view; B.dataset.screen = 'main'; sync(); }
+function go(v) { v === 'home' ? side() : main(v); }
+// 휴대폰은 목록으로. PC는 목록이 늘 보이므로 설정에서 보던 도면으로
+function back() { lg.matches ? main('viewer') : side(); }
+// 이동: 도면 하나나 폴더 하나(행 메뉴). 폴더는 자기 자신과 그 아래로는 옮길 수 없어 목록에서 뺌
 function renderMove() {
-  const fo = moving.folder, skip = fo ? subtree(fo) : [], one = moving.files.length === 1;
-  const from = fo ? folderOf(fo)[2] : one ? files[moving.files[0]][6] : null;
-  $('#move-what').textContent = fo ? `폴더 "${folderOf(fo)[1]}"` : one ? files[moving.files[0]][0] : `도면 ${moving.files.length}개`;
+  const fo = moving.folder, skip = fo ? subtree(fo) : [];
+  const from = fo ? folderOf(fo)[2] : files[moving.file][5];
+  $('#move-what').textContent = fo ? `폴더 "${folderOf(fo)[1]}"` : files[moving.file][0];
   // 지금 있는 위치는 누르는 행이 아니라 표시만. 눌러도 달라지는 것이 없음
   const row = (id, name, depth, icon) => {
     const body = `${'<span class="w-6 shrink-0 lg:w-4"></span>'.repeat(depth)}<span class="ico">${ic(icon)}</span><span class="row-label truncate" title="${name}">${name}</span>`;
@@ -1069,17 +737,15 @@ function renderMove() {
     + (fo ? '' : `<button class="row text-sub" data-move-new><span class="ico">${ic('folder-plus')}</span><span class="row-label">새 폴더에 넣기</span></button>`);
 }
 function openMove(kind, anchor, keepPlace) {
-  const ids = kind === 'sel' ? [...picked] : kind === 'file' ? [menuFile] : [];
-  if (kind === 'sel' && !ids.length) { toast('이동할 도면을 먼저 선택'); return; }
-  moving = { files: ids, folder: kind === 'folder' ? menuFolder : '' };
+  moving = { file: menuFile, folder: kind === 'folder' ? menuFolder : '' };
   renderMove();
   if (lg.matches) showPop('move', anchor, keepPlace); else openDialog('dlg-move');
 }
 function moveTo(id) {
-  const n = moving.files.length, what = moving.folder ? '폴더' : n > 1 ? `도면 ${n}개` : '도면';
-  if (moving.folder) folderOf(moving.folder)[2] = id; else moving.files.forEach(i => files[i][6] = id);
+  const what = moving.folder ? '폴더' : '도면';
+  if (moving.folder) folderOf(moving.folder)[2] = id; else files[moving.file][5] = id;
   moving = null; hidePop(); $$('dialog[open]').forEach(d => d.close());
-  selectMode(false); renderLib();
+  renderLib();
   toast(`${what} 이동 완료: ${id ? pathOf(id).join(' › ') : '맨 위'}`);
 }
 // 새 폴더와 이름 바꾸기는 같은 창. new: 지금 폴더 안에 만듦, new-move: 맨 위에 만들고 옮기던 것을 넣음
@@ -1111,7 +777,7 @@ function askRemoveFolder() {
 }
 function removeFolder() {
   const ids = subtree(menuFolder);
-  alive().forEach(i => { if (ids.includes(files[i][6])) removed.add(i); });
+  alive().forEach(i => { if (ids.includes(files[i][5])) removed.add(i); });
   if (ids.includes(cwd)) cwd = folderOf(menuFolder)[2];
   folders = folders.filter(f => !ids.includes(f[0]));
   $('#dlg-folder-remove').close(); renderLib();
@@ -1145,7 +811,7 @@ let popKind = null, popAnchor = null;
 function placePop() {
   const p = $('#pop'), r = popAnchor.getBoundingClientRect(), h = Math.min(p.offsetHeight, innerHeight * 0.7);
   p.style.left = Math.max(8, Math.min(r.left, innerWidth - p.offsetWidth - 8)) + 'px';
-  // 아래에 자리가 없으면 누른 버튼 위로. 화면 아래쪽의 버튼(선택 모드의 이동)을 가리지 않게
+  // 아래에 자리가 없으면 누른 버튼 위로. 화면 아래쪽의 행을 가리지 않게
   const below = r.bottom + 6, above = r.top - 6 - h;
   p.style.top = (below + h > innerHeight - 8 && above >= 8 ? above : Math.min(below, innerHeight - h - 8)) + 'px';
 }
@@ -1182,14 +848,13 @@ const helpTopics = [
     ['lock', '기기 안에서만 처리', '파일을 서버로 보내지 않음'],
     ['hard-drives', '사본 저장', '연 도면은 이 기기에 저장되어 다음에 바로 열림. 원본 파일은 따로 보관'],
     ['folder', '폴더', '현장별로 폴더를 만들어 정리. 폴더 안에 폴더 가능. 폴더 안에서 연 도면은 그 폴더에 들어감'],
-    ['check-square', '선택', '여러 도면을 한꺼번에 내보내기, 다른 폴더로 이동, 삭제'],
     ['wifi-slash', '오프라인', '설정에서 홈 화면에 추가하면 인터넷 없이 사용']]],
   ['view', '도면 보기', 'eye', '확대, 레이어, 측정, 검색', [
     ['arrows-out-cardinal', '확대와 이동', '두 손가락으로 확대, 한 손가락으로 이동. PC는 휠과 끌기'],
     ['corners-out', '전체 보기', '도면 전체를 화면에 맞춤. PC 단축키 F'],
     ['layout', '모형/배치', '모형은 실제 크기로 그린 공간, 배치는 출력용 용지 화면'],
     ['stack', '레이어', '벽, 창호, 치수처럼 종류별로 나눈 층. 켜고 꺼서 필요한 것만 표시'],
-    ['ruler', '측정', '거리, 면적, 각도. 끝점 가까이를 누르면 그 점에 정확히 붙음'],
+    ['ruler', '측정', '거리, 면적. 끝점 가까이를 누르면 그 점에 정확히 붙음'],
     ['pencil-simple-line', '마크업', '구름, 화살표, 문자로 표시. 원본 파일은 바뀌지 않음'],
     ['magnifying-glass', '문자 검색', '도면 안의 글자를 찾아 그 위치로 이동. PC 단축키 Ctrl+F'],
     ['circle-half', '배경', '검정, 흰색, 흑백. 햇빛 아래에서는 흑백이 읽기 쉬움']]],
@@ -1199,31 +864,18 @@ const helpTopics = [
     ['keyboard', 'PC', 'Enter로 끝내고 Esc로 취소'],
     ['ruler', '단위', '도면에 적힌 값을 믿지 않고 직접 지정. 기본 mm. 측정값은 참고용'],
     ['cloud', '마크업', '이 기기에만 저장. 이미지와 PDF로 내보낼 때 포함 가능']]],
-  ['export', '내보내기와 인쇄', 'export', '이미지, PDF, DXF, 인쇄', [
-    ['image', '이미지 (PNG, JPG)', '메신저로 보내거나 문서에 넣을 때'],
-    ['file-pdf', 'PDF', '확대해도 선이 깨지지 않음. 도곽이나 배치마다 한 장'],
-    ['file-text', 'DXF', '다른 캐드 프로그램이나 오래된 캐드에서 열 때'],
+  ['export', '내보내기와 인쇄', 'export', '이미지, PDF, 원본 파일, 인쇄', [
+    ['image', '이미지', '메신저로 보내거나 문서에 넣을 때. 보고 있는 배경 그대로 저장'],
+    ['file-pdf', 'PDF', '확대해도 선이 깨지지 않음. 배경이 흑백이면 흑백으로 저장'],
+    ['file', '원본 파일', '받은 DWG, DXF를 바꾸지 않고 그대로 저장하거나 공유'],
     ['printer', '인쇄', '브라우저의 인쇄 창에서 용지와 방향 지정'],
-    ['frame-corners', '범위', '전체, 현재 화면, 영역, 도곽별, 배치별'],
-    ['files', '여러 도면', '도면 목록에서 선택하면 한꺼번에 변환해 ZIP 하나로 저장']]],
-  ['takeoff', '수량산출', 'table', '블록 개수, 길이, 면적을 표로', [
-    ['cube', '블록', '문, 창, 콘센트처럼 반복해 쓰는 부품의 개수'],
-    ['line-segments', '길이, 면적', '레이어별 선 길이. 면적은 닫힌 폴리선과 해치만 계산'],
-    ['text-t', '문자, 좌표', '도면의 글자 목록, 블록 삽입점과 점의 좌표'],
-    ['info', '세는 기준', '모형 공간 기준. 다른 블록 안에 든 블록과 Xref는 제외'],
-    ['table', '저장', '엑셀이나 CSV 파일']]],
-  ['tools', '도구', 'toolbox', '계산과 파일 변환', [
-    ['scales', '축척 계산', '모형에서 써야 할 문자 높이와 용지에 들어가는 범위'],
-    ['arrows-left-right', '단위 환산', 'm²와 평, mm와 inch'],
-    ['terminal-window', '좌표 → 스크립트', '엑셀의 좌표를 캐드에서 실행할 SCR 파일로'],
-    ['file-magnifying-glass', 'DWG 버전', '파일 형식 확인. 오래된 캐드에서 열리게 낮은 형식으로 저장'],
-    ['flask', '실험 표시', '결과가 다를 수 있는 기능. 확인하고 사용']]],
+    ['frame-corners', '범위', '전체, 현재 화면, 도곽별. 도곽별은 한 파일에 여러 장이 그려진 도면을 장마다 나눔']]],
   ['keep', '알아둘 것', 'info', '저장, 폰트, 한계', [
     ['eye', '보는 도구', '도면을 고치는 기능은 없음. 원본 파일은 바뀌지 않음'],
     ['hard-drives', '저장', '사본과 마크업은 이 기기의 브라우저에만 보관. 브라우저 데이터를 지우면 함께 삭제'],
     ['archive', '백업', '설정에서 폴더, 도면, 마크업을 파일 하나로 내보내고 다른 기기에서 가져옴. 자동으로 되지 않으므로 직접 만들어 보관'],
     ['text-aa', '폰트', '캐드 전용 폰트(SHX)는 들어 있지 않음. 없는 폰트는 기본 폰트로 표시되고 글자 폭이 다를 수 있음'],
-    ['warning', '표시 못 하는 객체', '3D 객체 등은 도면 정보와 도면 검사에 표시']]],
+    ['warning', '표시 못 하는 객체', '3D 객체 등은 도면 정보에 표시']]],
   ['terms', '용어', 'book-open', '레이어, 블록, 도곽 등', [
     ['file', 'DWG, DXF', '캐드 도면 파일 형식. DXF는 프로그램 사이에 주고받는 형식'],
     ['stack', '레이어', '벽, 창호, 치수처럼 종류별로 나눈 층'],
@@ -1254,8 +906,7 @@ function openHelp(topic, anchor) {
 const terms = {
   range: ['범위와 도곽', '도곽은 도면 한 장을 둘러싼 테두리 틀. 도곽별을 고르면 한 파일에 여러 장이 그려진 도면을 장마다 나눠 저장'],
   osnap: ['객체 스냅', '끝점, 교차점 같은 정확한 점에 붙는 기능. 켜 두면 그 점 가까이를 눌러도 정확히 맞춰짐'],
-  xref: ['Xref', '다른 도면 파일을 불러와 겹쳐 보이게 한 외부 참조. 그 파일이 함께 없으면 해당 부분이 보이지 않음'],
-  lab: ['실험', '결과가 원본과 다를 수 있는 기능. 저장한 파일을 열어 확인하고 사용']
+  xref: ['Xref', '다른 도면 파일을 불러와 겹쳐 보이게 한 외부 참조. 그 파일이 함께 없으면 해당 부분이 보이지 않음']
 };
 function hideTip() {
   const tip = $('#tip'); if (tip.matches(':popover-open')) tip.hidePopover();
@@ -1310,10 +961,8 @@ document.addEventListener('click', e => {
   if (t.closest('#lib-up')) { openFolder(folderOf(cwd)[2], !e.detail); return; }
   if (t.closest('[data-new-folder]')) { openName('new'); return; }
   if (moveBtn) {
-    // 선택 모드의 이동 버튼은 다시 누르면 닫힘. 행 메뉴 안의 이동은 그 메뉴가 뜬 자리에 목록 표시
-    if (popKind === 'move' && popAnchor === moveBtn) { hidePop(); return; }
-    const fromMenu = popKind === 'file' || popKind === 'folder';
-    openMove(moveBtn.dataset.move, fromMenu ? popAnchor : moveBtn, fromMenu); return;
+    // 행 메뉴가 뜬 자리에 이동할 위치 목록 표시
+    openMove(moveBtn.dataset.move, popAnchor, true); return;
   }
   const moveTarget = t.closest('[data-move-to]');
   if (moveTarget) { moveTo(moveTarget.dataset.moveTo); return; }
@@ -1325,7 +974,6 @@ document.addEventListener('click', e => {
   if (file) {
     e.preventDefault();
     const i = +file.dataset.file;
-    if (B.dataset.select) { picked.has(i) ? picked.delete(i) : picked.add(i); $(`[data-sel="${i}"]`).checked = picked.has(i); syncPicked(); return; }
     openFile = i;
     $$('[data-file]').forEach(a => a === file ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
     $$('[data-file-name]').forEach(el => el.textContent = files[i][0]);
@@ -1337,25 +985,22 @@ document.addEventListener('click', e => {
   if (t.closest('[data-back]')) { back(); return; }
   const open = t.closest('[data-open]');
   if (open) { hidePop(); openDialog(open.dataset.open); return; }
-  const tool = t.closest('[data-tool]'); if (tool) { showTool(tool.dataset.tool); return; }
   const ptab = t.closest('[data-panel-tab]'); if (ptab) { panelTab(ptab.dataset.panelTab); return; }
-  if (t.closest('#btn-select')) { selectMode(!B.dataset.select); return; }
   const radio = t.closest('[role=radio]');
   if (radio) {
     $$('[role=radio]', radio.parentElement).forEach(r => { r.setAttribute('aria-checked', r === radio); const c = $('[data-check]', r); if (c) c.classList.toggle('invisible', r !== radio); });
     if (radio.dataset.measure) { $('#tb-measure').textContent = '측정: ' + radio.dataset.measure; startCmd('측정: ' + radio.dataset.measure); }
     if (radio.closest('#markup-list')) startCmd('마크업: ' + radio.textContent.trim());
-    if (radio.dataset.ver) $('#tool-cta .cta').dataset.toast = `${radio.dataset.ver} 형식으로 저장 완료`;
   }
   const tab = t.closest('.tabs > button');
   if (tab && !tab.dataset.panelTab) {
     $$('button', tab.parentElement).forEach(b => b.setAttribute('aria-selected', b === tab));
     if (tab.dataset.lib) { lib = tab.dataset.lib; renderLib(); }
-    if (tab.dataset.tab) { $$('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== tab.dataset.tab); $('#tk-big').textContent = tab.dataset.big; }
-    if (tab.dataset.cmdName) calc();
   }
   const seg = t.closest('[data-seg] > button');
   if (seg) setLayout([...seg.parentElement.children].indexOf(seg));
+  const range = t.closest('#export-range > button');
+  if (range) $$('#export-range > button').forEach(b => b.setAttribute('aria-pressed', b === range));
   const all = t.closest('[data-layers]');
   if (all) { $$('[data-layer]').forEach(cb => { cb.checked = all.dataset.layers === 'on'; cb.dispatchEvent(new Event('change', { bubbles: true })); }); return; }
   const ce = t.closest('[data-cmd-end]');
@@ -1371,7 +1016,6 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   const cb = e.target.closest('[data-layer]');
   if (cb) { if (cb.dataset.layer.length > 1) $$('.ly-' + cb.dataset.layer).forEach(gp => gp.style.display = cb.checked ? '' : 'none'); layerCount(); }
-  if (e.target.matches('[data-sel]')) { const i = +e.target.dataset.sel; e.target.checked ? picked.add(i) : picked.delete(i); syncPicked(); }
   if (e.target.matches('.bg-select')) { $('#stage').dataset.bg = e.target.value; $$('.bg-select').forEach(x => x.value = e.target.value); }
   if (e.target.id === 'mk-show') $$('.ov-markup').forEach(gp => gp.style.display = e.target.checked ? '' : 'none');
   if (e.target.matches('.mock-state')) {
@@ -1381,7 +1025,6 @@ document.addEventListener('change', e => {
     $$('[data-ok-only]').forEach(el => el.hidden = v !== 'ok');
   }
   if (e.target.id === 'mock-home') { libEmpty = e.target.value === 'empty'; cwd = ''; renderLib(); }
-  if (e.target.id === 'mock-ver') { dwgFormat = +e.target.value; showVersion(); }
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { hidePop(); endCmd(); closeMenus(); hideTip(); }
@@ -1390,28 +1033,14 @@ document.addEventListener('keydown', e => {
 });
 xl.addEventListener('change', place); lg.addEventListener('change', hidePop); addEventListener('resize', () => { closeMenus(); hideTip(); });
 
-// 계산기
-const fmt = (n, d = 2) => Number.isFinite(n) ? n.toLocaleString('ko-KR', { maximumFractionDigits: d }) : '-';
-function calc() {
-  const den = +$('#sc-den').value, [pw, ph] = $('#sc-paper').value.split('x').map(Number);
-  $('#sc-out').textContent = fmt(den * +$('#sc-h').value);
-  $('#sc-range').textContent = `${fmt(pw * den / 1000, 1)} x ${fmt(ph * den / 1000, 1)} m`;
-  $('#u-py').textContent = fmt(+$('#u-m2').value / 3.305785);
-  $('#u-in').textContent = fmt(+$('#u-mm').value / 25.4);
-  const pts = $('#co-in').value.split(/\n/).map(s => s.trim()).filter(Boolean);
-  const cmd = $('[data-cmd] [aria-selected=true]').dataset.cmdName;
-  $('#co-out').textContent = !pts.length ? '좌표 없음' : cmd === 'PLINE' ? `_PLINE ${pts.join(' ')} C` : cmd === 'POINT' ? pts.map(p => `_POINT ${p}`).join('\n') : pts.map(p => `_CIRCLE ${p} 100`).join('\n');
-}
 document.addEventListener('input', e => {
   if (e.target.id === 'layer-q') { const q = e.target.value.trim().toLowerCase(); $$('#layer-rows > li').forEach(li => li.hidden = !li.dataset.layerName.toLowerCase().includes(q)); return; }
-  if (e.target.id === 'lib-q') { renderLib(); return; }
-  if (e.target.id === 'name-input') return;
-  calc();
-}); calc();
+  if (e.target.id === 'lib-q') renderLib();
+});
 
 place();
 const start = (location.hash || '#home').slice(1);
-start === 'home' || start === 'tools' ? side(start) : start === 'tool' ? showTool('scale') : ['viewer', 'export', 'takeoff', 'settings'].includes(start) ? main(start, false) : side('home');
+['viewer', 'settings'].includes(start) ? main(start) : side();
 </script>
 </body>
 </html>

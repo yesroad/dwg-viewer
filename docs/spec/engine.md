@@ -10,8 +10,7 @@
 | 레이어 | 목록, 켜기와 끄기 | 그대로 부름 |
 | 측정 | 거리, 연속 거리, 면적, 각도, 호 길이, 좌표. 결과를 좌표 JSON으로 | 명령은 엔진의 것, 값 표시는 직접 계산 |
 | 마크업 | 화살표, 지시선, 원, 구름, 형광펜, 선, 사각형, 스탬프, 문자. 자료 내보내기와 가져오기 | 저장과 복원에 씀 |
-| 내보내기 | PNG, JPG, DXF, PDF(플러그인) | DXF와 PDF는 Blob으로 받아 저장, 공유, ZIP. PNG와 JPG는 직접 캡처 |
-| 가져오기 | PDF → 도면 객체(플러그인) | 실험 기능 |
+| 내보내기 | PDF(플러그인), 이미지 | PDF는 Blob으로 받아 저장과 공유. 이미지는 직접 캡처 |
 | 객체 스냅 | 끝점, 교차점 등. 기본으로 켜져 있음 | 그대로 씀 |
 | 화면 | 자체 툴바, 패널, 명령줄, 뷰 큐브 | 전부 끔 |
 | 편집 | 그리기, 수정 명령 | 쓰지 않음 |
@@ -55,7 +54,7 @@ await AcApFontUtil.ensureDrawingFontLoaded('noto-sans-kr')
 - 도면 폰트를 받은 뒤에 도면을 엶. 엔진은 폰트가 늦거나 없어도 문자를 뺀 채 다 그린 것으로 답하고, 나중에 받아도 다시 그리지 않음. 한글은 나오고 숫자와 영문만 빠지기도 함
 - 폰트를 받았는지는 `AcApFontUtil.isFontLoaded`로 확인. 받지 못하면 열기 실패로 처리하고 다음에 열 때 다시 받음. 기다리는 한도는 엔진이 정한 30초. 파일의 문제가 아니므로 화면에는 연결을 확인하고 다시 열도록 안내
 - 주소는 `/workers/`, `/cad-data/`처럼 맨 위에서 시작하게 적음. 화면 주소가 바뀌어도 같은 자리를 가리키게
-- 그 밖에 쓰는 것의 출처: `eventBus`, `readLayoutBackgroundColor`, `AcApDxfConvertor`는 뷰어(`@mlightcad/cad-simple-viewer`), `AcGeBox2d`, `AcGePoint2d`, `acdbHostApplicationServices`는 `@mlightcad/data-model`, `AcTrLineMaterialManager`는 `@mlightcad/three-renderer`, `AcApPdfConvertor`는 `@mlightcad/cad-pdf-plugin`
+- 그 밖에 쓰는 것의 출처: `eventBus`, `readLayoutBackgroundColor`는 뷰어(`@mlightcad/cad-simple-viewer`), `AcGeBox2d`, `AcGePoint2d`, `acdbHostApplicationServices`는 `@mlightcad/data-model`, `AcTrLineMaterialManager`는 `@mlightcad/three-renderer`, `AcApPdfConvertor`는 `@mlightcad/cad-pdf-plugin`
 - 엔진은 하나만 만들고 없애지 않음. 엔진이 그리는 자리(`div`)도 하나만 두고, 화면이 바뀌면 그 화면으로 옮겨 붙임. 없앴다 다시 만들면 이전 엔진의 구독이 남음
 - 교차 출처 격리 헤더(COOP, COEP) 없이 동작함
 - 읽는 동안의 진행률은 앱이 그림(`eventBus`의 `open-file-progress`). 엔진의 회전 표시(`.ml-ccl-overlay`)는 `src/engine/engine.css`로 숨김
@@ -136,7 +135,7 @@ await docManager.curView.waitUntilIdle(600_000)
 ```
 
 - `name`은 별칭. 흔한 한글 폰트 이름을 넣어, 그 이름을 가리키는 문자 스타일이 이 폰트로 그려지게 함
-- 도면 정보와 도면 검사에서는 도면이 가리키는 폰트가 Noto Sans KR이 아니면 별칭으로 이어진 이름도 모두 대체로 봄
+- 도면 정보에서는 도면이 가리키는 폰트가 Noto Sans KR이 아니면 별칭으로 이어진 이름도 모두 대체로 봄
 - 기호용 폰트의 기본값은 simplex, amgdt이고 `setSymbolFonts`로 바꿀 수 있음. 싣지 않아도 `%%P`(±), `%%C`(Ø)는 도면 폰트로 그려짐
 - 엔진은 받은 폰트와 폰트 연결 값을 브라우저 저장소에 남김. 폰트 설정을 바꿔 가며 확인할 때는 브라우저 프로필을 새로 씀
 
@@ -220,12 +219,11 @@ await docManager.curView.waitUntilIdle(600_000)
 
 | 형식 | 방법 | 주의 |
 |---|---|---|
-| PNG, JPG | 카메라의 `setViewOffset`으로 화면 크기만 한 조각을 하나씩 그려 2D 캔버스에 이어 붙임(`src/engine/capture.ts`) | 엔진의 `AcApRasterImageConvertor`는 배치의 뷰포트 속 내용을 빠뜨리므로 쓰지 않음. 흰 배경으로 내보낼 때는 배경을 바꾸고 다시 그린 뒤 캡처 |
+| 이미지(PNG) | 카메라의 `setViewOffset`으로 화면 크기만 한 조각을 하나씩 그려 2D 캔버스에 이어 붙임(`src/engine/capture.ts`) | 엔진의 `AcApRasterImageConvertor`는 배치의 뷰포트 속 내용을 빠뜨리므로 쓰지 않음. 배경은 보고 있는 그대로 |
 | PDF | `new AcApPdfConvertor().convert(docManager.context, { colorMode, textMode, exportLayouts, modelSpaceFit })`(`@mlightcad/cad-pdf-plugin`) | `textMode`는 `'vector'`만 씀. `'text'`는 숫자 자간이 벌어짐("1 5 0 X1 5 0"). 용지 크기는 엔진이 정함. 플러그인은 쓸 때만 불러옴 |
-| DXF | `new AcApDxfConvertor().convert()` | R14(AC1014) 형식. 한글은 `\U+XXXX` 표기로 저장됨 |
 
 - 조각으로 나눠 그리므로 이미지가 커도 그래픽 메모리를 더 쓰지 않음. 기기가 만들 수 있는 캔버스 크기를 넘으면 `toBlob`이 `null`을 주며, 이때는 실패로 알림
-- 변환기는 결과를 바로 내려받게 되어 있음. 공유와 ZIP에 쓰려고 결과 Blob을 받는 경로를 `engine/`에 만듦
+- PDF 변환기는 결과를 바로 내려받게 되어 있음. 공유에 쓰려고 결과 Blob을 받는 경로를 `engine/`에 만듦
 - SVG 플러그인은 쓰지 않음(한글 문자 배치가 깨짐)
 
 ## 인쇄
@@ -242,13 +240,9 @@ await docManager.curView.waitUntilIdle(600_000)
 
 | 쓰는 곳 | 읽는 것 |
 |---|---|
-| 도면 정보 | 버전(파일 머리글 AC10xx), 단위, 객체 수, 배치, 문자 스타일의 폰트, Xref, 표시 못 한 객체 |
+| 도면 정보 | 버전(파일 머리글 AC10xx), 도면에 적힌 단위, 문자 스타일의 폰트, Xref, 표시 못 한 객체 |
 | 썸네일 | 파일 속 썸네일은 없는 파일이 많아 쓰지 않고 처음 열 때 직접 캡처. 도면 전체를 240px 폭(3:2)으로. 크게 그린 뒤 줄여 선이 뭉치지 않게 함 |
-| 블록 수량 | INSERT의 이름별 개수와 ATTRIB. 이름이 `A$C26F80365` 같은 자동 생성 이름인 도면이 많음 |
-| 길이, 면적 | LINE과 LWPOLYLINE의 길이, 닫힌 폴리선의 면적. LWPOLYLINE의 닫힘은 `flag & 512`. 해치의 면적은 읽는 방법을 작업 `qty-extract`에서 찾음 |
-| 도곽 인식 | 용지 비율(1.15~2.25)이고 축에 맞는 닫힌 LWPOLYLINE. 도곽이 닫힌 폴리선이 아닌 도면은 인식하지 못하므로 영역 지정을 함께 둠 |
-| 도면 검사 | 문자 스타일의 폰트 이름(Noto Sans KR이 아니면 대체), 미사용 레이어, 0 레이어 객체, 익명 블록 |
-| 하위 버전 저장(실험) | `acad-ts`로 다시 저장. 2007 형식 이상은 객체 수와 한글이 유지되고 2004 형식 이하는 한글이 사라짐 |
+| 도곽 인식 | 용지 비율(1.15~2.25)이고 축에 맞는 닫힌 LWPOLYLINE. 도곽이 닫힌 폴리선이 아닌 도면은 인식하지 못하므로 현재 화면으로 저장하도록 안내 |
 
 ## 참고 값
 
@@ -258,4 +252,3 @@ PC에서의 값. 휴대폰의 기준은 작업 `device-check`의 결과로 정�
 |---|---|---|
 | 메모리 | 8MB 도면(객체 14.6만 개)에서 약 760MB | 큰 도면을 열기 전에 경고하는 이유 |
 | 빌드 크기 | wasm 7.5MB, 뷰어 5.4MB, PDF 플러그인 묶음 4.6MB, 워커 1.6MB | 오프라인 캐시의 파일 크기 한도 |
-| 하위 버전 저장 | 객체 14.6만 개 도면에서 255초 | 그 기능에 진행 표시가 필요한 이유 |
