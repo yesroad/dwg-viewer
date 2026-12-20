@@ -9,6 +9,7 @@ import type { Background } from '@/types/engine'
 import { useImageActions } from './useImageActions'
 import { useMeasure } from './useMeasure'
 import { useOpenDrawing } from './useOpenDrawing'
+import { usePanels } from './usePanels'
 import { useWork } from './useWork'
 
 export function useDrawingViewer(drawing: Drawing, file: Blob) {
@@ -18,8 +19,8 @@ export function useDrawingViewer(drawing: Drawing, file: Blob) {
   const imageActions = useImageActions(drawing.name, runWork)
   const { layouts, activeId } = useEngineState(layoutState)
   const currentBackground = useEngineState(background)
-
   const isOpened = state.status === 'opened'
+  const { fixedRef: panelRef, ...panels } = usePanels(isOpened)
 
   const selectLayout = (id: string) => {
     if (id === activeId) return
@@ -47,6 +48,8 @@ export function useDrawingViewer(drawing: Drawing, file: Blob) {
     startMeasuring,
     progressText,
     imageActions,
+    panelRef,
+    panels,
     layouts,
     activeLayoutId: activeId,
     background: currentBackground,

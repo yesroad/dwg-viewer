@@ -1,4 +1,5 @@
 import { useRef, type KeyboardEvent } from 'react'
+import { cn } from 'cn'
 
 type Tab<T extends string> = { id: T; label: string }
 
@@ -8,9 +9,10 @@ type Props<T extends string> = {
   value: T
   panelId: string
   onChange: (id: T) => void
+  className?: string
 }
 
-export function Tabs<T extends string>({ label, tabs, value, panelId, onChange }: Props<T>) {
+export function Tabs<T extends string>({ label, tabs, value, panelId, onChange, className }: Props<T>) {
   const listRef = useRef<HTMLDivElement>(null)
 
   const handleKeyDown = (event: KeyboardEvent) => {
@@ -25,7 +27,7 @@ export function Tabs<T extends string>({ label, tabs, value, panelId, onChange }
   }
 
   return (
-    <div ref={listRef} role="tablist" aria-label={label} className="flex shrink-0 border-b px-gutter">
+    <div ref={listRef} role="tablist" aria-label={label} className={cn('flex shrink-0 border-b px-gutter', className)}>
       {tabs.map((tab) => (
         <button
           key={tab.id}

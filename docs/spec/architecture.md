@@ -15,9 +15,11 @@ src/
     viewer/        뷰어
       index.tsx(ViewerPage)  useDrawingViewer.ts  useOpenDrawing.ts(열기, 썸네일과 요약 저장)  useWork.ts(도면을 다시 그리는 일을 하나씩)
       useMeasure.ts  useImageActions.ts(이미지 저장, 공유, 인쇄)
+      panels.ts(레이어, 정보, 검색 패널의 목록)  usePanels.ts(폭에 따라 패널, 서랍, 시트로 열기)
       components/{SavedDrawing(열기 전의 안내),DrawingViewer(엔진이 든 묶음. 도면을 열 때 받음),ViewerShell(막대의 자리),
                   ViewerMessage,OpenProgress,OpenFailureMessage,WorkingPill(전환 중 표시),
                   LayoutTabs,StatusBar,MoreMenu,ExportMenu,ToolbarButton(PC),ToolButton(휴대폰),
+                  PanelTabs(늘 보이는 오른쪽 패널),PanelSheets(서랍과 시트),Checkbox,
                   LayerPanel,InfoPanel,SearchPanel,MeasureMenu,MarkupMenu,DrawingCheck}/
     export/        내보내기 옵션과 일괄 작업
       index.tsx(ExportPage)  useExportPage.ts  components/{TargetTable,FormatList,OptionList}/
@@ -35,7 +37,7 @@ src/
                    StateMessage/(빈 화면과 오류 문구) StorageBoundary/(저장된 자료를 읽는 동안과 읽지 못했을 때) Help/(화면 도움말, 낱말 설명)
   engine/          엔진 초기화, 조작 함수, 상태 구독, 도면 자료 읽기(레이어, 문자, 블록, 선). React를 import하지 않음
     setup.ts(초기화)  drawing.ts(열기와 닫기)  openError.ts(열기 실패의 이유)  summary.ts(목록에 남길 요약)  engine.css(엔진 화면 숨기기)
-    view.ts(다시 그리기, 전체 보기)  layout.ts(배치)  background.ts(배경)  input.ts(끌기, 확대, 글쇠)  measure.ts  capture.ts(이미지)
+    view.ts(다시 그리기, 전체 보기)  layout.ts(배치)  layer.ts(레이어 목록, 켜기와 끄기)  background.ts(배경)  input.ts(끌기, 확대, 글쇠)  measure.ts  capture.ts(이미지)
     status.ts(화면이 구독하는 값)  store.ts(구독할 수 있는 값 하나를 만드는 함수)
   services/        화면 밖과 주고받는 일
     storage/         db.ts(IndexedDB 연결과 구조 버전)  drawing.ts  folder.ts  annotation.ts  setting.ts

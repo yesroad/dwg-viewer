@@ -519,7 +519,7 @@
           "dependsOn": [
             "viewer"
           ],
-          "status": "todo",
+          "status": "done",
           "spec": [
             "docs/spec/screens.md",
             "docs/spec/engine.md"
@@ -528,7 +528,7 @@
             {
               "id": "layers-panel",
               "title": "레이어 목록",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "목록, 이름 검색, 전체 켜기와 끄기. PC는 옆 패널(단축키 L), 휴대폰은 시트",
                 "레이어 100개 도면에서 검색으로 찾아 끔"

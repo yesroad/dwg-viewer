@@ -143,7 +143,8 @@ await docManager.curView.waitUntilIdle(600_000)
 
 | 동작 | 방법 |
 |---|---|
-| 레이어 켜기와 끄기 | `curDocument.layerStore.setLayerOn(name, on)` |
+| 레이어 목록 | `curDocument.layerStore.getLayers()` |
+| 레이어 켜기와 끄기 | `curDocument.layerStore.getLayerService()`의 `setLayerOn(name, on)`. 동결된 레이어를 켤 때는 `setLayerFrozen(name, false)`까지 → `curView.waitUntilIdle()` → 선 재질의 배율 잇기 |
 | 배치 목록 | `db.objects.layout.newIterator()` |
 | 배치 전환 | `acdbHostApplicationServices().layoutManager.setCurrentLayoutBtrId(id)` → 다시 그리기 → 전체 보기 |
 | 다시 그리기 | 도형의 `geometry.dispose()` → `curView.clearForRegen()` → `await curDocument.database.regen()` → `curView.waitUntilIdle()` → 선 재질의 배율 잇기 |
@@ -153,10 +154,15 @@ await docManager.curView.waitUntilIdle(600_000)
 | 배경 | 시스템 변수 `MODELBKCOLOR`(모형), `PAPERBKCOLOR`(배치)를 바꿈 → 다시 그리기. 이름은 `layoutBackgroundSysVar`, 값은 `layoutBackgroundColorFromRgb` |
 | 흑백(인쇄물처럼 검정 선) | `curView.setReadingMode(true)`. 다시 그리지 않아도 바로 바뀌고, 끄면 보던 바탕으로 돌아감. 캡처도 그 상태로 나옴 |
 
+- 레이어를 `layerStore.setLayerOn`으로 끄지 않음. 현재 레이어를 끄면 엔진이 현재 레이어를 다른 것으로 바꾸면서 꺼 둔 레이어를 켬
+- 꺼지거나 동결된 채로 열린 레이어의 객체는 켤 때 비로소 그려짐. 다 그려지기를 기다렸다가 선 재질의 배율을 이음. 빼면 확대해도 그 레이어의 점선이 실선으로 보임
+- 레이어의 객체 수는 블록 정의 안까지 셈. 모형과 배치에 놓인 객체만 세면 블록 안에만 쓰인 레이어가 0개로 나옴
+- 이름이 `*`로 시작하는 레이어(`*ADSK_SYSTEM_LIGHTS` 등)는 AutoCAD가 안에서만 쓰는 것이라 목록에서 뺌
 - 배치를 바꾼 뒤에는 반드시 다시 그림. 배치는 흰 바탕, 모형은 검정 바탕이라 바꿀 때 배경색이 달라지는데, 트루타입 방식 폰트(도면 폰트)로 그린 흰색 문자는 다시 그려야 색이 맞춰짐. 빼면 배치로 열린 도면을 모형으로 바꿨을 때 문자가 검정 바탕에 검정으로 남아 안 보임
 - 배경을 바꾼 뒤에도 다시 그림. 빼면 흰 배경에서 흰색 문자가 안 보임
 - 배경을 `curView.backgroundColor`로 바꾸지 않음. 배치를 바꿀 때마다 엔진이 시스템 변수의 값으로 되돌림. 변수는 도면이 아니라 앱 전체의 값이라 다음 도면에도 이어지고, 새로고침하면 처음 값(모형 검정, 배치 흰색)으로 돌아감
 - 흑백인 채로 다시 그렸으면 흑백을 껐다 다시 켬. 엔진이 새로 그린 선에는 흑백을 적용하지 않음. 도면을 닫을 때는 흑백을 끔
+- 선 재질의 배율 잇기는 흑백을 입힌 뒤에 함. 흑백을 입힐 때 엔진이 여러 번 놓은 블록의 재질을 복사하면서 배율이 다시 끊김
 - 도면 영역의 높이가 소수인 화면에서는 마지막 줄에 영역 자신의 바탕색이 비침. 도면의 바탕색과 맞춰 두지 않으면 흰 도면 아래에 어두운 줄이 보임
 - 브라우저가 그래픽 연결을 끊었다가 다시 이으면(`webglcontextrestored`) 배경색을 다시 넣고 `curView.isDirty = true`로 다시 그리게 함. 휴대폰에서 다른 앱에 다녀오거나 메모리가 모자랄 때 생기는 일. 빼면 도면이 사라진 채로 남고, 움직여서 다시 나와도 배경색이 달라짐
 - 다시 그리기에 명령 `regen`은 쓰지 않음. 일을 시작하기 전에 끝난 것으로 답해서 기다릴 수 없음

@@ -3,7 +3,8 @@ import type { Icon } from '@phosphor-icons/react'
 import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
 
-type Props = Omit<ComponentProps<typeof Button>, 'children'> & {
+type Props = Omit<ComponentProps<typeof Button>, 'children' | 'className'> & {
+  className?: string
   Icon: Icon
   label: string
   shortcut?: string
@@ -12,14 +13,14 @@ type Props = Omit<ComponentProps<typeof Button>, 'children'> & {
 }
 
 // PC의 도구 막대에 놓는 버튼. 아이콘 옆에 이름
-export function ToolbarButton({ Icon: ToolIcon, label, shortcut, isCompact = false, ...props }: Props) {
+export function ToolbarButton({ Icon: ToolIcon, label, shortcut, isCompact = false, className, ...props }: Props) {
   return (
     <Button
       variant="ghost"
       size="sm"
       aria-label={label}
       title={shortcut ? `${label} (${shortcut})` : label}
-      className="min-w-control px-2 dense:h-9 dense:min-w-9 dense:px-2"
+      className={cn('min-w-control px-2 dense:h-9 dense:min-w-9 dense:px-2', className)}
       {...props}
     >
       <ToolIcon className="text-[18px]" />

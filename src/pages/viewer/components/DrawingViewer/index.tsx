@@ -1,4 +1,4 @@
-import { CaretDownIcon, CornersOutIcon, ExportIcon, PrinterIcon, RulerIcon } from '@phosphor-icons/react'
+import { CaretDownIcon, CornersOutIcon, ExportIcon, PrinterIcon, RulerIcon, StackIcon } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { openProgress } from '@/engine/status'
 import { fitDrawing } from '@/engine/view'
@@ -10,6 +10,8 @@ import { LayoutTabs } from '../LayoutTabs'
 import { MoreMenu } from '../MoreMenu'
 import { OpenFailureMessage } from '../OpenFailureMessage'
 import { OpenProgress } from '../OpenProgress'
+import { PanelSheets } from '../PanelSheets'
+import { PanelTabs } from '../PanelTabs'
 import { StatusBar } from '../StatusBar'
 import { ToolbarButton } from '../ToolbarButton'
 import { ToolButton } from '../ToolButton'
@@ -23,7 +25,10 @@ function EngineProgress() {
 }
 
 export function DrawingViewer({ drawing, file }: Props) {
-  const { containerRef, state, isOpened, isMeasuring, imageActions, ...viewer } = useDrawingViewer(drawing, file)
+  const { containerRef, state, isOpened, isMeasuring, imageActions, panelRef, panels, ...viewer } = useDrawingViewer(
+    drawing,
+    file,
+  )
 
   if (state.status === 'failed') {
     return (
@@ -53,6 +58,16 @@ export function DrawingViewer({ drawing, file }: Props) {
       <>
         <ToolbarButton Icon={CornersOutIcon} label="전체 보기" shortcut="F" isCompact onClick={fitDrawing} />
         <ToolbarButton Icon={RulerIcon} label="측정" disabled={isMeasuring} onClick={viewer.startMeasuring} />
+        <ToolbarButton
+          Icon={StackIcon}
+          label="레이어"
+          shortcut="L"
+          isCompact
+          className="xl:hidden"
+          aria-haspopup="dialog"
+          aria-expanded={panels.openedId === 'layers'}
+          onClick={() => panels.openPanel('layers')}
+        />
         <span className="mx-2 h-5 w-px bg-border" />
         <ToolbarButton
           Icon={PrinterIcon}
@@ -75,11 +90,19 @@ export function DrawingViewer({ drawing, file }: Props) {
     ),
     tools: (
       <>
+        <ToolButton
+          Icon={StackIcon}
+          label="레이어"
+          aria-haspopup="dialog"
+          aria-expanded={panels.openedId === 'layers'}
+          onClick={() => panels.openPanel('layers')}
+        />
         <ToolButton Icon={RulerIcon} label="측정" onClick={viewer.startMeasuring} />
         <ExportMenu actions={imageActions} trigger={<ToolButton Icon={ExportIcon} label="내보내기" />} />
       </>
     ),
     status: <StatusBar layoutTabs={layoutTabs} {...backgroundProps} />,
+    panel: panels.isFixed && <PanelTabs ref={panelRef} value={panels.tab} onChange={panels.setTab} />,
     isToolsHidden: isMeasuring,
   }
 
@@ -102,6 +125,7 @@ export function DrawingViewer({ drawing, file }: Props) {
         </button>
       )}
       <WorkingPill text={viewer.progressText} />
+      {isOpened && !panels.isFixed && <PanelSheets openedId={panels.openedId} onChange={panels.setOpenedId} />}
       <output className="sr-only">{isOpened && '도면을 열었어요'}</output>
     </ViewerShell>
   )

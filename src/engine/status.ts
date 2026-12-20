@@ -1,10 +1,11 @@
 import { AcApDocManager } from '@mlightcad/cad-simple-viewer'
-import type { Background, LayoutState, Point } from '@/types/engine'
+import type { Background, DrawingLayer, LayoutState, Point } from '@/types/engine'
 import { createStore } from './store'
 
 export const openProgress = createStore(0)
 export const background = createStore<Background>('dark')
 export const layoutState = createStore<LayoutState>({ layouts: [], activeId: '' })
+export const layerList = createStore<DrawingLayer[]>([])
 export const cursorPoint = createStore<Point | null>(null)
 
 // 전체 보기를 100으로 본 배율

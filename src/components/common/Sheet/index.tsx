@@ -15,7 +15,8 @@ import { useMediaQuery } from '@/hooks/useMediaQuery'
 
 type Props = {
   title: string
-  trigger: ReactElement
+  // 글쇠로도 여는 서랍처럼 누른 자리가 정해지지 않으면 뺌. PC에서 누른 자리에 펼칠 때는 있어야 함
+  trigger?: ReactElement
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void
   wideAs?: 'popover' | 'drawer'
@@ -44,8 +45,9 @@ export function Sheet({ title, trigger, isOpen, onOpenChange, wideAs = 'popover'
       swipeDirection={isWide ? 'right' : 'down'}
       showSwipeHandle={!isWide}
     >
-      <DrawerTrigger render={trigger} />
-      <DrawerContent>
+      {trigger && <DrawerTrigger render={trigger} />}
+      {/* 휴대폰은 열자마자 화면 키보드가 올라오지 않도록 시트 자체에 초점을 두는 기본값 그대로 */}
+      <DrawerContent initialFocus={isWide ? true : undefined}>
         <DrawerHeader>
           <DrawerTitle>{title}</DrawerTitle>
         </DrawerHeader>
