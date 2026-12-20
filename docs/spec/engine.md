@@ -218,9 +218,10 @@ await docManager.curView.waitUntilIdle(600_000)
 
 | 형식 | 방법 | 주의 |
 |---|---|---|
-| 이미지(PNG) | 카메라의 `setViewOffset`으로 화면 크기만 한 조각을 하나씩 그려 2D 캔버스에 이어 붙임(`src/engine/capture.ts`) | 엔진의 `AcApRasterImageConvertor`는 배치의 뷰포트 속 내용을 빠뜨리므로 쓰지 않음. 배경은 보고 있는 그대로 |
+| 이미지(PNG) | 카메라의 `setViewOffset`으로 화면 크기만 한 조각을 하나씩 그려 2D 캔버스에 이어 붙임(`src/engine/capture.ts`). 범위는 전체(둘레에 긴 변의 2%만큼 여백)와 현재 화면 | 엔진의 `AcApRasterImageConvertor`는 배치의 뷰포트 속 내용을 빠뜨리므로 쓰지 않음. 배경은 보고 있는 그대로 |
 | PDF | `new AcApPdfConvertor().convert(docManager.context, { colorMode, textMode, exportLayouts, modelSpaceFit })`(`@mlightcad/cad-pdf-plugin`) | `textMode`는 `'vector'`만 씀. `'text'`는 숫자 자간이 벌어짐("1 5 0 X1 5 0"). 용지 크기는 엔진이 정함. 플러그인은 쓸 때만 불러옴 |
 
+- 조각을 그리는 동안 카메라의 `zoom`과 `left`, `right`, `top`, `bottom`을 이미지가 커지는 배수만큼 함께 키움. 보이는 범위는 그대로이고 배율만 맞음. 엔진이 이 배율로 점선과 해치 선을 그리므로, 빼면 점선이 실선으로 나오고 해치가 메워짐
 - 조각으로 나눠 그리므로 이미지가 커도 그래픽 메모리를 더 쓰지 않음. 기기가 만들 수 있는 캔버스 크기를 넘으면 `toBlob`이 `null`을 주며, 이때는 실패로 알림
 - PDF 변환기는 결과를 바로 내려받게 되어 있음. 공유에 쓰려고 결과 Blob을 받는 경로를 `engine/`에 만듦
 - SVG 플러그인은 쓰지 않음(한글 문자 배치가 깨짐)

@@ -1,9 +1,11 @@
-import { downloadFile } from './files'
+// 크롬 계열에서 공유할 수 있는 종류 가운데 앱이 만드는 것. 도면 파일(DWG, DXF)은 공유할 수 없는 종류
+const CHROMIUM_SHAREABLE = /\.(?:png|pdf)$/
 
-const isDomError = (error: unknown, name: string) => error instanceof DOMException && error.name === name
-
-export function canShareFile(file: File): boolean {
-  return 'canShare' in navigator && navigator.canShare({ files: [file] })
+// 크롬 계열은 어떤 파일을 물어도 된다고 답한 뒤 공유 창을 열 때 거절하기 때문에 종류를 직접 확인. userAgentData는 크롬 계열에만 있는 값
+export function canShareFile(name: string): boolean {
+  if (!('canShare' in navigator)) return false
+  if ('userAgentData' in navigator && !CHROMIUM_SHAREABLE.test(name)) return false
+  return navigator.canShare({ files: [new File([], name)] })
 }
 
 // 공유 창을 그냥 닫은 것은 실패에서 제외
@@ -11,20 +13,7 @@ export async function shareFile(file: File): Promise<void> {
   try {
     await navigator.share({ files: [file] })
   } catch (error) {
-    if (!isDomError(error, 'AbortError')) throw error
+    const isClosed = error instanceof DOMException && error.name === 'AbortError'
+    if (!isClosed) throw error
   }
-}
-
-// 공유할 수 있는 형식인지는 눌러 봐야 아는 브라우저가 있어, 거절되면 내려받기로 바꿈
-export async function shareOrDownloadFile(file: File): Promise<'shared' | 'downloaded'> {
-  if (canShareFile(file)) {
-    try {
-      await shareFile(file)
-      return 'shared'
-    } catch (error) {
-      if (!isDomError(error, 'NotAllowedError')) throw error
-    }
-  }
-  downloadFile(file)
-  return 'downloaded'
 }

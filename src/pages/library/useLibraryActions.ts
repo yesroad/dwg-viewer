@@ -1,8 +1,10 @@
 import { toast } from '@/components/ui/toast'
+import { ORIGINAL_SAVED_TITLE, SHARE_FAILURE_MESSAGE } from '@/constants/fileOutput'
 import { STORAGE_ERROR_MESSAGE } from '@/constants/storage'
 import { useUpdateDrawing } from '@/queries/drawing/mutations'
 import { useUpdateFolder } from '@/queries/folder/mutations'
-import { shareOrDownloadFile } from '@/services/share'
+import { canDownloadFile, downloadFile, getOriginalFile } from '@/services/files'
+import { canShareFile, shareFile } from '@/services/share'
 import type { StorageError } from '@/services/storageError'
 import type { Drawing } from '@/types/drawing'
 import type { Folder } from '@/types/folder'
@@ -12,6 +14,23 @@ import type { LibraryDialog } from './useLibraryDialog'
 export type LibraryActions = ReturnType<typeof useLibraryActions>
 
 const showError = (error: StorageError) => toast.add({ type: 'error', ...STORAGE_ERROR_MESSAGE[error.reason] })
+
+function shareOriginal(drawing: Drawing) {
+  shareFile(getOriginalFile(drawing)).catch((error: unknown) => {
+    console.error(error)
+    toast.add({ type: 'error', ...SHARE_FAILURE_MESSAGE })
+  })
+}
+
+// 내려받지 못하는 기기에서는 "파일에 저장"이 들어 있는 공유 창으로 대신하는 방식
+function saveOriginal(drawing: Drawing) {
+  if (!canDownloadFile()) {
+    shareOriginal(drawing)
+    return
+  }
+  downloadFile(getOriginalFile(drawing))
+  toast.add({ type: 'success', title: ORIGINAL_SAVED_TITLE, description: drawing.name })
+}
 
 export function useLibraryActions(folders: Folder[], openDialog: (dialog: LibraryDialog) => void) {
   const updateDrawing = useUpdateDrawing()
@@ -36,12 +55,11 @@ export function useLibraryActions(folders: Folder[], openDialog: (dialog: Librar
         { onSuccess: () => showMoved('폴더를 옮겼어요', parentId), onError: showError },
       ),
 
-    shareDrawing: async ({ name, file }: Drawing) => {
-      if (!file) return
+    saveOriginal,
 
-      const result = await shareOrDownloadFile(new File([file], name))
-      if (result === 'downloaded') toast.add({ title: '원본 파일을 내려받았어요' })
-    },
+    canShareOriginal: ({ name }: Drawing) => canShareFile(name),
+
+    shareOriginal,
 
     askNewFolder: (parentId: string | null, drawingToMove?: Drawing) =>
       openDialog({ type: 'newFolder', parentId, drawingToMove }),

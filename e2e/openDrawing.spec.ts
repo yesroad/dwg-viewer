@@ -25,7 +25,7 @@ test('배치로 시작하는 도면을 저장하면 뷰포트 속 선과 문자�
 
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: '내보내기' }).click()
-  await page.getByRole('button', { name: /^PNG 이미지/ }).click()
+  await page.getByRole('button', { name: '이미지 저장' }).click()
   const paper = await readPixels(page, await readFile(await (await download).path()))
   expect(paper.background).toBe('255,255,255')
   expect(paper.line).toBeGreaterThan(1000)

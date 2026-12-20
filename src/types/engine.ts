@@ -24,6 +24,9 @@ export type OpenErrorReason = 'damaged' | 'connection' | 'unknown'
 
 export type Background = 'dark' | 'light' | 'mono'
 
+// 이미지에 담을 범위. 도면 전체 또는 지금 보이는 화면
+export type CaptureRange = 'drawing' | 'view'
+
 // 파일에 있지만 화면에 그리지 못한 객체의 종류와 개수
 export type UndrawnObject = { label: string; count: number }
 

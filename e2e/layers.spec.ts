@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { saveImage } from './export.ts'
 import { openFixture, readScreen, switchLayout } from './screen.ts'
 
 const FROZEN_LAYER = 'M-설비_급수배관_지하1층_기계실_연결부'
@@ -9,8 +10,7 @@ const readLines = async (page: Page) => (await readScreen(page)).line
 const readYellow = async (page: Page) => (await readScreen(page)).text
 
 // 바탕과 다른 점이 가장 많은 가로줄에서 끊긴 토막의 수. 실선이면 하나
-async function countDashes(page: Page) {
-  const png = await page.locator('canvas').first().screenshot()
+async function countDashesIn(page: Page, png: Buffer) {
   return page.evaluate(async (base64) => {
     const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob())
     const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
@@ -25,6 +25,8 @@ async function countDashes(page: Page) {
     return fullest.filter((isDrawn, x) => isDrawn && !fullest[x - 1]).length
   }, png.toString('base64'))
 }
+
+const countDashes = async (page: Page) => countDashesIn(page, await page.locator('canvas').first().screenshot())
 
 // 이 도면의 점선은 전체 보기에서 간격이 너무 좁아 실선으로 보임
 async function showDashedLayerOnly(page: Page, name: string) {
@@ -111,6 +113,13 @@ test('점선 레이어를 켠 뒤 확대하면 점선으로 보인다', async ({
   await showDashedLayerOnly(page, 'E-전등')
   await page.getByRole('button', { name: '전체 보기' }).click()
   await expect.poll(() => countDashes(page)).toBeGreaterThan(10)
+})
+
+test('화면에서 실선으로 뭉친 점선이 저장한 이미지에서는 점선으로 나온다', async ({ page }) => {
+  await openFixture(page, 'layers.dxf')
+  await showDashedLayerOnly(page, 'E-전등')
+  const { content } = await saveImage(page, '현재 화면')
+  expect(await countDashesIn(page, content)).toBeGreaterThan(10)
 })
 
 test('흑백인 채로 배치를 오간 뒤에도 블록 안의 점선이 확대하면 점선으로 보인다', async ({ page }) => {

@@ -12,9 +12,10 @@ import {
 } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { fitDrawing } from '@/engine/view'
-import type { ImageActions } from '@/pages/viewer/useImageActions'
+import type { ExportActions } from '@/pages/viewer/useExport'
 import type { Measure } from '@/pages/viewer/useMeasure'
 import type { Panels } from '@/pages/viewer/usePanels'
+import type { Drawing } from '@/types/drawing'
 import { ExportMenu } from '../ExportMenu'
 import { MeasureMenu } from '../MeasureMenu'
 import { ToolbarButton } from '../ToolbarButton'
@@ -22,13 +23,21 @@ import { ToolbarButton } from '../ToolbarButton'
 type Props = {
   measure: Measure
   isMeasureKeyOn: boolean
-  imageActions: ImageActions
+  drawing: Drawing
+  exportActions: ExportActions
   getPanelButtonProps: Panels['getButtonProps']
   onFullView: (event: MouseEvent<HTMLElement>) => void
 }
 
 // PC의 위 도구 막대
-export function DrawingToolbar({ measure, isMeasureKeyOn, imageActions, getPanelButtonProps, onFullView }: Props) {
+export function DrawingToolbar({
+  measure,
+  isMeasureKeyOn,
+  drawing,
+  exportActions,
+  getPanelButtonProps,
+  onFullView,
+}: Props) {
   const { isMeasuring } = measure
 
   return (
@@ -73,10 +82,11 @@ export function DrawingToolbar({ measure, isMeasureKeyOn, imageActions, getPanel
         label="인쇄"
         isCompact
         disabled={isMeasuring}
-        onClick={imageActions.printDrawing}
+        onClick={exportActions.printDrawing}
       />
       <ExportMenu
-        actions={imageActions}
+        drawing={drawing}
+        actions={exportActions}
         trigger={
           <Button size="sm" className="ml-1 dense:h-9" disabled={isMeasuring}>
             <ExportIcon className="text-[18px]" />

@@ -688,7 +688,7 @@
           "dependsOn": [
             "viewer"
           ],
-          "status": "todo",
+          "status": "done",
           "spec": [
             "docs/spec/engine.md",
             "docs/spec/screens.md",
@@ -698,7 +698,7 @@
             {
               "id": "export-image-save",
               "title": "이미지 저장과 공유",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "PNG로 저장. 배경은 보고 있는 그대로, 긴 변 4,000px. 범위는 전체와 현재 화면",
                 "저장한 이미지에서도 점선과 중심선이 점선으로 보임",
@@ -709,7 +709,7 @@
             {
               "id": "export-image-original",
               "title": "원본 파일 저장과 공유",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "받은 DWG, DXF를 바꾸지 않고 그대로 저장하거나 공유. 저장한 파일의 내용 해시가 원본과 같음",
                 "뷰어의 내보내기와 목록의 도면 메뉴 양쪽에 있음",

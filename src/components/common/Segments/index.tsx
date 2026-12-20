@@ -1,3 +1,5 @@
+import { cn } from 'cn'
+
 type Segment<T extends string> = { id: T; label: string }
 
 type Props<T extends string> = {
@@ -5,15 +7,16 @@ type Props<T extends string> = {
   segments: readonly Segment<T>[]
   value: T
   isDisabled?: boolean
+  className?: string
   onChange: (id: T) => void
 }
 
-export function Segments<T extends string>({ label, segments, value, isDisabled, onChange }: Props<T>) {
+export function Segments<T extends string>({ label, segments, value, isDisabled, className, onChange }: Props<T>) {
   return (
     <fieldset
       aria-label={label}
       disabled={isDisabled}
-      className="inline-flex gap-1 rounded-control bg-muted p-1 disabled:opacity-50"
+      className={cn('inline-flex gap-1 rounded-control bg-muted p-1 disabled:opacity-50', className)}
     >
       {segments.map((segment) => (
         <button

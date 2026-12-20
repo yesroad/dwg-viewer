@@ -49,7 +49,7 @@ src/
     folderTree.ts(경로, 안의 개수, 옮길 수 있는 위치, 이름 검사)  contentHash.ts(도면의 ID가 되는 내용 해시)
     drawingFile.ts(확장자와 머리글로 도면 판별)  searchName.ts(이름 검색)  format.ts(크기와 날짜 표시)  addResult.ts(여러 파일을 넣은 결과 문구)  dwgFormat.ts(형식 이름과 설명)  replacedFonts.ts(대체된 폰트 고르기)
     backupFormat.ts(백업 형식 검사, 가져올 때 합치는 계획 세우기)
-  constants/       routes.ts  media.ts(배치가 바뀌는 폭)  background.ts(배경 이름)  measure.ts(측정 안내 문구)  unit.ts  storage.ts  query.ts  limits.ts  help.ts(도움말 주제와 낱말 설명 문구)  dwgFormat.ts(형식과 AutoCAD 연도 표)  objectLabel.ts(객체 종류의 이름)
+  constants/       routes.ts  media.ts(배치가 바뀌는 폭)  background.ts(배경 이름)  measure.ts(측정 안내 문구)  unit.ts  storage.ts  query.ts  limits.ts  fileOutput.ts(저장과 공유의 알림 문구)  help.ts(도움말 주제와 낱말 설명 문구)  dwgFormat.ts(형식과 AutoCAD 연도 표)  objectLabel.ts(객체 종류의 이름)
   types/           drawing.ts  folder.ts  setting.ts  storage.ts  engine.ts  measure.ts
   providers/       queryProvider.tsx
   test/            setup.ts  screenWidth.ts(테스트에서 화면 폭 바꾸기)  storage.ts(메모리에서 도는 저장소와 시험 자료)  fixtures/(직접 만든 작은 DXF)

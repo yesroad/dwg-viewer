@@ -2,3 +2,7 @@
 export function getBaseName(path: string): string {
   return path.slice(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1)
 }
+
+export function replaceExtension(name: string, extension: string): string {
+  return `${name.replace(/\.[^.]+$/, '')}.${extension}`
+}

@@ -34,8 +34,11 @@ export function FileMenu({ drawing, folders, actions }: Props) {
         />
       ) : (
         <>
+          <ListRow label="원본 파일 저장" onClick={() => closeAnd(() => actions.saveOriginal(drawing))} />
+          {actions.canShareOriginal(drawing) && (
+            <ListRow label="원본 파일 공유" onClick={() => closeAnd(() => actions.shareOriginal(drawing))} />
+          )}
           <ListRow label="폴더로 이동" onClick={startMoving} />
-          <ListRow label="원본 파일 공유" onClick={() => closeAnd(() => void actions.shareDrawing(drawing))} />
           <ListRow
             label="목록에서 삭제"
             description="원본 파일은 그대로예요."

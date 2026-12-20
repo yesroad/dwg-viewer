@@ -58,7 +58,8 @@ export function DrawingViewer({ drawing }: Props) {
   }
   const toolProps = {
     measure,
-    imageActions: viewer.imageActions,
+    drawing,
+    exportActions: viewer.exportActions,
     getPanelButtonProps: panels.getButtonProps,
   }
   const measureGuide = draft && !draft.hasPanel && <MeasureGuide {...measure} draft={draft} />

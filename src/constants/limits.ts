@@ -15,7 +15,8 @@ export const PINCH_ZOOM_SPEED = 1
 export const WIDE_DRAWING_RATIO = 1.2
 
 export const IMAGE_LONG_SIDE = 4000
-export const SHARE_IMAGE_LONG_SIDE = 4000
+// 도면 전체를 저장할 때 둘레에 두는 여백. 도면의 긴 변에 대한 비율
+export const IMAGE_MARGIN_RATIO = 0.02
 export const PRINT_IMAGE_LONG_SIDE = 4000
 export const THUMBNAIL_WIDTH = 240
 

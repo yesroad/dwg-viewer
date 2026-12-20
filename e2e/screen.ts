@@ -72,19 +72,14 @@ export async function readScreen(page: Page) {
   return readPixels(page, await page.locator('canvas').first().screenshot())
 }
 
-// 바탕과 다른 점이 차지하는 범위. 도면 영역의 폭과 높이를 1로 본 값. coveredRight는 서랍이 가려 빼고 볼 오른쪽의 길이(px)
-export async function readInkRange(page: Page, coveredRight = 0) {
-  const canvas = await getBox(page, 'canvas')
-  const png = await page.screenshot({
-    clip: { x: canvas.x, y: canvas.y, width: canvas.width - coveredRight, height: canvas.height },
-    style: HIDE_FLOATING,
-  })
+// 이미지의 크기와, 바탕과 다른 점이 차지하는 범위. 범위는 이미지의 폭과 높이를 1로 본 값
+export async function readInk(page: Page, png: Buffer) {
   return page.evaluate(async (base64) => {
     const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob())
     const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
     context.drawImage(image, 0, 0)
     const { data } = context.getImageData(0, 0, image.width, image.height)
-    const range = { left: 1, top: 1, right: 0, bottom: 0 }
+    const range = { width: image.width, height: image.height, left: 1, top: 1, right: 0, bottom: 0 }
     for (let i = 0; i < data.length; i += 4) {
       if ([0, 1, 2].every((channel) => Math.abs(data[i + channel] - data[channel]) < 100)) continue
       const x = ((i / 4) % image.width) / image.width
@@ -96,6 +91,16 @@ export async function readInkRange(page: Page, coveredRight = 0) {
     }
     return range
   }, png.toString('base64'))
+}
+
+// 도면 영역에서 바탕과 다른 점이 차지하는 범위. coveredRight는 서랍이 가려 빼고 볼 오른쪽의 길이(px)
+export async function readInkRange(page: Page, coveredRight = 0) {
+  const canvas = await getBox(page, 'canvas')
+  const png = await page.screenshot({
+    clip: { x: canvas.x, y: canvas.y, width: canvas.width - coveredRight, height: canvas.height },
+    style: HIDE_FLOATING,
+  })
+  return readInk(page, png)
 }
 
 // 시험 도면의 테두리가 화면에서 차지하는 자리(px)

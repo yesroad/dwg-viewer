@@ -1,5 +1,6 @@
 import { AcApDocManager } from '@mlightcad/cad-simple-viewer'
-import { THUMBNAIL_WIDTH } from '@/constants/limits'
+import { IMAGE_MARGIN_RATIO, THUMBNAIL_WIDTH } from '@/constants/limits'
+import type { CaptureRange } from '@/types/engine'
 import { getDrawingExtents, waitUntilDrawn } from './view'
 
 // 도면 영역의 왼쪽 위를 원점으로 본 범위(px). 화면에 안 보이는 곳까지 넓게 잡아도 됨
@@ -26,6 +27,16 @@ function drawRegion(region: Region, longSide: number): HTMLCanvasElement {
   const screen = curView.renderer.internalRenderer.domElement
   const scale = longSide / Math.max(region.width, region.height)
   const { canvas, context } = createCanvas(region.width * scale, region.height * scale)
+  const { zoom, left, right, top, bottom } = internalCamera
+  // 엔진은 카메라의 배율로 촘촘한 점선을 실선으로 바꿀지, 해치 선을 얼마나 굵게 할지 정함. 이미지에서 커지는 만큼 배율과 폭을 함께 키워, 보이는 범위는 그대로 두고 배율만 맞춤
+  const growth = (width * scale) / screen.width
+  Object.assign(internalCamera, {
+    zoom: zoom * growth,
+    left: left * growth,
+    right: right * growth,
+    top: top * growth,
+    bottom: bottom * growth,
+  })
 
   for (let y = 0; y < canvas.height; y += screen.height) {
     for (let x = 0; x < canvas.width; x += screen.width) {
@@ -41,6 +52,7 @@ function drawRegion(region: Region, longSide: number): HTMLCanvasElement {
       context.drawImage(screen, x, y)
     }
   }
+  Object.assign(internalCamera, { zoom, left, right, top, bottom })
   internalCamera.clearViewOffset()
   curView.isDirty = true
   return canvas
@@ -70,12 +82,20 @@ function getDrawingRegion(): Region | undefined {
 
   const from = curView.worldToScreen({ x: extents.min.x, y: extents.max.y })
   const to = curView.worldToScreen({ x: extents.max.x, y: extents.min.y })
-  return { x: from.x, y: from.y, width: to.x - from.x, height: to.y - from.y }
+  const region = { x: from.x, y: from.y, width: to.x - from.x, height: to.y - from.y }
+  // 점 하나뿐인 도면은 배율을 정할 크기가 없음
+  return Math.max(region.width, region.height) > 0 ? region : undefined
 }
 
-export async function captureView(longSide: number): Promise<Blob> {
+function addMargin({ x, y, width, height }: Region): Region {
+  const margin = Math.max(width, height) * IMAGE_MARGIN_RATIO
+  return { x: x - margin, y: y - margin, width: width + margin * 2, height: height + margin * 2 }
+}
+
+export async function captureImage(range: CaptureRange, longSide: number): Promise<Blob> {
   await waitUntilDrawn()
-  return toPng(drawRegion(getViewRegion(), longSide))
+  const drawing = range === 'drawing' ? getDrawingRegion() : undefined
+  return toPng(drawRegion(drawing ? addMargin(drawing) : getViewRegion(), longSide))
 }
 
 export async function captureMonochromeView(longSide: number): Promise<Blob> {
@@ -90,8 +110,7 @@ export async function captureMonochromeView(longSide: number): Promise<Blob> {
 
 export async function captureThumbnail(): Promise<Blob | null> {
   const drawing = getDrawingRegion()
-  // 점 하나뿐인 도면은 비율을 정할 크기가 없음
-  if (!drawing || Math.max(drawing.width, drawing.height) === 0) return null
+  if (!drawing) return null
 
   const width = Math.max(drawing.width, drawing.height * THUMBNAIL_RATIO) * THUMBNAIL_PADDING
   const height = width / THUMBNAIL_RATIO

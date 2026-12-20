@@ -7,8 +7,8 @@ import { useEngineState } from '@/hooks/useEngineState'
 import { useHotkey } from '@/hooks/useHotkey'
 import type { Drawing } from '@/types/drawing'
 import type { Background } from '@/types/engine'
+import { useExport } from './useExport'
 import { useFullView } from './useFullView'
-import { useImageActions } from './useImageActions'
 import { useMeasure } from './useMeasure'
 import { useOpenDrawing } from './useOpenDrawing'
 import { usePanels } from './usePanels'
@@ -19,7 +19,7 @@ export function useDrawingViewer(drawing: Drawing) {
   const { containerRef, state } = useOpenDrawing(drawing)
   const measure = useMeasure()
   const { progressText, runWork } = useWork()
-  const imageActions = useImageActions(drawing.name, runWork)
+  const exportActions = useExport(drawing, runWork)
   const textSearch = useTextSearch(runWork)
   const { layouts, activeId } = useEngineState(layoutState)
   const currentBackground = useEngineState(background)
@@ -56,7 +56,7 @@ export function useDrawingViewer(drawing: Drawing) {
     isOpened,
     measure,
     progressText,
-    imageActions,
+    exportActions,
     textSearch,
     panelRef,
     panels,
