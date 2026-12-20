@@ -53,3 +53,16 @@ test('없어진 폴더 안에는 만들지 않음', async () => {
     reason: 'outdated',
   })
 })
+
+test('만들 때도 이름을 바꿀 때도 옮길 때도 같은 위치에 같은 이름을 두지 않음', async () => {
+  const office = await folderService.create({ name: '오피스', parentId: null })
+  const plan = await folderService.create({ name: '평면도', parentId: null })
+  const inner = await folderService.create({ name: '평면도', parentId: office.id })
+
+  const invalidName = { reason: 'invalidName' }
+  await expect(folderService.create({ name: ' 평면도 ', parentId: null })).rejects.toMatchObject(invalidName)
+  await expect(folderService.update({ id: office.id, name: '평면도' })).rejects.toMatchObject(invalidName)
+  await expect(folderService.update({ id: inner.id, parentId: null })).rejects.toMatchObject(invalidName)
+  await expect(folderService.update({ id: plan.id, parentId: office.id })).rejects.toMatchObject(invalidName)
+  expect(await folderService.getList()).toHaveLength(3)
+})

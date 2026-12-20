@@ -106,7 +106,7 @@ samples/           시험 도면을 두는 자리. 저장소에 올리지 않음
 |---|---|
 | `services/storage/db.ts` | IndexedDB 연결 하나. 구조 버전과 올림 처리. 저장소는 `withDb`로만 씀 |
 | `services/storage/<대상>.ts` | 대상마다 객체 하나로 묶은 비동기 함수. 이름은 `drawingService`, `folderService`, `settingService`. 함수는 `getList`, `getDetail`, `create`, `update`, `remove` |
-| `services/storageError.ts` | 저장소 오류를 한 가지 타입(`StorageError`)으로 바꿔 던짐. 이유는 공간 부족(`full`), 다른 창에서 먼저 바뀜(`outdated`), 그 밖에 저장소를 쓸 수 없음(`unavailable`) |
+| `services/storageError.ts` | 저장소 오류를 한 가지 타입(`StorageError`)으로 바꿔 던짐. 이유는 공간 부족(`full`), 다른 창에서 먼저 바뀜(`outdated`), 같은 위치에 같은 이름(`invalidName`), 그 밖에 저장소를 쓸 수 없음(`unavailable`) |
 | `queries/<대상>/queries.ts` | 키 상수(`as const`), `queryOptions`를 돌려주는 `<대상>Queries`, 그것을 쓰는 `useGet…` 훅 |
 | `queries/<대상>/mutations.ts` | 변경 훅(`useCreateFolder`, `useUpdateDrawing`). 성공하면 관련 키를 무효화하고, 바뀐 한 건은 캐시에 바로 넣음 |
 | `queries/queryClient.ts` | `createQueryClient()`. 기본 옵션 값은 `constants/query.ts`의 `QUERY_CONFIG`. 인터넷이 없어도 읽고 쓰도록 `networkMode`는 `always` |

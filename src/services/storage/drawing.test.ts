@@ -53,6 +53,11 @@ test('도면을 지우면 마크업과 블록 이름도 지워지고 다른 도�
   expect(await withDb((db) => db.getAllKeys('blockNames'))).toEqual([['ab', '*U1']])
 })
 
+test('없어진 폴더에는 넣지 않음', async () => {
+  await expect(drawingService.create(createDrawingInput('a', 'removed'))).rejects.toMatchObject({ reason: 'outdated' })
+  expect(await drawingService.getList()).toEqual([])
+})
+
 test('없어진 도면이나 없어진 폴더로는 바꾸지 않음', async () => {
   await expect(drawingService.update({ hash: 'a', folderId: null })).rejects.toMatchObject({ reason: 'outdated' })
 

@@ -1,11 +1,17 @@
 import { StorageError } from '@/services/storageError'
 import type { Folder } from '@/types/folder'
-import { canPlaceFolder, getSubtreeIds, normalizeFolderName } from '@/utils/folderTree'
+import { canPlaceFolder, findFolderNameProblem, getSubtreeIds, normalizeFolderName } from '@/utils/folderTree'
 import { deleteDrawings, LIBRARY_STORES, withDb } from './db'
 
 export type FolderInput = Pick<Folder, 'name' | 'parentId'>
 
 export type FolderChanges = Pick<Folder, 'id'> & Partial<FolderInput>
+
+// 화면의 목록이 오래됐을 수 있어 저장하는 트랜잭션 안에서 다시 확인. 폴더가 서로의 안에 들어가면 둘 다 목록에서 사라짐
+function assertPlaceable(folders: Folder[], folder: Folder) {
+  if (!canPlaceFolder(folders, folder.id, folder.parentId)) throw new StorageError('outdated')
+  if (findFolderNameProblem(folders, folder)) throw new StorageError('invalidName')
+}
 
 export const folderService = {
   getList: (): Promise<Folder[]> => withDb((db) => db.getAll('folders')),
@@ -21,8 +27,7 @@ export const folderService = {
         createdAt: now,
         updatedAt: now,
       }
-      if (!canPlaceFolder(await tx.store.getAll(), folder.id, parentId)) throw new StorageError('outdated')
-
+      assertPlaceable(await tx.store.getAll(), folder)
       await Promise.all([tx.store.add(folder), tx.done])
       return folder
     }),
@@ -35,10 +40,8 @@ export const folderService = {
       if (!folder) throw new StorageError('outdated')
 
       const merged = { ...folder, ...changes }
-      // 화면의 목록이 오래됐을 수 있어 여기서 다시 확인. 폴더가 서로의 안에 들어가면 둘 다 목록에서 사라짐
-      if (!canPlaceFolder(folders, folder.id, merged.parentId)) throw new StorageError('outdated')
-
       const changed = { ...merged, name: normalizeFolderName(merged.name), updatedAt: new Date().toISOString() }
+      assertPlaceable(folders, changed)
       await Promise.all([tx.store.put(changed), tx.done])
       return changed
     }),

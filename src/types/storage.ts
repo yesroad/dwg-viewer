@@ -1,1 +1,1 @@
-export type StorageErrorReason = 'full' | 'outdated' | 'unavailable'
+export type StorageErrorReason = 'full' | 'outdated' | 'invalidName' | 'unavailable'
