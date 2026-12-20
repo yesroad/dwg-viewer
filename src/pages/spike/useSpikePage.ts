@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { toast } from '@/components/ui/toast'
 import type * as DrawingEngine from '@/engine/drawing'
-import { getDrawingFileAccept } from '@/services/files'
 import { isDrawingFile } from '@/utils/drawingFile'
 import { readMemory } from './readMemory'
 import { useImageActions } from './useImageActions'
@@ -69,7 +68,6 @@ export function useSpikePage() {
     memory: status === 'opened' ? readMemory() : undefined,
     isDisabled: status !== 'opened' || isWorking || measure.isMeasuring,
     isWorking,
-    fileAccept: getDrawingFileAccept(),
     openFile,
     fitDrawing,
     ...layout,
