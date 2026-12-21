@@ -9,6 +9,7 @@ import { useLibraryActions } from './useLibraryActions'
 import { useLibraryDialog } from './useLibraryDialog'
 import { useLibraryList } from './useLibraryList'
 import { useOpenFiles } from './useOpenFiles'
+import { useSharedFiles } from './useSharedFiles'
 
 export function useLibraryPage() {
   const { data: drawings } = useGetDrawingList()
@@ -30,6 +31,7 @@ export function useLibraryPage() {
   const targetFolderId = list.tab === 'folder' ? folderId : null
 
   const isDragging = useFileDrop((files) => void openFiles(files, targetFolderId))
+  useSharedFiles((files) => void openFiles(files, null))
 
   const pickFiles = (replaced?: Drawing) => {
     replacedRef.current = replaced

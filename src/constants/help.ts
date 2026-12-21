@@ -38,6 +38,8 @@ export type HelpItem = {
   text: string
   // 마우스로 쓰는 화면에서 다르게 설명할 때
   pcText?: string
+  // 마우스로 쓰는 화면에서는 쓸 일이 없어 숨길 때
+  isTouchOnly?: boolean
 }
 
 type HelpTopic = { title: string; summary: string; Icon: Icon; items: HelpItem[] }
@@ -54,6 +56,12 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
         name: '파일 열기',
         text: 'DWG, DXF 파일을 골라 열어요.',
         pcText: 'DWG, DXF 파일을 골라 열어요. 화면에 끌어다 놓아도 돼요.',
+      },
+      {
+        Icon: ShareNetworkIcon,
+        name: '공유로 받기',
+        text: '안드로이드는 홈 화면에 추가하면 다른 앱의 공유 메뉴에서 바로 열 수 있어요. 아이폰은 파일 앱에 저장한 뒤 파일 열기로 열어요.',
+        isTouchOnly: true,
       },
       {
         Icon: HardDrivesIcon,

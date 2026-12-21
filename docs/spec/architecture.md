@@ -10,7 +10,7 @@ src/
   assets/fonts/    화면 폰트 파일과 라이선스
   pages/           주소마다의 화면. 영역별 폴더이고, 폴더의 index.tsx가 그 페이지
     library/       도면 목록과 폴더
-      index.tsx(LibraryPage)  useLibraryPage.ts  useFolderLocation.ts(주소의 폴더 위치)  useOpenFiles.ts(파일을 읽어 넣기)  address.ts(주소 만들기)
+      index.tsx(LibraryPage)  useLibraryPage.ts  useFolderLocation.ts(주소의 폴더 위치)  useOpenFiles.ts(파일을 읽어 넣기)  useSharedFiles.ts(공유로 받은 파일 열기)  address.ts(주소 만들기)
       components/{LibraryList,FileRow,FolderRow,FolderPath,FileMenu,FolderMenu,MoveList,LibraryDialogs(이름, 삭제, 실패 안내 창)}/
     viewer/        뷰어
       index.tsx(ViewerPage)  useDrawingViewer.ts  useOpenDrawing.ts(열기, 썸네일과 요약 저장)  useWork.ts(도면을 다시 그리는 일을 하나씩)
@@ -45,7 +45,7 @@ src/
     storage/         db.ts(IndexedDB 연결과 구조 버전)  drawing.ts  folder.ts  annotation.ts  setting.ts  library.ts(전체 삭제)
     export/          image.ts  pdf.ts  zip.ts  (모두 Blob을 돌려줌)
     backup/          백업 내보내기와 가져오기. 쓸 때만 불러옴
-    files.ts  share.ts  print.ts  storageError.ts  storageSpace.ts(저장 유지 요청, 더 저장할 수 있는 크기)
+    files.ts  share.ts  sharedFiles.ts(공유로 받은 파일 꺼내기)  print.ts  storageError.ts  storageSpace.ts(저장 유지 요청, 더 저장할 수 있는 크기)
     appUpdate.ts(서비스 워커 켜기, 새 버전 알림)  appInstall.ts(홈 화면에 추가)
   queries/         저장된 자료의 읽기와 쓰기. {drawing,folder,setting}/{queries,mutations}.ts  library/mutations.ts(전체 삭제)  storageSpace/queries.ts  queryClient.ts
   hooks/           두 곳 이상에서 쓰는 훅: useEngineState.ts  useMediaQuery.ts  useHotkey.ts  useGoBack.ts(뒤로 버튼)
@@ -62,6 +62,7 @@ public/
   cad-data/fonts/  도면 폰트(noto-sans-kr.woff)와 fonts.json
   workers/         엔진의 워커 둘과 wasm. 스크립트로 복사
   favicon.svg  apple-touch-icon.png  icon-*.png    앱 아이콘
+  shareTarget.js   공유로 받은 파일을 앱이 열릴 때까지 맡아 두는 서비스 워커 코드
 e2e/               Playwright 화면 흐름 테스트. 설정은 맨 위의 playwright.config.ts
 scripts/           한 번씩 돌리는 스크립트: 도면 폰트 만들기, 워커와 wasm 복사
 vercel.json        배포 설정: 검색 차단 헤더, 화면 주소 규칙
@@ -79,9 +80,10 @@ samples/           시험 도면을 두는 자리. 저장소에 올리지 않음
 | `/` | 도면 목록. 폴더 위치는 `?folder=<폴더 ID>` |
 | `/viewer/<도면 ID>` | 뷰어. 도면 ID는 파일 내용의 해시. 폴더 위치(`?folder=`)를 그대로 가지고 있어 돌아오면 같은 폴더가 보임 |
 | `/settings` | 설정. 폴더 위치(`?folder=`)는 뷰어와 같음 |
+| `/share` | 화면 없음. 다른 앱이 공유로 보낸 파일이 들어오는 주소이고, 서비스 워커가 받아 도면 목록(`/?shared`)을 엶. `shared`는 파일을 꺼내면서 바로 지움 |
 | 그 밖 | 페이지를 찾을 수 없다는 안내와 도면 목록으로 가는 버튼 |
 
-- 주소 문자열은 `constants/routes.ts`에만 적음
+- 주소 문자열은 `constants/routes.ts`에만 적음. 서비스 워커에 들어가는 `public/shareTarget.js`는 import를 쓸 수 없어 같은 값을 다시 적음
 
 ## 규칙
 
@@ -321,7 +323,8 @@ oxlint와 Prettier. 아래 설정은 oxlint 1.93.0, Prettier 3.10.1, `prettier-p
 ```
 docs/
 dist/
-public/
+public/*
+!public/shareTarget.js
 samples/
 pnpm-lock.yaml
 AGENTS.md

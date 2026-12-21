@@ -6,6 +6,7 @@ import type { Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 import packageInfo from './package.json' with { type: 'json' }
+import { SHARE_PATH } from './src/constants/routes.ts'
 
 const LICENSE_FILE = 'licenses.txt'
 
@@ -50,9 +51,21 @@ export default defineConfig({
           { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
           { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        share_target: {
+          action: SHARE_PATH,
+          method: 'POST',
+          enctype: 'multipart/form-data',
+          params: {
+            // 적지 않으면 크롬이 파일과 함께 온 글을 shared.txt라는 파일로 넣음
+            text: 'text',
+            // 안드로이드에는 DWG, DXF의 형식 이름이 없어 보내는 앱마다 다르게 붙임. 형식을 골라 적으면 파일이 조용히 빠짐
+            files: [{ name: 'files', accept: ['*/*'] }],
+          },
+        },
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,wasm,woff,woff2,json,txt}'],
+        importScripts: ['shareTarget.js'],
         // 가장 큰 파일은 DWG를 읽는 wasm(7.5MB)
         maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
         // 처음 연 화면도 새로 고치지 않고 바로 오프라인에서 쓰기 위한 설정. 새 버전 교체는 여전히 누를 때만 진행
