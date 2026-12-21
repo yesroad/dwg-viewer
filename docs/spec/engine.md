@@ -255,7 +255,7 @@ await docManager.curView.waitUntilIdle(600_000)
 
 ## 참고 값
 
-PC에서의 값. 휴대폰의 기준은 작업 `device-check`의 결과로 정함.
+PC에서의 값. 휴대폰의 기준은 작업 `phase2-check`의 결과로 정함.
 
 | 항목 | 값 | 쓰는 곳 |
 |---|---|---|
