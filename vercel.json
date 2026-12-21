@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
+  "ignoreCommand": "git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- . \":(exclude)docs\" \":(exclude)e2e\" \":(exclude,glob)*.md\" || exit 1",
   "headers": [
     {
       "source": "/(.*)",

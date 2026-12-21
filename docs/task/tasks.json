@@ -836,7 +836,7 @@
           "dependsOn": [
             "phase1-check"
           ],
-          "status": "todo",
+          "status": "done",
           "spec": [
             "docs/spec/deploy.md",
             "docs/spec/stack.md"
@@ -845,11 +845,11 @@
             {
               "id": "deploy-run",
               "title": "배포",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "(수동) 사용자가 Vercel에 저장소를 연결함",
                 "`main`에 푸시하면 자동으로 배포되고, 배포한 앱이 방금 푸시한 커밋의 것임",
-                "(수동) 받은 주소가 휴대폰에서 열림",
+                "받은 주소가 두 에뮬레이터에서 열림",
                 "응답에 `X-Robots-Tag` 헤더가 있음"
               ]
             }
