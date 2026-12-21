@@ -8,23 +8,26 @@ const THUMBNAIL_RATIO = 3 / 2
 const THUMBNAIL_PADDING = 1.1
 // 목록의 크기로 바로 그리면 선끼리 뭉쳐, 크게 그린 뒤 줄이는 배수
 const THUMBNAIL_OVERSAMPLING = 4
+// 저장하고 인쇄할 큰 그림을 GPU가 아닌 일반 메모리에 두는 값. GPU에 둔 채 PNG로 바꾸면 안드로이드 에뮬레이터의 크롬이 그 메모리를 돌려주지 않고, 그 뒤로 도면을 여는 시간이 몇 배로 늘어나는 문제.
+// 목록의 작은 그림에 쓰지 않는 것은 사파리가 줄여 그린 선이 어두워지기 때문
+const LARGE_IMAGE_SETTINGS: CanvasRenderingContext2DSettings = { willReadFrequently: true }
 
-function createCanvas(width: number, height: number) {
+function createCanvas(width: number, height: number, settings?: CanvasRenderingContext2DSettings) {
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(width)
   canvas.height = Math.round(height)
-  const context = canvas.getContext('2d')
+  const context = canvas.getContext('2d', settings)
   if (!context) throw new Error('이 브라우저에서는 이미지를 만들 수 없어요.')
   return { canvas, context }
 }
 
 // 엔진의 이미지 저장 함수를 쓰지 않는 것은 배치의 뷰포트 안을 그리지 않기 때문. 화면에 그리는 함수를 화면 크기의 조각마다 불러 이어 붙이는 방식
-function drawRegion(region: Region, longSide: number): HTMLCanvasElement {
+function drawRegion(region: Region, longSide: number, settings?: CanvasRenderingContext2DSettings): HTMLCanvasElement {
   const { curView } = AcApDocManager.instance
   const { width, height, internalCamera, activeLayoutView, cadScene } = curView
   const screen = curView.renderer.internalRenderer.domElement
   const scale = longSide / Math.max(region.width, region.height)
-  const { canvas, context } = createCanvas(region.width * scale, region.height * scale)
+  const { canvas, context } = createCanvas(region.width * scale, region.height * scale, settings)
   const { zoom, left, right, top, bottom } = internalCamera
   // 엔진은 카메라의 배율로 촘촘한 점선을 실선으로 바꿀지, 해치 선을 얼마나 굵게 할지 정함. 이미지에서 커지는 만큼 배율과 폭을 함께 키워, 보이는 범위는 그대로 두고 배율만 맞춤
   const growth = (width * scale) / screen.width
@@ -95,7 +98,8 @@ function getVisibleDrawingRegion(): Region {
 export async function captureImage(range: CaptureRange, longSide: number): Promise<Blob> {
   await waitUntilDrawn()
   const drawing = range === 'drawing' ? getDrawingRegion() : undefined
-  return toPng(drawRegion(drawing ? addMargin(drawing, IMAGE_MARGIN_RATIO) : getViewRegion(), longSide))
+  const region = drawing ? addMargin(drawing, IMAGE_MARGIN_RATIO) : getViewRegion()
+  return toPng(drawRegion(region, longSide, LARGE_IMAGE_SETTINGS))
 }
 
 export async function captureMonochromeView(longSide: number): Promise<Blob> {
@@ -103,7 +107,7 @@ export async function captureMonochromeView(longSide: number): Promise<Blob> {
   const { readingModeEnabled } = curView
   await waitUntilDrawn()
   curView.setReadingMode(true)
-  const canvas = drawRegion(getVisibleDrawingRegion(), longSide)
+  const canvas = drawRegion(getVisibleDrawingRegion(), longSide, LARGE_IMAGE_SETTINGS)
   curView.setReadingMode(readingModeEnabled)
   return toPng(canvas)
 }

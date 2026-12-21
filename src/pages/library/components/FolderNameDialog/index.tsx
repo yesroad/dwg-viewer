@@ -49,7 +49,11 @@ function FolderNameForm({ target, folders, onClose }: Omit<Props, 'isOpen'>) {
 export function FolderNameDialog({ target, folders, isOpen, onClose }: Props) {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent showCloseButton={false}>
+      {/* 휴대폰에서 위쪽에 두는 것은 한가운데에 두면 화면 키보드가 버튼과 오류 문구를 가리기 때문 */}
+      <DialogContent
+        showCloseButton={false}
+        className="max-lg:top-[calc(env(safe-area-inset-top)+1rem)] max-lg:translate-y-0"
+      >
         <DialogHeader className="mb-4">
           <DialogTitle>{target.type === 'renameFolder' ? '폴더 이름 바꾸기' : '새 폴더'}</DialogTitle>
           {target.type === 'newFolder' && (

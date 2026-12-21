@@ -1,5 +1,9 @@
 import { expect, test } from '@playwright/test'
 import { addFolder, enterFolder, getFolderRow, openFiles, openRowMenu } from './library.ts'
+import { getBox } from './screen.ts'
+
+// 화면 키보드가 올라온 휴대폰에서 보이는 높이. 아이폰과 안드로이드에서 잰 값 가운데 작은 쪽
+const HEIGHT_ABOVE_KEYBOARD = 404
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -126,5 +130,13 @@ test.describe('휴대폰', () => {
     await page.goBack()
     await expect(page.getByRole('button', { name: '상위 폴더' })).toHaveCount(0)
     await expect(getFolderRow(page, '마산')).toBeVisible()
+  })
+
+  test('새 폴더 창은 오류 문구가 나와도 버튼까지 화면 키보드 위에 보인다', async ({ page }) => {
+    await page.getByRole('button', { name: '새 폴더', exact: true }).tap()
+    const dialog = page.getByRole('dialog', { name: '새 폴더' })
+    await dialog.getByRole('button', { name: '만들기' }).tap()
+    await expect(dialog).toContainText('폴더 이름을 입력해 주세요.')
+    expect((await getBox(page, '[data-slot="dialog-content"]')).bottom).toBeLessThan(HEIGHT_ABOVE_KEYBOARD)
   })
 })
