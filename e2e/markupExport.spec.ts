@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { download, openExportMenu, saveImage } from './export.ts'
-import { countMarkColors, drawMarkup, getSpot } from './markup.ts'
-import { getMeasured, startMeasuring } from './measure.ts'
+import { chooseMarks, download, getMarkChoice, openExportMenu, saveImage, savePdf } from './export.ts'
+import { countMarkColors, drawMarks, drawMarkup, getSpot, writeText } from './markup.ts'
 import { openFixture, zoomIn } from './screen.ts'
 
 declare global {
@@ -21,17 +20,6 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
-const getMarkChoice = (page: Page) => page.getByRole('checkbox', { name: '마크업, 측정 표시 포함' })
-
-async function drawMarks(page: Page) {
-  const at = await getSpot(page)
-  await drawMarkup(page, '사각형', at(0.1, 0.1), at(0.3, 0.3))
-  await startMeasuring(page, '거리')
-  await page.mouse.click(at(0.1, 0.8).x, at(0.1, 0.8).y)
-  await page.mouse.click(at(0.6, 0.8).x, at(0.6, 0.8).y)
-  await expect(getMeasured(page)).toContainText('거리')
-}
-
 async function readPrintImage(page: Page) {
   const base64 = await page.locator('.print-area img').evaluate((image: HTMLImageElement) => {
     const canvas = document.createElement('canvas')
@@ -41,6 +29,30 @@ async function readPrintImage(page: Page) {
     return canvas.toDataURL('image/png').split(',')[1]
   })
   return Buffer.from(base64, 'base64')
+}
+
+// 그림에서 마크업의 주황이 닿은 가장 바깥 자리와 그림의 크기
+function findMarkEdges(page: Page, png: Buffer) {
+  return page.evaluate(async (base64) => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob())
+    const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+    context.drawImage(image, 0, 0)
+    const { data } = context.getImageData(0, 0, image.width, image.height)
+    const edges = { left: image.width, top: image.height, right: -1, bottom: -1 }
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i] > 200 && data[i + 1] > 80 && data[i + 1] < 160 && data[i + 2] < 80) {
+        const x = (i / 4) % image.width
+        const y = Math.floor(i / 4 / image.width)
+        Object.assign(edges, {
+          left: Math.min(edges.left, x),
+          top: Math.min(edges.top, y),
+          right: Math.max(edges.right, x),
+          bottom: Math.max(edges.bottom, y),
+        })
+      }
+    }
+    return { ...edges, width: image.width, height: image.height }
+  }, png.toString('base64'))
 }
 
 async function print(page: Page) {
@@ -97,4 +109,32 @@ test('확대해 둔 채 전체를 저장해도 마크업이 화면에 맞춰 볼
   const zoomed = await countMarkColors(page, (await saveImage(page, '전체')).content)
   expect(zoomed.orange).toBeGreaterThan(fitted.orange * 0.8)
   expect(zoomed.orange).toBeLessThan(fitted.orange * 1.25)
+})
+
+// 시험 도면은 화면보다 가로로 길어, 화면에 맞춰 보면 도면 아래에 빈 곳이 있음
+test('도면 밖 빈 곳에 적은 마크업도 전체 범위와 인쇄에 들어가 잘리지 않고, 빼기로 고르면 도면 범위만 저장한다', async ({
+  page,
+}) => {
+  await openFixture(page, 'texts.dxf')
+  const at = await getSpot(page)
+  await drawMarkup(page, '사각형', at(0.4, 1.05), at(0.6, 1.2))
+  await writeText(page, at(0, 1.25), '도면 밖 메모')
+
+  const marked = await findMarkEdges(page, (await saveImage(page, '전체')).content)
+  expect(marked.right).toBeGreaterThan(marked.left)
+  expect(marked.left).toBeGreaterThan(0)
+  expect(marked.bottom).toBeLessThan(marked.height - 1)
+  const markedPage = (await savePdf(page, '전체')).pageSizes[0]
+  await print(page)
+  const printed = await findMarkEdges(page, await readPrintImage(page))
+  // 인쇄는 보이는 곳만이라, 화면 왼쪽 밖으로 나간 메모의 앞부분은 빠짐
+  expect(printed.right).toBeGreaterThan(printed.left)
+  expect(printed.bottom).toBeLessThan(printed.height - 1)
+
+  await chooseMarks(page, false)
+  const plain = await findMarkEdges(page, (await saveImage(page, '전체')).content)
+  expect(plain.right).toBe(-1)
+  expect(plain.width / plain.height).toBeGreaterThan((marked.width / marked.height) * 1.1)
+  const plainPage = (await savePdf(page, '전체')).pageSizes[0]
+  expect(plainPage[2] / plainPage[3]).toBeGreaterThan((markedPage[2] / markedPage[3]) * 1.1)
 })

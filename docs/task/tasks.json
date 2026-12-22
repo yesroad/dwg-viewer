@@ -997,7 +997,7 @@
           "dependsOn": [
             "markup-export"
           ],
-          "status": "todo",
+          "status": "done",
           "spec": [
             "docs/spec/engine.md",
             "docs/spec/screens.md"
@@ -1006,11 +1006,12 @@
             {
               "id": "export-pdf-save",
               "title": "벡터 PDF",
-              "status": "todo",
+              "status": "done",
               "checks": [
-                "PDF 플러그인은 쓸 때만 불러옴",
+                "PDF 부품은 쓸 때만 불러옴",
                 "문자는 외곽선(`textMode: 'vector'`). 컬러와 흑백",
                 "마크업과 측정 표시를 넣을 수 있음",
+                "마크업을 넣으면 전체 범위가 도면 밖의 마크업까지 감쌈(이미지와 PDF). 인쇄는 화면에 보이는 마크업까지",
                 "결과를 Blob으로 받아 저장과 공유",
                 "(수동) `samples/`의 도면에서 숫자 자간이 벌어지지 않음(예: \"150X150X3.2X6\")",
                 "내보내기와 인쇄 도움말의 PDF 부분"

@@ -34,7 +34,7 @@
 
 ## 버전
 
-엔진 부품은 아래 버전으로 정확히 고정(`^` 없이). 뷰어 1.8.8은 `data-model` 1.16.21을 정확히 요구하고, 범위 지정으로 다른 버전이 설치되면 플러그인 설치가 충돌함.
+엔진 부품은 아래 버전으로 정확히 고정(`^` 없이). 뷰어 1.8.8은 `data-model` 1.16.21을 정확히 요구하고, 범위 지정으로 다른 버전이 설치되면 PDF 부품 설치가 충돌함.
 
 | 엔진 부품 | 버전 | 라이선스 |
 |---|---|---|
@@ -42,14 +42,16 @@
 | `@mlightcad/data-model` | 1.16.21 | MIT |
 | `@mlightcad/libredwg-converter` | 3.16.21 | GPL-3.0 |
 | `@mlightcad/libredwg-web` | 0.9.11 | GPL-3.0 |
-| `@mlightcad/cad-pdf-plugin` | 1.8.8 | MIT |
+| `@mlightcad/cad-pdf-core` | 1.8.8 | MIT |
+| `@mlightcad/pdf-renderer` | 1.8.8 | MIT |
 | `@mlightcad/three-renderer` | 1.8.8 | MIT |
 | `@mlightcad/mtext-renderer` | 0.13.17 | MIT |
 | `@mlightcad/common` | 1.16.26 | MIT |
 | `@mlightcad/geometry-engine` | 3.16.26 | MIT |
 | `@mlightcad/graphic-interface` | 3.16.26 | MIT |
 
-- 직접 import하는 것은 다섯(뷰어, `data-model`, `libredwg-converter`, PDF 플러그인, `three-renderer`). 나머지는 함께 설치되는 것
+- 직접 import하는 것은 다섯(뷰어, `data-model`, `libredwg-converter`, `cad-pdf-core`, `three-renderer`). `pdf-renderer`는 `cad-pdf-core`가 따로 설치하도록 요구해 `package.json`에 넣음. 나머지는 함께 설치되는 것
+- PDF 플러그인(`@mlightcad/cad-pdf-plugin`)은 넣지 않음. 결과를 바로 내려받게 되어 있고 묶음이 큼
 - 마지막 셋은 `data-model`이 범위로 요구하므로 `pnpm-workspace.yaml`의 `overrides`로 고정
 - 엔진 부품은 한 묶음으로 올림. 올릴 때마다 확인하는 것: 한글 표시, PDF 숫자 자간, DXF 열기, 바탕색이 다른 DWG를 이어 열었을 때의 문자색(모형 다음에 배치, 배치를 오간 뒤에 모형. DXF로는 드러나지 않음), 확대했을 때의 점선과 중심선, 저장한 이미지에 든 뷰포트 속 내용, 8MB 도면에서 배치를 여러 번 오가거나 이어서 다른 도면을 열 때 시간이 늘지 않는지
 
@@ -96,7 +98,7 @@
 ## 용량 기준
 
 - 첫 화면은 엔진 없이 뜸. 엔진은 도면을 열 때 따로 불러옴
-- PDF 플러그인과 백업 코드는 쓸 때만 불러옴
+- PDF 부품과 백업 코드는 쓸 때만 불러옴
 - 참고 값(같은 조합의 시험 빌드에서 잰 압축 크기): 첫 화면 스크립트 약 80KB, 겹쳐 뜨는 부품 여섯 종류를 더하면 약 166KB, 엔진 약 1.4MB. 실제 값은 작업 `setup`에서 다시 재서 `docs/plan/check-results.md`에 적음
 
 ## shadcn 설정

@@ -71,10 +71,11 @@ test('다른 창에서 지운 도면을 목록에서 저장하면 파일 대신 
   await expect(page.getByText('목록이 바뀌었어요')).toBeVisible()
 })
 
-test('크롬에서는 이미지만 공유할 수 있고 원본 파일에는 저장만 보인다', async ({ page }) => {
+test('크롬에서는 이미지와 PDF만 공유할 수 있고 원본 파일에는 저장만 보인다', async ({ page }) => {
   await openFixture(page, 'basic.dxf')
   await openExportMenu(page)
   await expect(page.getByRole('button', { name: '이미지 공유' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'PDF 공유' })).toBeVisible()
   await expect(page.getByRole('button', { name: '원본 파일 저장' })).toBeVisible()
   await expect(page.getByRole('button', { name: '원본 파일 공유' })).toHaveCount(0)
   await page.keyboard.press('Escape')
@@ -110,7 +111,7 @@ test.describe('어떤 파일이든 공유되는 휴대폰', () => {
     })
   })
 
-  test('이미지와 원본 파일을 공유 창에 넘긴다', async ({ page }) => {
+  test('이미지, PDF, 원본 파일을 공유 창에 넘긴다', async ({ page }) => {
     await openFixture(page, 'basic.dxf')
     await openExportMenu(page)
     await page.getByRole('button', { name: '원본 파일 공유' }).tap()
@@ -121,9 +122,15 @@ test.describe('어떤 파일이든 공유되는 휴대폰', () => {
     await page.getByRole('button', { name: '이미지 공유' }).tap()
     await expect.poll(async () => (await getShared(page)).at(1)).toMatchObject({ name: 'basic.png', type: 'image/png' })
 
+    await openExportMenu(page)
+    await page.getByRole('button', { name: 'PDF 공유' }).tap()
+    await expect
+      .poll(async () => (await getShared(page)).at(2))
+      .toMatchObject({ name: 'basic.pdf', type: 'application/pdf' })
+
     await page.getByRole('button', { name: '도면 목록' }).tap()
     await openRowMenu(page, 'basic.dxf', '원본 파일 공유')
-    expect((await getShared(page)).at(2)).toMatchObject({ name: 'basic.dxf', size })
+    expect((await getShared(page)).at(3)).toMatchObject({ name: 'basic.dxf', size })
   })
 
   test('이미지가 늦게 나와 공유 창을 바로 열 수 없으면 한 번 더 누르게 한다', async ({ page }) => {

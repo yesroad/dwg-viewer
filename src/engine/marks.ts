@@ -10,6 +10,7 @@ import {
 import type { Point, Region } from '@/types/engine'
 import type { MarkOptions } from '@/types/export'
 import { describeMeasurement } from '@/utils/measure'
+import { BADGE_FONT_SIZE, drawBadge } from './badge'
 import { LINE_COLOR, readMeasurement } from './measure'
 
 type Painter = {
@@ -27,9 +28,6 @@ const PEN_WIDTH = 1.5
 const ARROW_SIZE = 12
 // 구름의 물결 하나의 지름. 엔진이 화면에 그리는 값과 같음
 const CLOUD_ARC = 8
-// 엔진의 글 상자와 같은 모양
-const BADGE = { fontSize: 13, paddingX: 14, paddingY: 3, border: 1, lineHeight: 1.2 }
-const BADGE_BACKGROUND = 'rgba(255, 255, 255, 0.95)'
 const HIGHLIGHT_ALPHA = 0.28
 const AREA_ALPHA = 0.12
 
@@ -79,29 +77,6 @@ function fillArrowHead({ context, scale }: Painter, from: Point, to: Point, colo
   context.fill()
 }
 
-function drawBadge({ context, scale }: Painter, center: Point, text: string, color: string, fontSize: number) {
-  const em = fontSize * scale
-  const unit = em / BADGE.fontSize
-  // 화면과 같은 글꼴. 한글이 든 글꼴은 앱 안에 있어 따로 받지 않음
-  context.font = `500 ${em}px ${getComputedStyle(document.body).fontFamily}`
-  const width = context.measureText(text).width + 2 * (BADGE.paddingX + BADGE.border) * unit
-  const height = em * BADGE.lineHeight + 2 * (BADGE.paddingY + BADGE.border) * unit
-  const left = center.x - width / 2
-  const top = center.y - height / 2
-
-  context.beginPath()
-  context.roundRect(left, top, width, height, height / 2)
-  context.fillStyle = BADGE_BACKGROUND
-  context.fill()
-  context.lineWidth = BADGE.border * unit
-  context.strokeStyle = color
-  context.stroke()
-  context.fillStyle = color
-  context.textAlign = 'center'
-  context.textBaseline = 'middle'
-  context.fillText(text, center.x, center.y)
-}
-
 // 화면에서 도면의 1만큼이 차지하는 px
 function getScreenScale(): number {
   const { curView } = AcApDocManager.instance
@@ -145,7 +120,7 @@ function drawMarkup(painter: Painter, { geometry, style, text }: AcApMarkupRecor
       if (geometry.type === 'arrow') fillArrowHead(painter, toImage(geometry.start), toImage(geometry.end), color)
       return
     case 'text':
-      drawBadge(painter, toImage(geometry.position), text ?? '', color, style.fontSize ?? BADGE.fontSize)
+      drawBadge(context, scale, toImage(geometry.position), text ?? '', color, style.fontSize ?? BADGE_FONT_SIZE)
       return
     // 설명선, 도장, 기호는 앱에서 만들지 않음
     default:
@@ -154,14 +129,15 @@ function drawMarkup(painter: Painter, { geometry, style, text }: AcApMarkupRecor
 }
 
 function drawMeasurement(painter: Painter, { geometry }: AcApMeasurementRecord, label: string | null) {
-  const { toImage } = painter
+  const { context, toImage, scale } = painter
   if (geometry.type === 'distance') {
     const from = toImage(geometry.start)
     const to = toImage(geometry.end)
     strokePath(painter, [geometry.start, geometry.end], LINE_COLOR, false)
     fillArrowHead(painter, from, to, LINE_COLOR)
     fillArrowHead(painter, to, from, LINE_COLOR)
-    if (label) drawBadge(painter, { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }, label, LINE_COLOR, BADGE.fontSize)
+    if (label)
+      drawBadge(context, scale, { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }, label, LINE_COLOR, BADGE_FONT_SIZE)
   }
   if (geometry.type === 'area') {
     fillPath(painter, geometry.points, LINE_COLOR, AREA_ALPHA)
@@ -171,7 +147,7 @@ function drawMeasurement(painter: Painter, { geometry }: AcApMeasurementRecord, 
       x: corners.reduce((sum, { x }) => sum + x, 0) / corners.length,
       y: corners.reduce((sum, { y }) => sum + y, 0) / corners.length,
     }
-    if (label) drawBadge(painter, center, label, LINE_COLOR, BADGE.fontSize)
+    if (label) drawBadge(context, scale, center, label, LINE_COLOR, BADGE_FONT_SIZE)
   }
 }
 

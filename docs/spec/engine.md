@@ -10,7 +10,7 @@
 | 레이어 | 목록, 켜기와 끄기 | 그대로 부름 |
 | 측정 | 거리, 연속 거리, 면적, 각도, 호 길이, 좌표. 결과를 좌표 JSON으로 | 명령은 엔진의 것, 값 표시는 직접 계산 |
 | 마크업 | 화살표, 지시선, 원, 구름, 형광펜, 선, 사각형, 스탬프, 문자. 자료 내보내기와 가져오기 | 저장과 복원에 씀 |
-| 내보내기 | PDF(플러그인), 이미지 | PDF는 Blob으로 받아 저장과 공유. 이미지는 직접 캡처 |
+| 내보내기 | PDF(`cad-pdf-core`), 이미지 | PDF는 Blob으로 받아 저장과 공유. 이미지는 직접 캡처 |
 | 객체 스냅 | 끝점, 교차점 등. 기본으로 켜져 있음 | 그대로 씀 |
 | 화면 | 자체 툴바, 패널, 명령줄, 뷰 큐브 | 전부 끔 |
 | 편집 | 그리기, 수정 명령 | 쓰지 않음 |
@@ -54,7 +54,7 @@ await AcApFontUtil.ensureDrawingFontLoaded('noto-sans-kr')
 - 도면 폰트를 받은 뒤에 도면을 엶. 엔진은 폰트가 늦거나 없어도 문자를 뺀 채 다 그린 것으로 답하고, 나중에 받아도 다시 그리지 않음. 한글은 나오고 숫자와 영문만 빠지기도 함
 - 폰트를 받았는지는 `AcApFontUtil.isFontLoaded`로 확인. 받지 못하면 열기 실패로 처리하고 다음에 열 때 다시 받음. 기다리는 한도는 엔진이 정한 30초. 파일의 문제가 아니므로 화면에는 연결을 확인하고 다시 열도록 안내
 - 주소는 `/workers/`, `/cad-data/`처럼 맨 위에서 시작하게 적음. 화면 주소가 바뀌어도 같은 자리를 가리키게
-- 그 밖에 쓰는 것의 출처: `eventBus`, `readLayoutBackgroundColor`는 뷰어(`@mlightcad/cad-simple-viewer`), `AcGeBox2d`, `AcGePoint2d`, `acdbHostApplicationServices`는 `@mlightcad/data-model`, `AcTrLineMaterialManager`는 `@mlightcad/three-renderer`, `AcApPdfConvertor`는 `@mlightcad/cad-pdf-plugin`
+- 그 밖에 쓰는 것의 출처: `eventBus`, `readLayoutBackgroundColor`는 뷰어(`@mlightcad/cad-simple-viewer`), `AcGeBox2d`, `AcGePoint2d`, `AcDbRasterImage`, `acdbHostApplicationServices`는 `@mlightcad/data-model`, `AcTrLineMaterialManager`는 `@mlightcad/three-renderer`, `acexPdfExportDatabase`는 `@mlightcad/cad-pdf-core`
 - 엔진은 하나만 만들고 없애지 않음. 엔진이 그리는 자리(`div`)도 하나만 두고, 화면이 바뀌면 그 화면으로 옮겨 붙임. 없앴다 다시 만들면 이전 엔진의 구독이 남음
 - 교차 출처 격리 헤더(COOP, COEP) 없이 동작함
 - 읽는 동안의 진행률은 앱이 그림(`eventBus`의 `open-file-progress`). 엔진의 회전 표시(`.ml-ccl-overlay`)는 `src/engine/engine.css`로 숨김
@@ -229,19 +229,20 @@ await docManager.curView.waitUntilIdle(600_000)
 
 | 형식 | 방법 | 주의 |
 |---|---|---|
-| 이미지(PNG) | 카메라의 `setViewOffset`으로 화면 크기만 한 조각을 하나씩 그려 2D 캔버스에 이어 붙임(`src/engine/capture.ts`). 범위는 전체(둘레에 긴 변의 2%만큼 여백)와 현재 화면 | 엔진의 `AcApRasterImageConvertor`는 배치의 뷰포트 속 내용을 빠뜨리므로 쓰지 않음. 배경은 보고 있는 그대로 |
-| PDF | `new AcApPdfConvertor().convert(docManager.context, { colorMode, textMode, exportLayouts, modelSpaceFit })`(`@mlightcad/cad-pdf-plugin`) | `textMode`는 `'vector'`만 씀. `'text'`는 숫자 자간이 벌어짐("1 5 0 X1 5 0"). 용지 크기는 엔진이 정함. 플러그인은 쓸 때만 불러옴 |
+| 이미지(PNG) | 카메라의 `setViewOffset`으로 화면 크기만 한 조각을 하나씩 그려 2D 캔버스에 이어 붙임(`src/engine/capture.ts`). 범위는 전체(도면과, 넣기로 한 마크업과 측정을 감싸고 둘레에 긴 변의 2%만큼 여백)와 현재 화면 | 엔진의 `AcApRasterImageConvertor`는 배치의 뷰포트 속 내용을 빠뜨리므로 쓰지 않음. 배경은 보고 있는 그대로 |
+| PDF | `acexPdfExportDatabase(database, { modelSpaceFit: 'display', displayBox, exportLayouts: false, textMode: 'vector', colorMode, fontMapping })`(`@mlightcad/cad-pdf-core`, `src/engine/pdfExport.ts`). 모형은 이미지와 같은 범위를 한 쪽에. 배치는 범위와 상관없이 그 배치의 용지 한 장 | `textMode`는 `'vector'`만 씀. `'text'`는 숫자 자간이 벌어짐("1 5 0 X1 5 0"). 용지 크기는 엔진이 정함. 배치는 배치의 용지 설정 그대로이고 `displayBox`를 쓰지 않음. 모형은 도면 단위를 1:1로 재고 A0보다 크면 줄임. 쓸 때만 불러옴 |
 
 - 조각을 그리는 동안 카메라의 `zoom`과 `left`, `right`, `top`, `bottom`을 이미지가 커지는 배수만큼 함께 키움. 보이는 범위는 그대로이고 배율만 맞음. 엔진이 이 배율로 점선과 해치 선을 그리므로, 빼면 점선이 실선으로 나오고 해치가 메워짐
 - 조각으로 나눠 그리고 이어 붙이는 캔버스는 일반 메모리에 두므로(`willReadFrequently`), 이미지가 커도 그래픽 메모리를 더 쓰지 않음. 이 캔버스를 GPU에 두면 안드로이드 에뮬레이터에서 한 번 저장한 뒤로 도면을 여는 시간이 몇 배로 늘어남. 썸네일에는 쓰지 않음. 사파리가 줄여 그린 선이 어두워짐. 기기가 만들 수 있는 캔버스 크기를 넘으면 `toBlob`이 `null`을 주며, 이때는 실패로 알림
-- PDF 변환기는 결과를 바로 내려받게 되어 있음. 공유에 쓰려고 결과 Blob을 받는 경로를 `engine/`에 만듦
+- PDF 플러그인(`@mlightcad/cad-pdf-plugin`)은 결과를 바로 내려받게 되어 있고 묶음이 커서(4.8MB) 쓰지 않음. 플러그인이 안에서 쓰는 `cad-pdf-core`와 `pdf-renderer`를 직접 넣어 결과를 바이트로 받고, 저장과 공유에 씀
 - SVG 플러그인은 쓰지 않음(한글 문자 배치가 깨짐)
-- 마크업과 측정: 엔진이 도면과 따로 화면 위의 판에 그려, 도면을 찍은 그림에는 들어가지 않음. 다 찍은 그림 위에 지금 배치의 것을 같은 모양으로 덧그림(`src/engine/marks.ts`). 구름은 엔진의 `markupCloudVertices`와 `tessellateMarkupCloud`로 물결을 만들고, 선 굵기와 글 상자는 화면보다 커진 배수만큼 키움. 범위가 화면보다 넓으면(확대해 보던 중의 전체) 그 범위를 화면에 맞춰 본 크기로 그림. 인쇄도 같음
+- 마크업과 측정: 엔진이 도면과 따로 화면 위의 판에 그려, 도면을 찍은 그림에는 들어가지 않음. 다 찍은 그림 위에 지금 배치의 것을 같은 모양으로 덧그림(`src/engine/marks.ts`). 구름은 엔진의 `markupCloudVertices`와 `tessellateMarkupCloud`로 물결을 만들고, 선 굵기와 글 상자는 화면보다 커진 배수만큼 키움. 범위가 화면보다 넓으면(확대해 보던 중의 전체) 그 범위를 화면에 맞춰 본 크기로 그림. 전체 범위에는 글 상자의 크기까지 셈(`src/engine/markBounds.ts`). 인쇄도 같음
+- PDF의 마크업과 측정: 엔진은 PDF에 도면 자료만 그림. 투명 바탕에 마크업과 측정만 그린 그림(`captureMarks`)을 `AcDbRasterImage`로 지금 배치에 잠깐 넣고, 다 만든 뒤 지움. 넣는 동안은 `context.suspend()`로 도면의 변경을 화면에 알리지 않아 화면에는 그려지지 않음. 레이어는 도면에 없는 이름(`마크업`, 있으면 `마크업 2`처럼 번호를 붙임). 도면의 레이어에 얹으면 그 레이어를 끈 채 저장할 때 함께 빠짐. 엔진은 넣는 객체의 레이어가 레이어 목록에 없으면 그 레이어를 만들므로, 레이어 이름은 넣은 뒤에 정함. 그림이라 흑백 PDF에서도 제 색
 
 ## 인쇄
 
 - 인쇄 버튼은 브라우저 인쇄 창을 바로 엶. 용지, 방향, 컬러/흑백은 그 창에서 고름
-- WebGL 화면은 그대로 인쇄되지 않음. 보이는 도면을 긴 변 4,000px 이미지로 캡처해 인쇄 전용 영역에 넣고 `window.print()`를 부름
+- WebGL 화면은 그대로 인쇄되지 않음. 보이는 도면(넣기로 한 마크업과 측정 포함)을 긴 변 4,000px 이미지로 캡처해 인쇄 전용 영역에 넣고 `window.print()`를 부름
 - 인쇄용 이미지는 흑백(흰 바탕, 검정 선)으로 캡처. 캡처가 끝나면 보던 배경으로 되돌림
 - 인쇄 전용 영역의 이미지는 인쇄가 끝난 뒤 화면을 처음 누를 때 지움. 안드로이드는 인쇄 창을 연 뒤에 내용을 다시 읽으므로 바로 지우지 않음. 계속 남겨 두면 나중에 브라우저 메뉴로 인쇄할 때 앞의 도면이 나옴
 - 인쇄 이미지의 높이 한계는 `100svh`. `100vh`는 안드로이드 크롬이 주소 줄 높이까지 넣어 빈 종이가 한 장 더 나옴
@@ -272,4 +273,4 @@ PC에서의 값. 휴대폰의 기준은 작업 `phase2-check`의 결과로 정�
 | 항목 | 값 | 쓰는 곳 |
 |---|---|---|
 | 메모리 | 8MB 도면(객체 14.6만 개)에서 약 760MB | 큰 도면을 열기 전에 경고하는 이유 |
-| 빌드 크기 | wasm 7.5MB, 뷰어 5.4MB, PDF 플러그인 묶음 4.6MB, 워커 1.6MB | 오프라인 캐시의 파일 크기 한도 |
+| 빌드 크기 | wasm 7.5MB, 뷰어 5.4MB, PDF 부품 1.2MB, 워커 1.6MB | 오프라인 캐시의 파일 크기 한도 |

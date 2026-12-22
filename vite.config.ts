@@ -1,4 +1,6 @@
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile, realpath } from 'node:fs/promises'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
@@ -10,20 +12,43 @@ import { SHARE_PATH } from './src/constants/routes.ts'
 
 const LICENSE_FILE = 'licenses.txt'
 
-// Vite가 모은 부품의 라이선스 전문에, 파일로 싣는 폰트의 것을 덧붙임
-function addFontLicenses(): Plugin {
-  const fonts = { Pretendard: 'src/assets/fonts/LICENSE.txt', 'Noto Sans KR': 'public/cad-data/fonts/OFL.txt' }
+const FONT_LICENSES = { Pretendard: 'src/assets/fonts/LICENSE.txt', 'Noto Sans KR': 'public/cad-data/fonts/OFL.txt' }
+
+// PDF 부품(@mlightcad/pdf-renderer)이 제 파일 안에 묶어 넣은 부품. 앞의 부품이 설치한 것을 차례로 따라가 찾음
+const PDF_RENDERER_INSIDE = [
+  ['pdf-lib'],
+  ['pdf-lib', '@pdf-lib/standard-fonts'],
+  ['pdf-lib', '@pdf-lib/upng'],
+  ['@pdf-lib/fontkit'],
+  ['pako'],
+]
+
+// Vite가 적는 꼴 그대로. 라이선스 파일이 없는 부품은 제목만
+async function readPackageLicense(names: string[]): Promise<string> {
+  let dir = await realpath('node_modules/@mlightcad/pdf-renderer')
+  for (const name of names) dir = dirname(createRequire(join(dir, 'package.json')).resolve(`${name}/package.json`))
+  const info: { name: string; version: string; license: string } = JSON.parse(
+    await readFile(join(dir, 'package.json'), 'utf8'),
+  )
+  const file = (await readdir(dir)).find((entry) => /^licen[cs]e/i.test(entry))
+  const text = file ? `\n\n${(await readFile(join(dir, file), 'utf8')).trim()}` : ''
+  return `## ${info.name} - ${info.version} (${info.license})${text}`
+}
+
+// Vite가 모은 부품의 라이선스 전문에, 다른 부품 안에 묶여 Vite가 세지 못하는 부품과 파일로 싣는 폰트의 것을 덧붙임
+function addExtraLicenses(): Plugin {
   return {
-    name: 'add-font-licenses',
+    name: 'add-extra-licenses',
     apply: 'build',
     generateBundle: {
       order: 'post',
       async handler(_options, bundle) {
         const file = bundle[LICENSE_FILE]
         if (file?.type !== 'asset') return
-        const texts = await Promise.all(
-          Object.entries(fonts).map(async ([name, path]) => `## ${name}\n\n${await readFile(path, 'utf8')}`),
+        const fonts = Object.entries(FONT_LICENSES).map(
+          async ([name, path]) => `## ${name}\n\n${await readFile(path, 'utf8')}`,
         )
+        const texts = await Promise.all([...PDF_RENDERER_INSIDE.map(readPackageLicense), ...fonts])
         file.source = [file.source, ...texts].join('\n\n')
       },
     },
@@ -34,7 +59,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
-    addFontLicenses(),
+    addExtraLicenses(),
     VitePWA({
       registerType: 'prompt',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],

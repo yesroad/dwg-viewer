@@ -11,6 +11,7 @@ import {
   ExportIcon,
   EyeIcon,
   FileIcon,
+  FilePdfIcon,
   FolderIcon,
   FolderOpenIcon,
   FrameCornersIcon,
@@ -165,7 +166,7 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
   },
   export: {
     title: '내보내기와 인쇄',
-    summary: '이미지, 원본 파일, 인쇄',
+    summary: '이미지, PDF, 원본 파일, 인쇄',
     Icon: ExportIcon,
     items: [
       {
@@ -174,9 +175,14 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
         text: '메신저로 보내거나 문서에 넣을 때 써요. 보고 있는 배경 그대로 저장해요.',
       },
       {
+        Icon: FilePdfIcon,
+        name: 'PDF',
+        text: '확대해도 선이 깨지지 않아요. 보는 배경이 흑백이면 흑백으로 저장해요.',
+      },
+      {
         Icon: FrameCornersIcon,
-        name: '이미지 범위',
-        text: '전체는 도면 전부, 현재 화면은 지금 보이는 곳이에요.',
+        name: '범위',
+        text: '전체는 도면 전부, 현재 화면은 지금 보이는 곳이에요. 마크업을 넣으면 도면 밖에 적은 것까지 전체에 들어가요. 배치를 PDF로 저장하면 범위와 상관없이 용지 한 장이 그대로 나와요.',
       },
       { Icon: FileIcon, name: '원본 파일', text: '받은 DWG, DXF를 바꾸지 않고 그대로 저장해요.' },
       {
@@ -187,12 +193,12 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
       {
         Icon: PrinterIcon,
         name: '인쇄',
-        text: '지금 보이는 곳을 흰 바탕에 검정 선으로 인쇄해요. 용지와 방향은 인쇄 창에서 골라요.',
+        text: '지금 보이는 곳을 흰 바탕에 검정 선으로 인쇄해요. 용지와 방향은 인쇄 창에서 골라요. 축척대로 인쇄하려면 배치를 PDF로 저장해 실제 크기(100%)로 인쇄해요.',
       },
       {
         Icon: PencilSimpleLineIcon,
         name: '마크업 포함',
-        text: '마크업이나 측정이 있으면 이미지와 인쇄에 함께 넣을지 골라요. 측정선 옆에는 잰 값을 적어요.',
+        text: '마크업이나 측정이 있으면 이미지, PDF, 인쇄에 함께 넣을지 골라요. 측정선 옆에는 잰 값을 적어요.',
       },
     ],
   },

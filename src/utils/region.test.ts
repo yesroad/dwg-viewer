@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { addMargin, intersectRegions } from './region'
+import { addMargin, getPointsRegion, intersectRegions, unionRegions } from './region'
 
 const screen = { x: 0, y: 0, width: 400, height: 700 }
 
@@ -24,4 +24,33 @@ test('확대해서 화면을 벗어난 도면은 보이는 부분만 남김', ()
 test('화면 밖으로 다 밀려난 도면은 겹치는 부분이 없음', () => {
   expect(intersectRegions(screen, { x: 400, y: 0, width: 300, height: 300 })).toBeUndefined()
   expect(intersectRegions(screen, { x: 0, y: -900, width: 300, height: 300 })).toBeUndefined()
+})
+
+test('점들을 감싸는 범위는 가장 바깥 점까지', () => {
+  expect(
+    getPointsRegion([
+      { x: 30, y: 80 },
+      { x: -10, y: 20 },
+      { x: 50, y: 40 },
+    ]),
+  ).toEqual({
+    x: -10,
+    y: 20,
+    width: 60,
+    height: 60,
+  })
+})
+
+test('점이 없으면 감쌀 범위가 없음', () => {
+  expect(getPointsRegion([])).toBeUndefined()
+})
+
+test('도면 밖에 적은 마크업까지 합친 범위는 둘을 모두 감쌈', () => {
+  const drawing = { x: 100, y: 100, width: 200, height: 100 }
+  expect(unionRegions(drawing, { x: 250, y: 20, width: 150, height: 0 })).toEqual({
+    x: 100,
+    y: 20,
+    width: 300,
+    height: 180,
+  })
 })

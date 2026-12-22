@@ -1,4 +1,4 @@
-import type { Region } from '@/types/engine'
+import type { Point, Region } from '@/types/engine'
 
 // 둘레에 긴 변의 비율만큼 여백을 더한 범위
 export function addMargin({ x, y, width, height }: Region, ratio: number): Region {
@@ -13,4 +13,23 @@ export function intersectRegions(a: Region, b: Region): Region | undefined {
   const width = Math.min(a.x + a.width, b.x + b.width) - x
   const height = Math.min(a.y + a.height, b.y + b.height) - y
   return width > 0 && height > 0 ? { x, y, width, height } : undefined
+}
+
+// 점들을 모두 감싸는 범위. 점이 없으면 undefined
+export function getPointsRegion(points: Point[]): Region | undefined {
+  if (points.length === 0) return undefined
+  const xs = points.map(({ x }) => x)
+  const ys = points.map(({ y }) => y)
+  const x = Math.min(...xs)
+  const y = Math.min(...ys)
+  return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y }
+}
+
+// 두 범위를 모두 감싸는 범위
+export function unionRegions(a: Region, b: Region): Region {
+  const x = Math.min(a.x, b.x)
+  const y = Math.min(a.y, b.y)
+  const width = Math.max(a.x + a.width, b.x + b.width) - x
+  const height = Math.max(a.y + a.height, b.y + b.height) - y
+  return { x, y, width, height }
 }

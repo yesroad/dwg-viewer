@@ -9,6 +9,8 @@ export const LICENSES: readonly { name: string; license: string }[] = [
   { name: 'idb', license: 'ISC' },
   { name: 'Workbox', license: 'MIT' },
   { name: 'MLightCAD(도면 엔진)', license: 'MIT' },
+  { name: 'pdf-lib, fontkit(PDF 만들기)', license: 'MIT' },
+  { name: 'pako(압축)', license: 'MIT, Zlib' },
   { name: 'three.js', license: 'MIT' },
   { name: 'LibreDWG(DWG 읽기)', license: 'GPL-3.0' },
   { name: 'Pretendard(화면 폰트)', license: 'OFL-1.1' },

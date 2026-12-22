@@ -2,7 +2,8 @@ import { AcApDocManager } from '@mlightcad/cad-simple-viewer'
 import { IMAGE_MARGIN_RATIO, THUMBNAIL_WIDTH } from '@/constants/limits'
 import type { CaptureRange, Region } from '@/types/engine'
 import type { MarkOptions } from '@/types/export'
-import { addMargin, intersectRegions } from '@/utils/region'
+import { addMargin, intersectRegions, unionRegions } from '@/utils/region'
+import { getMarksRegion } from './markBounds'
 import { drawMarks } from './marks'
 import { getDrawingExtents, waitUntilDrawn } from './view'
 
@@ -96,18 +97,41 @@ function getDrawingRegion(): Region | undefined {
   return Math.max(region.width, region.height) > 0 ? region : undefined
 }
 
-// 보이는 범위 가운데 도면이 있는 부분. 도면이 화면 밖에 있으면 보이는 범위 그대로
-function getVisibleDrawingRegion(): Region {
-  const view = getViewRegion()
+// 도면과, 넣기로 한 마크업과 측정을 모두 감싸는 범위. 도면 밖 빈 곳에 적은 메모가 잘리지 않게 함
+function getWholeRegion(hasMarks: boolean): Region | undefined {
   const drawing = getDrawingRegion()
-  return (drawing && intersectRegions(view, addMargin(drawing, IMAGE_MARGIN_RATIO))) ?? view
+  if (!hasMarks) return drawing
+  const join = (marks?: Region) => (drawing && marks ? unionRegions(drawing, marks) : (drawing ?? marks))
+  // 범위가 화면보다 넓으면 글 상자를 그 배수만큼 크게 그려, 먼저 잰 범위로 배수를 정함
+  const first = join(getMarksRegion(1))
+  const { width, height } = getViewRegion()
+  return join(getMarksRegion(first ? Math.max(1, first.width / width, first.height / height) : 1))
+}
+
+// 전체는 도면 둘레에 여백을 둔 범위. 빈 도면이면 보이는 범위 그대로
+export function getCaptureRegion(range: CaptureRange, hasMarks: boolean): Region {
+  const whole = range === 'drawing' ? getWholeRegion(hasMarks) : undefined
+  return whole ? addMargin(whole, IMAGE_MARGIN_RATIO) : getViewRegion()
+}
+
+// 보이는 범위 가운데 도면과 넣기로 한 마크업이 있는 부분. 둘 다 화면 밖에 있으면 보이는 범위 그대로
+function getVisibleDrawingRegion(hasMarks: boolean): Region {
+  const view = getViewRegion()
+  const whole = getWholeRegion(hasMarks)
+  return (whole && intersectRegions(view, addMargin(whole, IMAGE_MARGIN_RATIO))) ?? view
 }
 
 export async function captureImage(range: CaptureRange, longSide: number, marks: MarkOptions | null): Promise<Blob> {
   await waitUntilDrawn()
-  const drawing = range === 'drawing' ? getDrawingRegion() : undefined
-  const region = drawing ? addMargin(drawing, IMAGE_MARGIN_RATIO) : getViewRegion()
-  return toPng(drawRegion(region, longSide, LARGE_IMAGE_SETTINGS, marks))
+  return toPng(drawRegion(getCaptureRegion(range, marks !== null), longSide, LARGE_IMAGE_SETTINGS, marks))
+}
+
+// 바탕을 비우고 마크업과 측정만 그린 그림
+export function captureMarks(region: Region, longSide: number, marks: MarkOptions): Promise<Blob> {
+  const scale = longSide / Math.max(region.width, region.height)
+  const { canvas, context } = createCanvas(region.width * scale, region.height * scale, LARGE_IMAGE_SETTINGS)
+  drawMarks(context, region, scale, marks)
+  return toPng(canvas)
 }
 
 export async function captureMonochromeView(longSide: number, marks: MarkOptions | null): Promise<Blob> {
@@ -115,7 +139,7 @@ export async function captureMonochromeView(longSide: number, marks: MarkOptions
   const { readingModeEnabled } = curView
   await waitUntilDrawn()
   curView.setReadingMode(true)
-  const canvas = drawRegion(getVisibleDrawingRegion(), longSide, LARGE_IMAGE_SETTINGS, marks)
+  const canvas = drawRegion(getVisibleDrawingRegion(marks !== null), longSide, LARGE_IMAGE_SETTINGS, marks)
   curView.setReadingMode(readingModeEnabled)
   return toPng(canvas)
 }

@@ -50,6 +50,9 @@ pnpm dev
 | TanStack Query                                                           | MIT        |
 | `idb`                                                                    | ISC        |
 | 도면 엔진 `@mlightcad/cad-simple-viewer`, `data-model`, `three-renderer` | MIT        |
+| PDF 저장 `@mlightcad/cad-pdf-core`, `pdf-renderer`                       | MIT        |
+| PDF 부품 안에 묶인 `pdf-lib`, `@pdf-lib/fontkit`                         | MIT        |
+| PDF 부품 안에 묶인 `pako`                                                | MIT, Zlib  |
 | DWG 읽기 `@mlightcad/libredwg-converter`, `libredwg-web`                 | GPL-3.0    |
 | Pretendard(폰트)                                                         | OFL-1.1    |
 | Noto Sans KR(도면 폰트)                                                  | OFL-1.1    |

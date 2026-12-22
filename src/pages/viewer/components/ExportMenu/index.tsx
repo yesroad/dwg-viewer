@@ -1,5 +1,5 @@
 import { useId, useState, type ReactElement } from 'react'
-import { FileIcon, ImageIcon, PrinterIcon } from '@phosphor-icons/react'
+import { FileIcon, FilePdfIcon, ImageIcon, PrinterIcon } from '@phosphor-icons/react'
 import { IconBox } from '@/components/common/IconBox'
 import { ListRow } from '@/components/common/ListRow'
 import { RowCaret } from '@/components/common/RowCaret'
@@ -28,7 +28,7 @@ export function ExportMenu({ trigger, drawing, actions }: Props) {
   const [isOpen, setIsOpen] = useState(false)
   const [range, setRange] = useState<CaptureRange>('drawing')
 
-  const { saveImage, shareImage, saveOriginal, shareOriginal, printDrawing, markChoice } = actions
+  const { saveImage, shareImage, savePdf, sharePdf, saveOriginal, shareOriginal, printDrawing, markChoice } = actions
 
   const closeAnd = (action: () => unknown) => () => {
     setIsOpen(false)
@@ -46,6 +46,13 @@ export function ExportMenu({ trigger, drawing, actions }: Props) {
         description="보는 배경 그대로"
         onSave={closeAnd(() => saveImage(range))}
         onShare={shareImage && closeAnd(() => shareImage(range))}
+      />
+      <ExportRow
+        Icon={FilePdfIcon}
+        label="PDF"
+        description="확대해도 선명함"
+        onSave={closeAnd(() => savePdf(range))}
+        onShare={sharePdf && closeAnd(() => sharePdf(range))}
       />
       <ExportRow
         Icon={FileIcon}

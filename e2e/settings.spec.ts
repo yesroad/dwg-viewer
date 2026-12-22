@@ -94,13 +94,24 @@ test('홈 화면에 추가는 브라우저가 준 설치 창을 열고, 없으�
   await expect(guide.getByRole('listitem').first()).toHaveText('브라우저의 메뉴를 여세요.')
 })
 
-test('설정에는 라이선스 목록이 있고, 빌드에는 앱에 든 부품과 폰트의 전문이 함께 실린다', async ({ page }) => {
+test('설정에는 라이선스 목록이 있고, 빌드에는 앱에 든 부품과 그 안에 묶인 부품, 폰트의 전문이 함께 실린다', async ({
+  page,
+}) => {
   await page.goto('/settings')
   await getSettings(page).getByRole('button', { name: '오픈소스 라이선스' }).click()
   await expect(page.getByRole('dialog', { name: '오픈소스 라이선스' })).toContainText('LibreDWG(DWG 읽기)GPL-3.0')
 
   const fullText = await (await page.request.get('/licenses.txt')).text()
-  for (const title of ['GNU GENERAL PUBLIC LICENSE', '## react', '## three', '## Pretendard', '## Noto Sans KR']) {
+  const titles = [
+    'GNU GENERAL PUBLIC LICENSE',
+    '## react',
+    '## three',
+    '## pdf-lib',
+    '## pako',
+    '## Pretendard',
+    '## Noto Sans KR',
+  ]
+  for (const title of titles) {
     expect(fullText).toContain(title)
   }
 })

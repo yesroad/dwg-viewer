@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+import { getMeasured, startMeasuring } from './measure.ts'
 import { readFrame } from './screen.ts'
 
 type Spot = { x: number; y: number }
@@ -24,6 +25,16 @@ export async function drawMarkup(page: Page, kind: MarkupKind, from: Spot, to: S
   await page.mouse.click(from.x, from.y)
   await page.mouse.click(to.x, to.y)
   await expect(getMarkupButton(page)).toBeEnabled()
+}
+
+// 사각형 마크업 하나와 거리 측정 하나
+export async function drawMarks(page: Page) {
+  const at = await getSpot(page)
+  await drawMarkup(page, '사각형', at(0.1, 0.1), at(0.3, 0.3))
+  await startMeasuring(page, '거리')
+  await page.mouse.click(at(0.1, 0.8).x, at(0.1, 0.8).y)
+  await page.mouse.click(at(0.6, 0.8).x, at(0.6, 0.8).y)
+  await expect(getMeasured(page)).toContainText('거리')
 }
 
 // 누른 자리에 엔진이 띄운 입력 칸에 커서가 올 때까지. 그 전에 친 글자는 빠짐
