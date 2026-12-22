@@ -15,7 +15,7 @@ import { getGuide, getMeasured, startMeasuring } from './measure.ts'
 import { openFiles, openRowMenu } from './library.ts'
 import { openFixture, selectBackground, switchLayout, waitForDrawing, waitForNextDrawing } from './screen.ts'
 
-test('여섯 가지를 그리고, 표시를 끄고 켜고, 모두 지운다', async ({ page }) => {
+test('여섯 가지를 그리고, 표시를 끄고 켜고, 확인 창을 거쳐 모두 지운다', async ({ page }) => {
   await openFixture(page, 'texts.dxf')
   const at = await getSpot(page)
 
@@ -46,8 +46,16 @@ test('여섯 가지를 그리고, 표시를 끄고 켜고, 모두 지운다', as
   await expect(page.getByText('현장 확인', { exact: true })).toBeVisible()
   await page.keyboard.press('Escape')
 
+  const confirm = page.getByRole('alertdialog', { name: '마크업을 모두 지울까요?' })
   await getMarkupButton(page).click()
   await getMarkupMenu(page).getByRole('button', { name: '모두 지우기' }).click()
+  await confirm.getByRole('button', { name: '취소' }).click()
+  await expect(confirm).toHaveCount(0)
+  expect(await readMarkupCount(page)).toBe(6)
+
+  await getMarkupButton(page).click()
+  await getMarkupMenu(page).getByRole('button', { name: '모두 지우기' }).click()
+  await confirm.getByRole('button', { name: '모두 지우기' }).click()
   await expect(page.getByText('현장 확인', { exact: true })).toHaveCount(0)
   expect(await readMarkupCount(page)).toBe(0)
   await getMarkupButton(page).click()
