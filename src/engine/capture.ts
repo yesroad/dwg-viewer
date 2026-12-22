@@ -1,7 +1,9 @@
 import { AcApDocManager } from '@mlightcad/cad-simple-viewer'
 import { IMAGE_MARGIN_RATIO, THUMBNAIL_WIDTH } from '@/constants/limits'
 import type { CaptureRange, Region } from '@/types/engine'
+import type { MarkOptions } from '@/types/export'
 import { addMargin, intersectRegions } from '@/utils/region'
+import { drawMarks } from './marks'
 import { getDrawingExtents, waitUntilDrawn } from './view'
 
 const THUMBNAIL_RATIO = 3 / 2
@@ -22,7 +24,12 @@ function createCanvas(width: number, height: number, settings?: CanvasRenderingC
 }
 
 // 엔진의 이미지 저장 함수를 쓰지 않는 것은 배치의 뷰포트 안을 그리지 않기 때문. 화면에 그리는 함수를 화면 크기의 조각마다 불러 이어 붙이는 방식
-function drawRegion(region: Region, longSide: number, settings?: CanvasRenderingContext2DSettings): HTMLCanvasElement {
+function drawRegion(
+  region: Region,
+  longSide: number,
+  settings?: CanvasRenderingContext2DSettings,
+  marks?: MarkOptions | null,
+): HTMLCanvasElement {
   const { curView } = AcApDocManager.instance
   const { width, height, internalCamera, activeLayoutView, cadScene } = curView
   const screen = curView.renderer.internalRenderer.domElement
@@ -56,6 +63,7 @@ function drawRegion(region: Region, longSide: number, settings?: CanvasRendering
   Object.assign(internalCamera, { zoom, left, right, top, bottom })
   internalCamera.clearViewOffset()
   curView.isDirty = true
+  if (marks) drawMarks(context, region, scale, marks)
   return canvas
 }
 
@@ -95,19 +103,19 @@ function getVisibleDrawingRegion(): Region {
   return (drawing && intersectRegions(view, addMargin(drawing, IMAGE_MARGIN_RATIO))) ?? view
 }
 
-export async function captureImage(range: CaptureRange, longSide: number): Promise<Blob> {
+export async function captureImage(range: CaptureRange, longSide: number, marks: MarkOptions | null): Promise<Blob> {
   await waitUntilDrawn()
   const drawing = range === 'drawing' ? getDrawingRegion() : undefined
   const region = drawing ? addMargin(drawing, IMAGE_MARGIN_RATIO) : getViewRegion()
-  return toPng(drawRegion(region, longSide, LARGE_IMAGE_SETTINGS))
+  return toPng(drawRegion(region, longSide, LARGE_IMAGE_SETTINGS, marks))
 }
 
-export async function captureMonochromeView(longSide: number): Promise<Blob> {
+export async function captureMonochromeView(longSide: number, marks: MarkOptions | null): Promise<Blob> {
   const { curView } = AcApDocManager.instance
   const { readingModeEnabled } = curView
   await waitUntilDrawn()
   curView.setReadingMode(true)
-  const canvas = drawRegion(getVisibleDrawingRegion(), longSide, LARGE_IMAGE_SETTINGS)
+  const canvas = drawRegion(getVisibleDrawingRegion(), longSide, LARGE_IMAGE_SETTINGS, marks)
   curView.setReadingMode(readingModeEnabled)
   return toPng(canvas)
 }

@@ -25,7 +25,10 @@ export function useDrawingViewer(drawing: DrawingDetail) {
   const measure = useMeasure(settings.lengthUnit)
   const markup = useMarkup()
   const { progressText, runWork } = useWork()
-  const exportActions = useExport(drawing, runWork)
+  const exportActions = useExport(drawing, runWork, {
+    hasMarks: markup.count > 0 || measure.shown !== null,
+    unit: measure.unit,
+  })
   const textSearch = useTextSearch(runWork)
   const { layouts, activeId } = useEngineState(layoutState)
   const currentBackground = useEngineState(background)

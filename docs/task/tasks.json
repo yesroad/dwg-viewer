@@ -972,7 +972,7 @@
           "dependsOn": [
             "markup"
           ],
-          "status": "todo",
+          "status": "done",
           "spec": [
             "docs/spec/engine.md",
             "docs/spec/features.md",
@@ -982,7 +982,7 @@
             {
               "id": "markup-export-out",
               "title": "이미지와 인쇄에 마크업 넣기",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "이미지와 인쇄에 마크업과 측정 표시를 넣을지 고름",
                 "내보낸 결과에 마크업과 측정 표시가 보임"

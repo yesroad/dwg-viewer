@@ -1,4 +1,8 @@
+import { PAPER_UNIT } from '@/constants/unit'
 import type { Point } from '@/types/engine'
+import type { LengthUnit, Measurement } from '@/types/measure'
+import { formatArea, formatLength } from './format'
+import { toPyeong, toSquareMeters } from './unit'
 
 export function getDistance([from, to]: Point[]) {
   const deltaX = to.x - from.x
@@ -35,4 +39,14 @@ export function isCrossed(points: Point[]): boolean {
 export function isCrossing(points: Point[], next: Point): boolean {
   const edges = points.slice(1).map((to, i) => [points[i], to])
   return edges.some((edge) => isEdgeCrossed(edge, [points[points.length - 1], next]))
+}
+
+// 내보내는 그림에서 측정선 옆에 적는 값. 화면의 측정값과 같은 단위와 자릿수
+export function describeMeasurement({ kind, points, isOnPaper }: Measurement, unit: LengthUnit): string | null {
+  const shownUnit = isOnPaper ? PAPER_UNIT : unit
+  const prefix = isOnPaper ? '용지 ' : ''
+  if (kind === 'distance') return `${prefix}${formatLength(getDistance(points).length, shownUnit)} ${shownUnit}`
+  if (isCrossed(points)) return null
+  const squareMeters = toSquareMeters(getArea(points), shownUnit)
+  return `${prefix}${formatArea(squareMeters)} ㎡ (${formatArea(toPyeong(squareMeters))}평)`
 }

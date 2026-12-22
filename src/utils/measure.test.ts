@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { getArea, getDistance, isCrossed, isCrossing } from './measure'
+import { describeMeasurement, getArea, getDistance, isCrossed, isCrossing } from './measure'
 
 const toPoints = (...pairs: [number, number][]) => pairs.map(([x, y]) => ({ x, y }))
 
@@ -45,4 +45,17 @@ test('다음 점으로 이은 선이 앞의 선을 가로지르면 알아봄', (
 test('점이 하나뿐이거나 바로 앞의 선을 되짚어 가면 가로지른 것이 아님', () => {
   expect(isCrossing(toPoints([0, 0]), { x: 5, y: 5 })).toBe(false)
   expect(isCrossing(toPoints([0, 0], [10, 0]), { x: 5, y: 0 })).toBe(false)
+})
+
+test('거리에는 고른 단위를 붙이고, 배치의 뷰포트 밖에서 잰 거리는 앞에 용지를 붙여 mm로 적음', () => {
+  const points = toPoints([0, 0], [3000, 4000])
+  expect(describeMeasurement({ kind: 'distance', points, isOnPaper: false }, 'cm')).toBe('5,000 cm')
+  expect(describeMeasurement({ kind: 'distance', points, isOnPaper: true }, 'cm')).toBe('용지 5,000 mm')
+})
+
+test('면적은 ㎡와 평을 함께 적고, 둘레의 선이 엇갈리면 적지 않음', () => {
+  const square = toPoints([0, 0], [10000, 0], [10000, 10000], [0, 10000])
+  expect(describeMeasurement({ kind: 'area', points: square, isOnPaper: false }, 'mm')).toBe('100 ㎡ (30.25평)')
+  const crossed = toPoints([0, 0], [10, 10], [10, 0], [0, 10])
+  expect(describeMeasurement({ kind: 'area', points: crossed, isOnPaper: false }, 'mm')).toBeNull()
 })

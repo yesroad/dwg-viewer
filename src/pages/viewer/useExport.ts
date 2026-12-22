@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { toast } from '@/components/ui/toast'
 import { ORIGINAL_SAVED_TITLE, SHARE_FAILURE_MESSAGE } from '@/constants/fileOutput'
 import { IMAGE_LONG_SIDE, PRINT_IMAGE_LONG_SIDE } from '@/constants/limits'
@@ -7,10 +8,18 @@ import { printImage } from '@/services/print'
 import { canShareFile, shareFile } from '@/services/share'
 import type { DrawingDetail } from '@/types/drawing'
 import type { CaptureRange } from '@/types/engine'
+import type { LengthUnit } from '@/types/measure'
 import { replaceExtension } from '@/utils/fileName'
 import type { RunWork } from './useWork'
 
 export type ExportActions = ReturnType<typeof useExport>
+
+type MarkState = {
+  // 지금 도면에 마크업이나 측정이 있는지
+  hasMarks: boolean
+  // 측정값을 적을 단위
+  unit: LengthUnit
+}
 
 // 공유 창이 닫힐 때까지 기다리지 않는 것은 창이 열린 동안 화면이 처리 중에 묶이기 때문
 function openShare(file: File) {
@@ -50,15 +59,18 @@ function save(file: File, title: string) {
   toast.add({ type: 'success', title, description: file.name })
 }
 
-export function useExport(drawing: DrawingDetail, runWork: RunWork) {
+export function useExport(drawing: DrawingDetail, runWork: RunWork, { hasMarks, unit }: MarkState) {
+  const [isMarkIncluded, setIsMarkIncluded] = useState(true)
+
   const imageName = replaceExtension(drawing.name, 'png')
+  const marks = hasMarks && isMarkIncluded ? { unit } : null
 
   const runWithImage = (range: CaptureRange, failureTitle: string, onReady: (image: File) => void) =>
     runWork({
       progressText: '이미지를 만드는 중이에요',
       failureTitle,
       run: async () =>
-        onReady(new File([await captureImage(range, IMAGE_LONG_SIDE)], imageName, { type: 'image/png' })),
+        onReady(new File([await captureImage(range, IMAGE_LONG_SIDE, marks)], imageName, { type: 'image/png' })),
     })
 
   const saveImage = (range: CaptureRange) =>
@@ -70,7 +82,7 @@ export function useExport(drawing: DrawingDetail, runWork: RunWork) {
     runWork({
       progressText: '인쇄할 이미지를 만드는 중이에요',
       failureTitle: '인쇄하지 못했어요',
-      run: async () => printImage(await captureMonochromeView(PRINT_IMAGE_LONG_SIDE)),
+      run: async () => printImage(await captureMonochromeView(PRINT_IMAGE_LONG_SIDE, marks)),
     })
 
   return {
@@ -79,5 +91,7 @@ export function useExport(drawing: DrawingDetail, runWork: RunWork) {
     saveOriginal: () => save(getOriginalFile(drawing), ORIGINAL_SAVED_TITLE),
     shareOriginal: canShareFile(drawing.name) ? () => share(getOriginalFile(drawing)) : undefined,
     printDrawing,
+    // 마크업이나 측정이 있을 때만 넣을지 고름
+    markChoice: hasMarks ? { isIncluded: isMarkIncluded, setIsIncluded: setIsMarkIncluded } : null,
   }
 }

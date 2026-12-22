@@ -50,20 +50,27 @@ export async function readMarkupCount(page: Page) {
   return count
 }
 
-// 도면 영역에서 마크업의 주황에 가까운 점의 수. 시험 도면에는 이 색이 없음
-export async function countMarkupInk(page: Page) {
-  const png = await page.locator('canvas').first().screenshot()
+// 그림에서 마크업의 주황과 측정선의 파랑에 가까운 점의 수. 시험 도면에는 이 색이 없음
+export function countMarkColors(page: Page, png: Buffer) {
   return page.evaluate(async (base64) => {
     const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob())
     const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
     context.drawImage(image, 0, 0)
     const { data } = context.getImageData(0, 0, image.width, image.height)
-    let count = 0
+    let orange = 0
+    let blue = 0
     for (let i = 0; i < data.length; i += 4) {
-      if (data[i] > 200 && data[i + 1] > 80 && data[i + 1] < 160 && data[i + 2] < 80) count += 1
+      const [red, green, bluePart] = [data[i], data[i + 1], data[i + 2]]
+      if (red > 200 && green > 80 && green < 160 && bluePart < 80) orange += 1
+      if (bluePart > 150 && bluePart > red * 1.5 && green < 200) blue += 1
     }
-    return count
+    return { orange, blue }
   }, png.toString('base64'))
+}
+
+// 도면 영역에서 마크업의 주황에 가까운 점의 수
+export async function countMarkupInk(page: Page) {
+  return (await countMarkColors(page, await page.locator('canvas').first().screenshot())).orange
 }
 
 // 기기에 저장된 그 도면의 기록

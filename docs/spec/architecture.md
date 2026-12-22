@@ -38,7 +38,7 @@ src/
                    Help/(도움말 창) HelpButton/(위 막대의 ?) TermTip/(낱말 설명 ⓘ)
   engine/          엔진 초기화, 조작 함수, 상태 구독, 도면 자료 읽기(레이어, 문자, 블록, 선). React를 import하지 않음
     setup.ts(초기화)  drawing.ts(열기와 닫기)  openError.ts(열기 실패의 이유)  summary.ts(목록에 남길 요약)  info.ts(도면 정보)  engine.css(엔진 화면 숨기기)
-    view.ts(다시 그리기, 전체 보기)  layout.ts(배치)  layer.ts(레이어 목록, 켜기와 끄기)  textSearch.ts(문자 찾기와 이동)  background.ts(배경)  input.ts(끌기, 확대, 글쇠)  measure.ts(측정 명령과 잰 값)  capture.ts(이미지)
+    view.ts(다시 그리기, 전체 보기)  layout.ts(배치)  layer.ts(레이어 목록, 켜기와 끄기)  textSearch.ts(문자 찾기와 이동)  background.ts(배경)  input.ts(끌기, 확대, 글쇠)  measure.ts(측정 명령과 잰 값)  capture.ts(이미지)  marks.ts(내보내는 그림에 마크업과 측정 덧그리기)
     markup.ts(마크업 명령, 표시, 다시 그릴 때 맡아 두기)  annotation.ts(저장할 마크업과 측정을 읽고 되돌려 놓기)
     status.ts(화면이 구독하는 값)  store.ts(구독할 수 있는 값 하나를 만드는 함수)
   pdf/             PDF 열어 보기에서 PDF.js에 기대는 코드. React를 import하지 않음. 설정값을 켠 빌드에만 들어감
@@ -56,7 +56,7 @@ src/
     drawingFile.ts(확장자와 머리글로 도면 판별)  searchName.ts(이름 검색)  format.ts(크기와 날짜 표시)  addResult.ts(여러 파일을 넣은 결과 문구)  dwgFormat.ts(형식 이름과 설명)  replacedFonts.ts(대체된 폰트 고르기)
     backupFormat.ts(백업 형식 검사, 가져올 때 합치는 계획 세우기)
   constants/       routes.ts  media.ts(배치가 바뀌는 폭)  background.ts(배경 이름)  measure.ts(측정 안내 문구)  markup.ts(마크업 이름과 안내 문구)  unit.ts  storage.ts  query.ts  limits.ts  fileOutput.ts(저장과 공유의 알림 문구)  help.ts(도움말 주제와 낱말 설명 문구)  dwgFormat.ts(형식과 AutoCAD 연도 표)  objectLabel.ts(객체 종류의 이름)  app.ts(소스 코드 주소)  licenses.ts(앱에 든 부품의 라이선스)
-  types/           drawing.ts  folder.ts  setting.ts  storage.ts  engine.ts  measure.ts  markup.ts  annotation.ts  command.ts(점을 받는 동안의 안내)  help.ts  env.d.ts(빌드할 때 넣는 값의 타입)
+  types/           drawing.ts  folder.ts  setting.ts  storage.ts  engine.ts  measure.ts  markup.ts  annotation.ts  command.ts(점을 받는 동안의 안내)  export.ts(내보낼 때의 선택)  help.ts  env.d.ts(빌드할 때 넣는 값의 타입)
   providers/       queryProvider.tsx
   test/            setup.ts  screenWidth.ts(테스트에서 화면 폭 바꾸기)  storage.ts(메모리에서 도는 저장소와 시험 자료)  fixtures/(직접 만든 작은 DXF)
 public/

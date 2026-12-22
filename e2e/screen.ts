@@ -22,6 +22,14 @@ export async function openFixture(page: Page, fileName: string) {
   await waitForDrawing(page)
 }
 
+// 도면의 왼쪽 위 쪽을 두 배 넘게 확대
+export async function zoomIn(page: Page) {
+  const { x, y, width, height } = await getBox(page, 'canvas')
+  await page.mouse.move(x + width * 0.3, y + height * 0.3)
+  await page.mouse.wheel(0, -600)
+  await expect(page.getByText(/^[2-9]\d{2,}%$/)).toBeVisible()
+}
+
 export async function switchLayout(page: Page, name: string) {
   await page.getByRole('button', { name, exact: true }).click()
   await expect(page.getByText('배치를 바꾸는 중이에요')).toHaveCount(0)

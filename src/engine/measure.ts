@@ -42,7 +42,7 @@ const COMMAND: Record<MeasureKind, string> = { distance: 'measuredistance', area
 const SNAP_MODES = acdbOsnapModesToMask([AcDbOsnapMode.EndPoint, AcDbOsnapMode.MidPoint, AcDbOsnapMode.Intersection])
 
 // 검은 바탕과 흰 바탕 어느 쪽에서도 보이는 파랑. engine.css의 --ml-ui-canvas-line과 같은 값
-const LINE_COLOR = '#3b82f6'
+export const LINE_COLOR = '#3b82f6'
 
 // 뷰포트의 끝에 딱 붙은 점이 좌표를 바꾸다 생긴 오차로 밖이 되지 않게 하는 여유
 const VIEWPORT_MARGIN = 1e-6
@@ -67,7 +67,7 @@ function toMeasurement(kind: MeasureKind, points: Point[]): Measurement {
   return { kind, points: points.map((point) => viewport.paperPointToModel(point)), isOnPaper: false }
 }
 
-function readMeasurement(): Measurement | null {
+export function readMeasurement(): Measurement | null {
   const geometry = listLayoutMeasurements(AcApDocManager.instance.curView).at(-1)?.geometry
   if (geometry?.type === 'distance') return toMeasurement('distance', [geometry.start, geometry.end])
   if (geometry?.type === 'area') return toMeasurement('area', geometry.points)

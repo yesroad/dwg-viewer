@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { download, openExportMenu, saveImage, waitForClosedExportMenu } from './export.ts'
 import { openRowMenu } from './library.ts'
-import { getBox, openFixture, readInk, readInkRange } from './screen.ts'
+import { getBox, openFixture, readInk, readInkRange, zoomIn } from './screen.ts'
 
 type SharedFile = { name: string; type: string; size: number }
 
@@ -14,13 +14,6 @@ declare global {
 
 const getShared = (page: Page) => page.evaluate(() => window.sharedFiles)
 const readFixture = (name: string) => readFile(`src/test/fixtures/${name}`)
-
-async function zoomIn(page: Page) {
-  const { x, y, width, height } = await getBox(page, 'canvas')
-  await page.mouse.move(x + width * 0.3, y + height * 0.3)
-  await page.mouse.wheel(0, -600)
-  await expect(page.getByText(/^[2-9]\d{2,}%$/)).toBeVisible()
-}
 
 for (const fileName of ['basic.dxf', 'paper.dxf']) {
   test(`${fileName}를 확대해 둔 채 전체를 저장해도 처음 화면에서 저장한 것과 같다`, async ({ page }) => {

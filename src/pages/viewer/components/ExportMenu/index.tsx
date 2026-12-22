@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from 'react'
+import { useId, useState, type ReactElement } from 'react'
 import { FileIcon, ImageIcon, PrinterIcon } from '@phosphor-icons/react'
 import { IconBox } from '@/components/common/IconBox'
 import { ListRow } from '@/components/common/ListRow'
@@ -9,6 +9,7 @@ import type { ExportActions } from '@/pages/viewer/useExport'
 import type { Drawing } from '@/types/drawing'
 import type { CaptureRange } from '@/types/engine'
 import { formatFileSize } from '@/utils/format'
+import { Checkbox } from '../Checkbox'
 import { ExportRow } from './components/ExportRow'
 
 type Props = {
@@ -23,10 +24,11 @@ const RANGES: { id: CaptureRange; label: string }[] = [
 ]
 
 export function ExportMenu({ trigger, drawing, actions }: Props) {
+  const marksId = useId()
   const [isOpen, setIsOpen] = useState(false)
   const [range, setRange] = useState<CaptureRange>('drawing')
 
-  const { saveImage, shareImage, saveOriginal, shareOriginal, printDrawing } = actions
+  const { saveImage, shareImage, saveOriginal, shareOriginal, printDrawing, markChoice } = actions
 
   const closeAnd = (action: () => unknown) => () => {
     setIsOpen(false)
@@ -59,6 +61,22 @@ export function ExportMenu({ trigger, drawing, actions }: Props) {
         trailing={<RowCaret />}
         onClick={closeAnd(printDrawing)}
       />
+      {markChoice && (
+        <div className="mt-1 border-t pt-1">
+          <ListRow
+            render={(props) => <label htmlFor={marksId} {...props} />}
+            label="마크업, 측정 표시 포함"
+            trailing={
+              <Checkbox
+                id={marksId}
+                aria-label="마크업, 측정 표시 포함"
+                checked={markChoice.isIncluded}
+                onChange={(event) => markChoice.setIsIncluded(event.target.checked)}
+              />
+            }
+          />
+        </div>
+      )}
     </Sheet>
   )
 }

@@ -189,6 +189,11 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
         name: '인쇄',
         text: '지금 보이는 곳을 흰 바탕에 검정 선으로 인쇄해요. 용지와 방향은 인쇄 창에서 골라요.',
       },
+      {
+        Icon: PencilSimpleLineIcon,
+        name: '마크업 포함',
+        text: '마크업이나 측정이 있으면 이미지와 인쇄에 함께 넣을지 골라요. 측정선 옆에는 잰 값을 적어요.',
+      },
     ],
   },
   keep: {
