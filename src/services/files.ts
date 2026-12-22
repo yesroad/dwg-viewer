@@ -11,8 +11,14 @@ export function canDownloadFile(): boolean {
   return !('standalone' in navigator && navigator.standalone)
 }
 
+// 아이폰과 아이패드의 사파리는 종류가 PDF면 내려받지 않고 앱이 있던 화면에 그 PDF를 띄우기 때문. 저장되는 이름은 확장자까지 그대로
+function hidePdfType(file: File): Blob {
+  const isOpenedInPlace = 'standalone' in navigator && file.type === 'application/pdf'
+  return isOpenedInPlace ? new Blob([file], { type: 'application/octet-stream' }) : file
+}
+
 export function downloadFile(file: File): void {
-  const url = URL.createObjectURL(file)
+  const url = URL.createObjectURL(hidePdfType(file))
   const link = document.createElement('a')
   link.href = url
   link.download = file.name

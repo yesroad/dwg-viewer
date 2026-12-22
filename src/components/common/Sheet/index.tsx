@@ -61,7 +61,10 @@ export function Sheet({ title, trigger, isOpen, onOpenChange, wideAs = 'menu', c
         <DrawerHeader>
           <DrawerTitle>{title}</DrawerTitle>
         </DrawerHeader>
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+        {/* 줄과 줄 사이에서 잘리면 아래에 더 있는지 알 수 없어, 남은 내용이 있는 동안 끝을 흐리게. 예전 사파리는 끝까지 내려도 흐리기 때문에 제외 */}
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto supports-[animation-timeline:scroll()]:scroll-fade-b">
+          {children}
+        </div>
         <DrawerFooter>
           <DrawerClose render={<Button variant="link" size="sm" />}>닫기</DrawerClose>
         </DrawerFooter>

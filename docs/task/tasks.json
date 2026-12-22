@@ -1155,7 +1155,7 @@
             "backup",
             "pdf-view"
           ],
-          "status": "todo",
+          "status": "doing",
           "spec": [
             "docs/spec/architecture.md",
             "docs/plan/plan.md",
@@ -1167,7 +1167,7 @@
             {
               "id": "phase2-check-auto",
               "title": "자동 확인",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "화면 흐름 테스트에 마크업 저장과 복원, PDF 저장, 백업 내보냈다 가져오기 추가",
                 "화면 폭 8가지에서 넘침과 오류 없음. 외부 주소 요청 0건",
@@ -1177,11 +1177,12 @@
             {
               "id": "phase2-check-pc",
               "title": "PC와 에뮬레이터 확인",
-              "status": "todo",
+              "status": "doing",
               "checks": [
                 "두 에뮬레이터에서 2단계 기능이 모두 됨",
                 "(수동) PC에서 2단계 기능을 써 보고, 저장한 PDF를 프린터로 인쇄해 봄"
-              ]
+              ],
+              "note": "두 에뮬레이터 확인은 마침. PC에서 써 보고 PDF를 프린터로 인쇄하는 확인이 남음"
             },
             {
               "id": "phase2-check-deploy",

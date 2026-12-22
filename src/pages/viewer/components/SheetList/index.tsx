@@ -40,14 +40,14 @@ export function SheetList({ sheets, selected, onChange }: Props) {
           {isAllSelected ? '모두 해제' : '모두 선택'}
         </Button>
       </div>
-      <fieldset aria-label="내보낼 장" className="flex max-h-32 flex-wrap gap-1.5 overflow-y-auto">
+      <fieldset aria-label="내보낼 장" className="flex max-h-44 flex-wrap gap-1.5 overflow-y-auto">
         {sheets.map(({ number }) => (
           <button
             key={number}
             type="button"
             aria-pressed={selected.includes(number)}
             aria-label={`${number}번째 장`}
-            className="h-9 min-w-10 cursor-pointer rounded-lg bg-muted px-2 text-sm font-medium text-muted-foreground tabular-nums aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+            className="h-11 min-w-11 cursor-pointer rounded-lg bg-muted px-2 text-sm font-medium text-muted-foreground tabular-nums aria-pressed:bg-primary aria-pressed:text-primary-foreground dense:h-9 dense:min-w-10"
             onClick={() => toggle(number)}
           >
             {number}

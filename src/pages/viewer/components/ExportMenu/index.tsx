@@ -52,6 +52,7 @@ export function ExportMenu({ trigger, drawing, actions }: Props) {
         label="이미지"
         description={isSheets ? '장마다 한 파일' : '보는 배경 그대로'}
         isDisabled={menu.isEmpty}
+        exceededShareLimit={menu.image.exceededShareLimit}
         onSave={menu.image.save}
         onShare={menu.image.share}
       />

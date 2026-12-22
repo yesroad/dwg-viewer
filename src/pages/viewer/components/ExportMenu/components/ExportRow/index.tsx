@@ -12,15 +12,19 @@ type Props = {
   onShare?: () => void
   // 도곽별에서 고른 장이 없을 때
   isDisabled?: boolean
+  // 고른 장이 한 번에 공유할 수 있는 수를 넘었을 때 그 수
+  exceededShareLimit?: number
 }
 
-export function ExportRow({ Icon, label, description, onSave, onShare, isDisabled }: Props) {
+export function ExportRow({ Icon, label, description, onSave, onShare, isDisabled, exceededShareLimit }: Props) {
+  const isShareBlocked = !!onShare && exceededShareLimit !== undefined
+
   return (
     <ListRow
       isStatic
       leading={<IconBox Icon={Icon} />}
       label={label}
-      description={description}
+      description={isShareBlocked ? `공유는 한 번에 ${exceededShareLimit}장까지` : description}
       trailing={
         <span className="flex shrink-0 gap-1">
           {onShare && (
@@ -28,7 +32,7 @@ export function ExportRow({ Icon, label, description, onSave, onShare, isDisable
               variant="secondary"
               size="icon"
               aria-label={`${label} 공유`}
-              disabled={isDisabled}
+              disabled={isDisabled || isShareBlocked}
               onClick={onShare}
             >
               <ShareNetworkIcon />

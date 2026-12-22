@@ -30,6 +30,9 @@ export const PRINT_IMAGE_LONG_SIDE = 4000
 export const THUMBNAIL_WIDTH = 240
 export const THUMBNAIL_HEIGHT = 160
 
+// 크롬 계열이 한 번에 공유하는 파일 수. 넘으면 공유 창을 열지 않고 거절
+export const CHROMIUM_SHARE_LIMIT = 10
+
 export const FOLDER_NAME_MAX_LENGTH = 40
 
 // ZIP이 크기를 32비트로 적어 넘으면 읽지 못하는 파일이 됨

@@ -18,6 +18,9 @@ export function useExportMenu(actions: ExportActions) {
   const currentRange = range === 'sheets' && !sheetActions ? 'drawing' : range
   const isSheets = currentRange === 'sheets'
   const chosenSheets = sheets.filter(({ number }) => selected.includes(number))
+  // 이미지는 장마다 한 파일이라 많이 고르면 한 번에 공유하지 못함. PDF는 몇 장이든 한 파일
+  const imageShareLimit = isSheets ? sheetActions?.imageShareLimit : undefined
+  const isOverShareLimit = imageShareLimit !== undefined && chosenSheets.length > imageShareLimit
 
   // 도곽은 도곽별을 고르거나 도곽별로 다시 열 때 찾음. 그사이 다른 도면을 열거나 레이어를 껐을 수 있음. 처음에는 모든 장을 고름
   const findSheets = () => {
@@ -63,6 +66,7 @@ export function useExportMenu(actions: ExportActions) {
     image: {
       save: runFor(sheetActions?.saveImages, actions.saveImage),
       share: shareFor(sheetActions?.shareImages, actions.shareImage),
+      exceededShareLimit: isOverShareLimit ? imageShareLimit : undefined,
     },
     pdf: {
       save: runFor(sheetActions?.savePdf, actions.savePdf),

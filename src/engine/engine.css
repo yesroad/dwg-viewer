@@ -61,6 +61,11 @@
   font-size: 14px;
 }
 
+/* 아이폰 사파리는 글자가 16px보다 작은 칸을 누르면 화면을 확대해, 확인 버튼이 화면 밖으로 밀리는 문제 */
+.drawing-host .ml-mobile-cmd-string-input {
+  font-size: 16px;
+}
+
 .drawing-host .ml-mobile-cmd-collapse,
 .drawing-host .ml-mobile-cmd-cancel,
 .drawing-host .ml-mobile-cmd-confirm {

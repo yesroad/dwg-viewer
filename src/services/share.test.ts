@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { canShareFile, shareFiles } from './share'
+import { canShareFile, getShareLimit, shareFiles } from './share'
 
 const acceptAll = { canShare: () => true }
 const rejectWith = (name: string) => ({ share: () => Promise.reject(new DOMException('거절', name)) })
@@ -22,6 +22,14 @@ test('그 밖의 브라우저에서는 브라우저의 답을 따름', () => {
 
   vi.stubGlobal('navigator', { canShare: () => false })
   expect(canShareFile('평면도.png')).toBe(false)
+})
+
+test('한 번에 공유하는 파일 수는 크롬 계열에서만 10개까지임', () => {
+  vi.stubGlobal('navigator', { ...acceptAll, userAgentData: {} })
+  expect(getShareLimit()).toBe(10)
+
+  vi.stubGlobal('navigator', acceptAll)
+  expect(getShareLimit()).toBe(Infinity)
 })
 
 test('공유 창을 그냥 닫으면 넘어가고, 막히면 실패로 알림', async () => {

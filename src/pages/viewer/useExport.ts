@@ -10,7 +10,7 @@ import { splitSheetPages } from '@/services/export/sheetPdf'
 import { zipFiles } from '@/services/export/zip'
 import { getOriginalFile } from '@/services/files'
 import { printImage } from '@/services/print'
-import { canShareFile } from '@/services/share'
+import { canShareFile, getShareLimit } from '@/services/share'
 import type { DrawingDetail } from '@/types/drawing'
 import type { CaptureRange } from '@/types/engine'
 import type { Sheet } from '@/types/export'
@@ -87,6 +87,7 @@ export function useExport(drawing: DrawingDetail, runWork: RunWork, { hasMarks, 
           list: listSheets,
           saveImages: sheetImages.save,
           shareImages: sheetImages.share,
+          imageShareLimit: getShareLimit(),
           savePdf: sheetPdf.save,
           sharePdf: sheetPdf.share,
         }
