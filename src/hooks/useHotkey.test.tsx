@@ -14,6 +14,7 @@ function Screen({ code = 'KeyF', withCtrl, isEnabled = true, overlayRole, isModa
       <button type="button">도면</button>
       <input aria-label="검색" />
       <input type="checkbox" aria-label="레이어" />
+      <div aria-label="메모" contentEditable="plaintext-only" />
       <div data-modal={isModal}>
         <div role={overlayRole}>
           <button type="button">겹쳐 뜬 버튼</button>
@@ -40,6 +41,16 @@ it('글을 쓰는 칸에서는 듣지 않고, 체크 상자에서는 듣는다',
   expect(press(screen.getByRole('button', { name: '도면' }), { code: 'KeyF' })).toBe(1)
   expect(press(screen.getByRole('textbox', { name: '검색' }), { code: 'KeyF' })).toBe(0)
   expect(press(screen.getByRole('checkbox', { name: '레이어' }), { code: 'KeyF' })).toBe(1)
+})
+
+it('도면 위에 띄운 입력 칸에서는 듣지 않는다', () => {
+  render(<Screen />)
+  expect(press(screen.getByLabelText('메모'), { code: 'KeyF' })).toBe(0)
+})
+
+it('한글을 조합하는 중에 올라온 글쇠는 듣지 않는다', () => {
+  render(<Screen />)
+  expect(press(document.body, { code: 'KeyF', isComposing: true })).toBe(0)
 })
 
 it.each(['dialog', 'alertdialog', 'menu'])('겹쳐 뜬 %s 안에서는 듣지 않는다', (overlayRole) => {

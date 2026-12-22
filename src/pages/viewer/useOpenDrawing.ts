@@ -1,8 +1,14 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { toast } from '@/components/ui/toast'
+import { STORAGE_ERROR_MESSAGE } from '@/constants/storage'
+import { readAnnotation } from '@/engine/annotation'
 import { captureThumbnail } from '@/engine/capture'
 import { openDrawing } from '@/engine/drawing'
 import { OpenError } from '@/engine/openError'
+import { annotationVersion } from '@/engine/status'
 import { readSummary } from '@/engine/summary'
+import { useSaveAnnotation } from '@/queries/annotation/mutations'
+import { useGetAnnotation } from '@/queries/annotation/queries'
 import { useUpdateDrawing } from '@/queries/drawing/mutations'
 import type { DrawingDetail } from '@/types/drawing'
 import type { OpenErrorReason, SpaceBackgrounds } from '@/types/engine'
@@ -14,7 +20,9 @@ export function useOpenDrawing(
   backgrounds: SpaceBackgrounds,
 ) {
   const containerRef = useRef<HTMLDivElement>(null)
+  const { data: annotation } = useGetAnnotation(hash)
   const updateDrawing = useUpdateDrawing()
+  const saveAnnotation = useSaveAnnotation()
 
   const [state, setState] = useState<OpenState>({ status: 'loading' })
 
@@ -27,7 +35,7 @@ export function useOpenDrawing(
 
   const open = useEffectEvent(async (container: HTMLElement, signal: AbortSignal) => {
     try {
-      await openDrawing({ container, format, content: await file.arrayBuffer(), backgrounds, signal })
+      await openDrawing({ container, format, content: await file.arrayBuffer(), backgrounds, annotation, signal })
     } catch (error) {
       if (signal.aborted) return
       console.error(error)
@@ -40,11 +48,21 @@ export function useOpenDrawing(
     await saveResult()
   })
 
+  // 바꿀 때마다 바로 저장. 모아 두었다가 저장하면 앱을 갑자기 닫을 때 잃음
+  const save = useEffectEvent(() =>
+    saveAnnotation.mutate(
+      { hash, ...readAnnotation() },
+      { onError: (error) => toast.add({ type: 'error', ...STORAGE_ERROR_MESSAGE[error.reason] }) },
+    ),
+  )
+
   useEffect(() => {
     const controller = new AbortController()
     if (containerRef.current) void open(containerRef.current, controller.signal)
     return () => controller.abort()
   }, [])
+
+  useEffect(() => annotationVersion.subscribe(save), [])
 
   return { containerRef, state }
 }

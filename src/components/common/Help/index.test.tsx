@@ -25,8 +25,8 @@ it('화면의 주제로 열리고, 전체 도움말에서 다른 주제로 넘�
   expect(within(dialog).queryByRole('button', { name: '전체 도움말' })).not.toBeInTheDocument()
 
   fireEvent.click(within(dialog).getByRole('button', { name: /^측정/ }))
-  expect(dialog).toHaveAccessibleName('측정')
-  expect(within(dialog).getByRole('region', { name: '측정' })).toHaveFocus()
+  expect(dialog).toHaveAccessibleName('측정과 마크업')
+  expect(within(dialog).getByRole('region', { name: '측정과 마크업' })).toHaveFocus()
 })
 
 it('닫았다가 다시 열면 그 화면의 주제로 돌아온다', async () => {

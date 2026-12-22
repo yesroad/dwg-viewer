@@ -8,8 +8,8 @@ const SHORTCUTS = [
   { label: '측정', keys: ['M'] },
   { label: '문자 검색', keys: ['Ctrl', 'F'] },
   { label: '인쇄', keys: ['Ctrl', 'P'] },
-  { label: '측정 완료', keys: ['Enter'] },
-  { label: '측정 취소, 도면만 보기 끝내기', keys: ['Esc'] },
+  { label: '측정, 마크업 완료', keys: ['Enter'] },
+  { label: '측정, 마크업 취소, 도면만 보기 끝내기', keys: ['Esc'] },
 ] as const
 
 export function ShortcutSection() {

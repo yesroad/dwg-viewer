@@ -1,5 +1,6 @@
 import { AcApDocManager } from '@mlightcad/cad-simple-viewer'
 import type { Background, DrawingLayer, LayoutState, Point } from '@/types/engine'
+import type { MarkupDraft } from '@/types/markup'
 import type { MeasureDraft, Measurement } from '@/types/measure'
 import { createStore } from './store'
 
@@ -13,6 +14,26 @@ export const cursorPoint = createStore<Point | null>(null)
 export const measureDraft = createStore<MeasureDraft | null>(null)
 // 지금 배치에 남아 있는 측정
 export const measurement = createStore<Measurement | null>(null)
+
+// 마크업을 그리는 동안에만 있는 값
+export const markupDraft = createStore<MarkupDraft | null>(null)
+// 모형과 모든 배치에 있는 마크업의 수
+export const markupCount = createStore(0)
+export const isMarkupShown = createStore(true)
+
+// 사용자가 마크업이나 측정을 바꿀 때마다 늘어나는 값. 저장할 때를 알리는 데 씀
+export const annotationVersion = createStore(0)
+
+// 다시 그리거나 도면을 닫느라 엔진이 지웠다 되돌리는 것은 바꾼 것으로 세지 않기 위한 값. 도면을 다 열고 저장된 것을 되돌린 뒤부터 닫기 전까지만 켬
+let isTracking = false
+
+export function trackAnnotation(isOn: boolean): void {
+  isTracking = isOn
+}
+
+export function changeAnnotation(): void {
+  if (isTracking) annotationVersion.set(annotationVersion.getSnapshot() + 1)
+}
 
 // DWG에 있지만 파서가 종류를 몰라 도면 자료에 넣지 못한 객체의 수
 export const unknownObjectCount = createStore(0)

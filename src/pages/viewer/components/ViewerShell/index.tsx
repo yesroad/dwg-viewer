@@ -14,7 +14,8 @@ export type ViewerBars = {
   tools?: ReactNode
   status?: ReactNode
   panel?: ReactNode
-  isMeasuring?: boolean
+  // 측정이나 마크업으로 점을 받는 중
+  isCommandRunning?: boolean
   // 휴대폰에서 점을 받는 동안 엔진의 입력 패널이 덮는 자리. 없애면 도면 영역의 크기가 바뀌어 도면이 움직임
   isToolsHidden?: boolean
 }
@@ -47,7 +48,7 @@ export function ViewerShell({ name, bars, isFullView = false, canvasClassName = 
             </div>
           )}
           {bars?.fullViewButton}
-          <HelpButton topicId="view" isDisabled={bars?.isMeasuring} />
+          <HelpButton topicId="view" isDisabled={bars?.isCommandRunning} />
           {bars?.menu}
         </header>
         <header className="flex h-bar shrink-0 items-center gap-1 border-b px-3 max-lg:hidden">

@@ -2,6 +2,7 @@ import { AcApDocManager, AcEdCorsorType, acgiIsLightBackground } from '@mlightca
 import { AcGeBox2d } from '@mlightcad/data-model'
 import { AcTrLineMaterialManager, AcTrMTextRenderer } from '@mlightcad/three-renderer'
 import { DRAW_TIMEOUT_MS, WIDE_DRAWING_RATIO } from '@/constants/limits'
+import { keepMarkups, restoreMarkups } from './markup'
 import { keepMeasurement, restoreMeasurement } from './measure'
 import { background, isFitted, markFitted } from './status'
 
@@ -126,13 +127,22 @@ export function keepSizeWhenTurned(): void {
   }
 }
 
+// 엔진은 다시 그리거나 도면을 열 때 측정과 마크업을 얹는 관리자를 새로 만들면서 지금 배치를 알려 주지 않음. 그대로 두면 되돌려 놓은 것이 모든 배치에 보이는 문제
+export function syncOverlayLayout(): void {
+  const { curView } = AcApDocManager.instance
+  curView.htmlTransientManager.setActiveLayoutId(curView.activeLayoutBtrId)
+}
+
 // 명령 regen을 쓰지 않는 것은 끝나는 때를 알려 주지 않기 때문
 export async function redrawDrawing(): Promise<void> {
   const { curView, curDocument } = AcApDocManager.instance
   keepMeasurement()
+  keepMarkups()
   releaseGeometries()
   curView.clearForRegen()
   await curDocument.database.regen()
   await waitUntilDrawn()
+  syncOverlayLayout()
   restoreMeasurement()
+  restoreMarkups()
 }

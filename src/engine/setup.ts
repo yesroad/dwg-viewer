@@ -10,6 +10,7 @@ import { AcDbDatabaseConverterManager, AcDbFileType } from '@mlightcad/data-mode
 import { AcDbLibreDwgConverter } from '@mlightcad/libredwg-converter'
 import { AcTrMTextRenderer } from '@mlightcad/three-renderer'
 import { setupInput } from './input'
+import { setupMarkup } from './markup'
 import { setupMeasure } from './measure'
 import { OpenError } from './openError'
 import { setupStatus } from './status'
@@ -77,6 +78,7 @@ function createEngine(): AcApDocManager {
   setupInput(host)
   setupStatus()
   setupMeasure()
+  setupMarkup()
   redrawOnContextRestored()
   refitOnResize()
   keepSizeWhenTurned()

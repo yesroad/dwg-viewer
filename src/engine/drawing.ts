@@ -7,15 +7,18 @@ import {
   type AcDbProgressdEventArgs,
 } from '@mlightcad/data-model'
 import { DRAW_TIMEOUT_MS, OPEN_CHUNK_SIZE } from '@/constants/limits'
+import type { Annotation } from '@/types/annotation'
 import type { DrawingFormat } from '@/types/drawing'
 import type { SpaceBackgrounds } from '@/types/engine'
+import { restoreAnnotation } from './annotation'
 import { applyBackgrounds } from './background'
 import { startLayers } from './layer'
 import { startLayouts } from './layout'
+import { cancelMarkup } from './markup'
 import { cancelMeasuring, clearMeasurement } from './measure'
 import { OpenError } from './openError'
 import { canLoadParser, startEngine } from './setup'
-import { openProgress, resetStatus, unknownObjectCount } from './status'
+import { openProgress, resetStatus, trackAnnotation, unknownObjectCount } from './status'
 import { fitDrawing, hasGradientHatch, redrawDrawing, releaseGeometries, waitUntilDrawn } from './view'
 
 type OpenOptions = {
@@ -23,6 +26,8 @@ type OpenOptions = {
   format: DrawingFormat
   content: ArrayBuffer
   backgrounds: SpaceBackgrounds
+  // 이 도면에 저장해 둔 마크업과 측정
+  annotation: Annotation
   // 중단하면 도면을 닫음. 여는 중이어도, 다 연 뒤여도 같음
   signal: AbortSignal
 }
@@ -37,7 +42,10 @@ function hasObject(database: AcDbDatabase): boolean {
 }
 
 function closeDrawing() {
+  // 아래에서 명령을 끝내고 측정을 지우는 것이 저장된 기록을 덮지 않게 먼저 끔
+  trackAnnotation(false)
   cancelMeasuring()
+  cancelMarkup()
   clearMeasurement()
   resetStatus()
   releaseGeometries()
@@ -82,7 +90,14 @@ function waitUntilSettled(opened: AcApDocument): Promise<void> {
   })
 }
 
-export async function openDrawing({ container, format, content, backgrounds, signal }: OpenOptions): Promise<void> {
+export async function openDrawing({
+  container,
+  format,
+  content,
+  backgrounds,
+  annotation,
+  signal,
+}: OpenOptions): Promise<void> {
   const engine = await startEngine(container)
   await closing
   signal.throwIfAborted()
@@ -125,4 +140,6 @@ export async function openDrawing({ container, format, content, backgrounds, sig
   startLayers()
   // 배치로 열리는 도면은 엔진이 저장된 범위를 보여 줄 때가 있어, 시작 화면을 전체 보기로 맞춤
   fitDrawing()
+  restoreAnnotation(annotation)
+  trackAnnotation(true)
 }

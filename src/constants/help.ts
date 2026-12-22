@@ -21,11 +21,13 @@ import {
   LayoutIcon,
   LinkIcon,
   MagnifyingGlassIcon,
+  PencilSimpleLineIcon,
   PlusIcon,
   PrinterIcon,
   RulerIcon,
   ShareNetworkIcon,
   StackIcon,
+  TextTIcon,
   WarningIcon,
   WifiSlashIcon,
   type Icon,
@@ -105,7 +107,7 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
       },
       { Icon: LayoutIcon, name: '모형과 배치', text: '모형은 실제 크기로 그린 공간, 배치는 출력할 용지예요.' },
       { Icon: StackIcon, name: '레이어', text: '벽, 창호, 치수처럼 나눈 층을 켜고 꺼요.' },
-      { Icon: RulerIcon, name: '측정', text: '거리와 면적을 재요. 가까운 끝점에 정확히 붙어요.' },
+      { Icon: RulerIcon, name: '측정과 마크업', text: '거리와 면적을 재고, 구름이나 문자로 확인할 곳을 표시해요.' },
       {
         Icon: MagnifyingGlassIcon,
         name: '문자 검색',
@@ -116,8 +118,8 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
     ],
   },
   measure: {
-    title: '측정',
-    summary: '점 찍는 법, 단위',
+    title: '측정과 마크업',
+    summary: '점 찍는 법, 단위, 마크업',
     Icon: RulerIcon,
     items: [
       {
@@ -143,6 +145,22 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
         text: '도면의 숫자 1을 무엇으로 볼지 골라요. 늘 쓰는 단위는 설정에서 정해 두세요.',
       },
       { Icon: InfoIcon, name: '참고용', text: '측정값은 참고용이에요. 정확한 치수는 도면에 적힌 값으로 확인하세요.' },
+      {
+        Icon: PencilSimpleLineIcon,
+        name: '마크업',
+        text: '구름, 화살표, 사각형 같은 표시를 남겨요. 두 곳을 차례로 누르면 그려져요.',
+      },
+      {
+        Icon: TextTIcon,
+        name: '문자',
+        text: '넣을 곳을 누르고 아래 칸에 입력한 뒤 확인을 눌러요.',
+        pcText: '넣을 곳을 누르고 바로 입력해요. Enter로 끝내고 Esc로 취소해요.',
+      },
+      {
+        Icon: HardDrivesIcon,
+        name: '남는 곳',
+        text: '마크업과 측정은 도면마다 이 기기에 저장돼서 다시 열어도 남아요. 원본 파일은 바뀌지 않아요.',
+      },
     ],
   },
   export: {
@@ -182,7 +200,7 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
       {
         Icon: HardDrivesIcon,
         name: '저장',
-        text: '도면의 사본은 이 기기의 브라우저에만 보관해요. 브라우저 데이터를 지우면 함께 지워져요.',
+        text: '도면의 사본과 마크업은 이 기기의 브라우저에만 보관해요. 브라우저 데이터를 지우면 함께 지워져요.',
       },
       {
         Icon: DeviceMobileIcon,

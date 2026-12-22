@@ -13,12 +13,21 @@
   display: none !important;
 }
 
-/* 엔진의 라벨. 단위를 도면 설정에서 가져와 틀리고 도면의 글자를 덮음. 값은 앱이 직접 계산해 보여 줌 */
-.ml-html-badge {
+/* 엔진의 측정 라벨. 단위를 도면 설정에서 가져와 틀리고 도면의 글자를 덮음. 값은 앱이 직접 계산해 보여 줌. 층 이름은 markup.ts가 적음 */
+.ml-html-badge[data-layer^='measurement'] {
   display: none !important;
 }
 
-/* 측정선의 색과 글자 크기를 고르는 막대 */
+/* 다 그린 마크업. 눌러도 고르지 않고 끌면 도면 이동 */
+[data-layer='markup'] {
+  pointer-events: none !important;
+}
+
+[data-markup-hidden] [data-layer^='markup'] {
+  display: none !important;
+}
+
+/* 측정선과 마크업의 색과 글자 크기를 고르는 막대 */
 .ml-desktop-session-accessory,
 .ml-mobile-cmd-accessory-content {
   display: none !important;

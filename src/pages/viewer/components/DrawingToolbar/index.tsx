@@ -6,6 +6,7 @@ import {
   ExportIcon,
   InfoIcon,
   MagnifyingGlassIcon,
+  PencilSimpleLineIcon,
   PrinterIcon,
   RulerIcon,
   StackIcon,
@@ -14,15 +15,19 @@ import { HelpButton } from '@/components/common/HelpButton'
 import { Button } from '@/components/ui/button'
 import { fitDrawing } from '@/engine/view'
 import type { ExportActions } from '@/pages/viewer/useExport'
+import type { Markup } from '@/pages/viewer/useMarkup'
 import type { Measure } from '@/pages/viewer/useMeasure'
 import type { Panels } from '@/pages/viewer/usePanels'
 import type { Drawing } from '@/types/drawing'
 import { ExportMenu } from '../ExportMenu'
+import { MarkupMenu } from '../MarkupMenu'
 import { MeasureMenu } from '../MeasureMenu'
 import { ToolbarButton } from '../ToolbarButton'
 
 type Props = {
   measure: Measure
+  markup: Markup
+  isCommandRunning: boolean
   isMeasureKeyOn: boolean
   drawing: Drawing
   exportActions: ExportActions
@@ -33,14 +38,14 @@ type Props = {
 // PC의 위 도구 막대
 export function DrawingToolbar({
   measure,
+  markup,
+  isCommandRunning,
   isMeasureKeyOn,
   drawing,
   exportActions,
   getPanelButtonProps,
   onFullView,
 }: Props) {
-  const { isMeasuring } = measure
-
   return (
     <>
       <ToolbarButton Icon={CornersOutIcon} label="전체 보기" shortcut="F" isCompact onClick={fitDrawing} />
@@ -48,13 +53,17 @@ export function DrawingToolbar({
         Icon={ArrowsOutSimpleIcon}
         label="도면만 보기"
         isCompact
-        disabled={isMeasuring}
+        disabled={isCommandRunning}
         onClick={onFullView}
       />
       <MeasureMenu
         measure={measure}
         isHotkeyOn={isMeasureKeyOn}
-        trigger={<ToolbarButton Icon={RulerIcon} label="측정" shortcut="M" hasMenu disabled={isMeasuring} />}
+        trigger={<ToolbarButton Icon={RulerIcon} label="측정" shortcut="M" hasMenu disabled={isCommandRunning} />}
+      />
+      <MarkupMenu
+        markup={markup}
+        trigger={<ToolbarButton Icon={PencilSimpleLineIcon} label="마크업" hasMenu disabled={isCommandRunning} />}
       />
       <ToolbarButton
         Icon={MagnifyingGlassIcon}
@@ -77,21 +86,21 @@ export function DrawingToolbar({
         className="xl:hidden"
         {...getPanelButtonProps('info')}
       />
-      <HelpButton topicId="view" isDisabled={isMeasuring} />
+      <HelpButton topicId="view" isDisabled={isCommandRunning} />
       <span className="mx-2 h-5 w-px bg-border" />
       <ToolbarButton
         Icon={PrinterIcon}
         label="인쇄"
         shortcut="Ctrl+P"
         isCompact
-        disabled={isMeasuring}
+        disabled={isCommandRunning}
         onClick={exportActions.printDrawing}
       />
       <ExportMenu
         drawing={drawing}
         actions={exportActions}
         trigger={
-          <Button size="sm" className="ml-1 dense:h-9" disabled={isMeasuring}>
+          <Button size="sm" className="ml-1 dense:h-9" disabled={isCommandRunning}>
             <ExportIcon className="text-[18px]" />
             내보내기
             <CaretDownIcon className="text-[11px]" />

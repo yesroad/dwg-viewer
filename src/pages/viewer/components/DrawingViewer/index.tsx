@@ -4,6 +4,7 @@ import { openProgress } from '@/engine/status'
 import { useEngineState } from '@/hooks/useEngineState'
 import type { DrawingDetail } from '@/types/drawing'
 import { useDrawingViewer } from '@/pages/viewer/useDrawingViewer'
+import { CommandGuide } from '../CommandGuide'
 import { DrawingStage } from '../DrawingStage'
 import { DrawingToolbar } from '../DrawingToolbar'
 import { DrawingTools } from '../DrawingTools'
@@ -12,7 +13,6 @@ import { FullViewTools } from '../FullViewTools'
 import { InfoPanel } from '../InfoPanel'
 import { LayerPanel } from '../LayerPanel'
 import { LayoutTabs } from '../LayoutTabs'
-import { MeasureGuide } from '../MeasureGuide'
 import { MeasurePill } from '../MeasurePill'
 import { MoreMenu } from '../MoreMenu'
 import { OpenFailureMessage } from '../OpenFailureMessage'
@@ -31,9 +31,9 @@ function EngineProgress() {
 }
 
 export function DrawingViewer({ drawing }: Props) {
-  const { containerRef, state, isOpened, measure, panelRef, panels, fullView, openFullView, ...viewer } =
+  const { containerRef, state, isOpened, measure, prompt, isCommandRunning, panelRef, panels, fullView, ...viewer } =
     useDrawingViewer(drawing)
-  const { draft, isMeasuring, shown } = measure
+  const { isMeasuring, shown } = measure
 
   if (state.status === 'failed') {
     return (
@@ -47,22 +47,23 @@ export function DrawingViewer({ drawing }: Props) {
     <LayoutTabs
       layouts={viewer.layouts}
       activeId={viewer.activeLayoutId}
-      isDisabled={isMeasuring}
+      isDisabled={isCommandRunning}
       onSelect={viewer.selectLayout}
     />
   )
   const backgroundProps = {
     background: viewer.background,
-    isDisabled: isMeasuring,
+    isDisabled: isCommandRunning,
     onBackgroundChange: viewer.selectBackground,
   }
   const toolProps = {
     measure,
+    markup: viewer.markup,
     drawing,
     exportActions: viewer.exportActions,
     getPanelButtonProps: panels.getButtonProps,
   }
-  const measureGuide = draft && !draft.hasPanel && <MeasureGuide {...measure} draft={draft} />
+  const guide = prompt && !prompt.hasPanel && <CommandGuide prompt={prompt} />
   const measured = shown && (
     <MeasurePill measurement={shown} unit={measure.unit} isLive={isMeasuring} onClear={measure.clear} />
   )
@@ -72,7 +73,7 @@ export function DrawingViewer({ drawing }: Props) {
     search: (
       <SearchPanel
         textSearch={viewer.textSearch}
-        isMeasuring={isMeasuring}
+        isCommandRunning={isCommandRunning}
         onClose={() => panels.setIsSheetOpen(false)}
       />
     ),
@@ -81,23 +82,34 @@ export function DrawingViewer({ drawing }: Props) {
   const bars = {
     layoutTabs,
     fullViewButton: (
-      <Button variant="ghost" size="icon" aria-label="도면만 보기" disabled={isMeasuring} onClick={openFullView}>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label="도면만 보기"
+        disabled={isCommandRunning}
+        onClick={viewer.openFullView}
+      >
         <ArrowsOutSimpleIcon />
       </Button>
     ),
     menu: <MoreMenu {...backgroundProps} getPanelButtonProps={panels.getButtonProps} />,
     toolbar: (
-      <DrawingToolbar isMeasureKeyOn={!isMeasuring && !fullView.isOpen} onFullView={openFullView} {...toolProps} />
+      <DrawingToolbar
+        isCommandRunning={isCommandRunning}
+        isMeasureKeyOn={!isCommandRunning && !fullView.isOpen}
+        onFullView={viewer.openFullView}
+        {...toolProps}
+      />
     ),
-    tools: measureGuide || <DrawingTools {...toolProps} />,
-    status: <StatusBar leading={isMeasuring ? measureGuide : layoutTabs} {...backgroundProps} />,
+    tools: guide || <DrawingTools {...toolProps} />,
+    status: <StatusBar leading={prompt ? guide : layoutTabs} {...backgroundProps} />,
     panel: panels.isFixed && (
       <PanelTabs ref={panelRef} panelId={panels.panelId} onChange={panels.setPanelId}>
         {panel}
       </PanelTabs>
     ),
-    isMeasuring,
-    isToolsHidden: isMeasuring && !measureGuide,
+    isCommandRunning,
+    isToolsHidden: prompt?.hasPanel,
   }
 
   return (
@@ -115,7 +127,9 @@ export function DrawingViewer({ drawing }: Props) {
         ) : (
           <div className="pointer-events-none absolute inset-x-2 top-2 flex lg:inset-x-3 lg:top-3">{measured}</div>
         )}
-        {isOpened && !isMeasuring && !fullView.isOpen && <FitButton className="absolute right-2 bottom-2 lg:hidden" />}
+        {isOpened && !isCommandRunning && !fullView.isOpen && (
+          <FitButton className="absolute right-2 bottom-2 lg:hidden" />
+        )}
       </DrawingStage>
       {!isOpened && <EngineProgress />}
       <WorkingPill text={viewer.progressText} />

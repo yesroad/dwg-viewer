@@ -6,7 +6,8 @@ type Options = {
 }
 
 const OVERLAYS = '[role="dialog"], [role="alertdialog"], [role="menu"]'
-const TEXT_INPUTS = 'input:not([type="checkbox"], [type="radio"]), textarea, select, [contenteditable="true"]'
+const TEXT_INPUTS =
+  'input:not([type="checkbox"], [type="radio"]), textarea, select, [contenteditable]:not([contenteditable="false"])'
 // 포커스가 간 버튼과 링크에서는 단축키보다 Enter로 그것을 누르는 쪽이 먼저
 const ENTER_TARGETS = 'button:not(:disabled), a[href], [role="button"], [role="link"]'
 
@@ -21,7 +22,8 @@ export function useHotkey(code: string, onPress: () => void, { withCtrl = false,
   const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
     const isCtrl = event.ctrlKey || event.metaKey
     if (!isEnabled || event.code !== code || isCtrl !== withCtrl) return
-    if (event.altKey || event.shiftKey || event.repeat) return
+    // 한글을 조합하는 중의 글쇠. 입력 칸 밖으로 올라온 것도 글자를 쓰는 중
+    if (event.altKey || event.shiftKey || event.repeat || event.isComposing) return
     if (event.target instanceof Element) {
       if (isInOverlay(event.target)) return
       if (!withCtrl && event.target.closest(TEXT_INPUTS)) return

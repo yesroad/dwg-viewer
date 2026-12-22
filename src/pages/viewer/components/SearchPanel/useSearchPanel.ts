@@ -9,11 +9,11 @@ import type { TextSearch } from '@/pages/viewer/useTextSearch'
 
 type Options = {
   textSearch: TextSearch
-  isMeasuring: boolean
+  isCommandRunning: boolean
   onClose: () => void
 }
 
-export function useSearchPanel({ textSearch, isMeasuring, onClose }: Options) {
+export function useSearchPanel({ textSearch, isCommandRunning, onClose }: Options) {
   const { query, currentId, moveTo } = textSearch
   const isWide = useMediaQuery(MEDIA.wide)
   const { layouts, activeId } = useEngineState(layoutState)
@@ -30,8 +30,8 @@ export function useSearchPanel({ textSearch, isMeasuring, onClose }: Options) {
   const getLayoutName = ({ layoutId }: TextMatch) =>
     hasOtherLayout ? layouts.find(({ id }) => id === layoutId)?.name : undefined
 
-  // 측정 중에는 배치를 바꿀 수 없음
-  const isBlocked = ({ layoutId }: TextMatch) => isMeasuring && layoutId !== activeId
+  // 측정, 마크업 중에는 배치를 바꿀 수 없음
+  const isBlocked = ({ layoutId }: TextMatch) => isCommandRunning && layoutId !== activeId
 
   const selectMatch = (match: TextMatch) => {
     // 움직이는 중인 서랍의 자리는 믿을 수 없어, 도면이 보이는 오른쪽 끝은 폭으로 계산

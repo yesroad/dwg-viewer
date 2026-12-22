@@ -195,7 +195,7 @@ await docManager.curView.waitUntilIdle(600_000)
 ## 측정과 마크업
 
 - 명령 실행: `await docManager.executeCommandString('measuredistance' | 'measurearea' | 'markuprect' | 'markupcloud' ...)`. 점을 다 찍거나 취소하면 끝남. `sendStringToExecute`는 끝나는 때를 알려 주지 않음
-- 결과 좌표: 측정은 `listLayoutMeasurements(curView)`, 마크업은 `markupexport` 명령. 측정이 생긴 것은 `subscribeMeasurements`가 알려 주지만 지운 것은 알려 주지 않음
+- 결과 좌표: 측정은 `listLayoutMeasurements(curView)`, 마크업은 `getMarkupStore().list()`. 측정이 생긴 것은 `subscribeMeasurements`가 알려 주지만 지운 것은 알려 주지 않음
 - 값 표시는 그 좌표로 직접 계산. 엔진의 라벨은 단위 없는 도면에서도 인치 기호가 붙어 `src/engine/engine.css`로 숨김
 - 몇 번째 점인지, 스냅까지 거친 커서가 어디인지, 취소했는지는 엔진이 점을 받을 때마다 부르는 `editor.getPoint`를 감싸서 앎
 - `getPoint`의 기준점(`useBasePoint`)은 끔. 직교 모드를 켠 채 저장한 도면에서는 다음 점이 기준점의 가로나 세로로만 움직여 비스듬한 거리가 틀리게 나옴
@@ -211,8 +211,19 @@ await docManager.curView.waitUntilIdle(600_000)
 - 처음에는 엔진이 "길게 누르면 십자선이 손가락 위에 뜸" 안내 창을 띄움(확인 버튼 `.ml-ui-touch-point-tutorial-ok`). 이 창을 닫아야 누르기가 점으로 들어감
 - 휴대폰에서 문서에 키 이벤트(Enter)를 보내는 것으로는 명령이 끝나지 않음. 확인 버튼으로 끝냄. PC는 Enter로 완료, Esc로 취소
 - 객체 스냅 설정: `AcApSettingManager.instance.apply({ osnapModes })`. 끝점, 중간점, 교차점을 켜고, 끄면 0
-- 마크업 저장: `getMarkupStore().toSidecar()`로 자료를 뽑음
-- 마크업 복원: `getMarkupStore().replaceAll(records)` 다음에 `getMarkupPresenter().republishAll(curView)`. `restore()`만으로는 화면에 그려지지 않음
+- 마크업 명령: `markupcloud`, `markuparrow`, `markuptext`, `markuprect`, `markupcircle`, `markuphighlight`. 시작할 때 `DYNMODE`를 0으로, 객체 스냅을 끔. 측정에서 켠 스냅이 남으면 점이 끝점으로 끌려감
+- 구름, 사각형, 원을 그린 뒤 지시선과 글을 더 받는 단계는 `setMarkupShapeCalloutEnabled(false)`로 끔. 첫 점에 붙는 키워드(설명선 끄기 등)는 `options.keywords.clear()`로 지움. 휴대폰 패널에 단추로 뜨기 때문
+- 원의 크기는 `editor.getDistance`, 휴대폰의 문자는 `editor.getString`으로 받음. 안내 문구는 `getPoint`와 함께 감싸서 바꿈. `getString`은 `useDefaultValue`를 끄지 않으면 안내 끝에 `<>`가 붙음
+- PC의 문자는 누른 자리의 입력 칸(`.ml-html-text-editing`, contenteditable)에서 받음. Enter나 포커스를 잃으면 끝내고 Esc는 취소. 앱의 완료와 취소 버튼은 누를 때 포커스를 가져가지 않게 막음
+- 문자를 비우거나 취소해도 엔진은 "Note"라는 문자를 남김. 입력한 글과 다르면 앱이 `getMarkupPresenter().unpublish`로 지움
+- 엔진은 측정 라벨과 마크업 문자를 같은 요소(`.ml-html-badge`)로 만들고 어느 층인지 적지 않음. `AcTrHtmlTransientManager.prototype.add`를 감싸 요소에 `data-layer`를 적고, `src/engine/engine.css`가 이 값으로 측정 라벨만 숨기고 다 그린 마크업을 누르지 못하게 함. 누르면 엔진이 그 마크업을 고르는 대신 도면이 움직여야 하기 때문
+- 마크업 표시 끄기는 엔진의 `setMarkupVisible`을 쓰지 않음. 다른 배치의 마크업까지 보이게 되고, 배치를 바꾸면 다시 켜짐. 도면 영역에 `data-markup-hidden`을 붙여 CSS로 숨김
+- 마크업 색은 주황(`#f97316`) 한 가지(`setMarkupDrawColor`). 선 굵기는 엔진이 1px로 정해 두어 바꿀 수 없음
+- 엔진은 작성자에 도면을 마지막으로 저장한 사람의 로그인 이름을 넣음. 그린 직후 `getMarkupStore().updateMeta(id, { author: '' })`로 비움
+- 마크업 저장: `getMarkupStore().list()`의 기록 배열을 그대로 저장. 측정은 `collectMeasurementRecords(curView)`
+- 마크업 복원: `getMarkupStore().replaceAll(records)` 다음에 `getMarkupPresenter().republishAll(curView)`. `restore()`만으로는 화면에 그려지지 않음. 측정은 `placeMeasurementRecord`
+- 엔진은 다시 그릴 때 마크업을 화면과 자료에서 함께 지움. 측정과 같이 맡아 두었다가 다 그린 뒤 되돌림
+- 엔진은 다시 그리거나 도면을 열 때 측정과 마크업을 얹는 관리자(`curView.htmlTransientManager`)를 새로 만들고 지금 배치를 알려 주지 않음. 그대로 두면 되돌린 것이 모든 배치에 보여서, 되돌리기 전에 `setActiveLayoutId(curView.activeLayoutBtrId)`로 알려 줌
 
 ## 내보내기
 

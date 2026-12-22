@@ -14,7 +14,7 @@ src/
       components/{LibraryList,FileRow,FolderRow,FolderPath,FileMenu,FolderMenu,MoveList,LibraryDialogs(이름, 삭제, 실패 안내 창)}/
     viewer/        뷰어
       index.tsx(ViewerPage)  useDrawingViewer.ts  useOpenDrawing.ts(열기, 썸네일과 요약 저장)  useWork.ts(도면을 다시 그리는 일을 하나씩)
-      useMeasure.ts  useExport.ts(이미지, PDF, 원본 파일의 저장과 공유, 인쇄)  useTextSearch.ts(검색어와 지금 결과)
+      useMeasure.ts  useMarkup.ts  useExport.ts(이미지, PDF, 원본 파일의 저장과 공유, 인쇄)  useTextSearch.ts(검색어와 지금 결과)
       panels.ts(레이어, 정보, 검색 패널의 이름)  usePanels.ts(폭에 따라 패널, 서랍, 시트로 열기)  useFullView.ts(도면만 보기)
       components/{SavedDrawing(열기 전의 안내),DrawingViewer(엔진이 든 묶음. 도면을 열 때 받음),ViewerShell(막대의 자리),
                   DrawingStage(도면과 그 위의 버튼. 돌려 보기),FullViewTools(도면만 볼 때의 버튼),FitButton(전체 보기),
@@ -22,7 +22,7 @@ src/
                   DrawingToolbar(PC의 도구 막대),ToolbarButton,DrawingTools(휴대폰의 도구 막대),ToolButton,
                   LayoutTabs,StatusBar,MoreMenu,ExportMenu,Checkbox,
                   PanelTabs(늘 보이는 오른쪽 패널),PanelSheet(서랍과 시트),
-                  LayerPanel,InfoPanel,SearchPanel,MeasureMenu,MeasureGuide(재는 동안의 안내와 완료, 취소),MeasurePill(측정값),MarkupMenu,SheetList(도곽별로 내보낼 장)}/
+                  LayerPanel,InfoPanel,SearchPanel,MeasureMenu,MeasurePill(측정값),MarkupMenu,CommandGuide(측정, 마크업 중의 안내와 완료, 취소),SheetList(도곽별로 내보낼 장)}/
     settings/      설정과 백업
       index.tsx(SettingsPage)
       components/{SettingsContent(저장된 자료를 읽어 구역을 놓음),StorageSection,ClearLibraryDialog(전체 삭제 확인),UnitSection,ShortcutSection,
@@ -39,6 +39,7 @@ src/
   engine/          엔진 초기화, 조작 함수, 상태 구독, 도면 자료 읽기(레이어, 문자, 블록, 선). React를 import하지 않음
     setup.ts(초기화)  drawing.ts(열기와 닫기)  openError.ts(열기 실패의 이유)  summary.ts(목록에 남길 요약)  info.ts(도면 정보)  engine.css(엔진 화면 숨기기)
     view.ts(다시 그리기, 전체 보기)  layout.ts(배치)  layer.ts(레이어 목록, 켜기와 끄기)  textSearch.ts(문자 찾기와 이동)  background.ts(배경)  input.ts(끌기, 확대, 글쇠)  measure.ts(측정 명령과 잰 값)  capture.ts(이미지)
+    markup.ts(마크업 명령, 표시, 다시 그릴 때 맡아 두기)  annotation.ts(저장할 마크업과 측정을 읽고 되돌려 놓기)
     status.ts(화면이 구독하는 값)  store.ts(구독할 수 있는 값 하나를 만드는 함수)
   pdf/             PDF 열어 보기에서 PDF.js에 기대는 코드. React를 import하지 않음. 설정값을 켠 빌드에만 들어감
   services/        화면 밖과 주고받는 일
@@ -47,15 +48,15 @@ src/
     backup/          백업 내보내기와 가져오기. 쓸 때만 불러옴
     files.ts  share.ts  sharedFiles.ts(공유로 받은 파일 꺼내기)  print.ts  storageError.ts  storageSpace.ts(저장 유지 요청, 더 저장할 수 있는 크기)
     appUpdate.ts(서비스 워커 켜기, 새 버전 알림)  appInstall.ts(홈 화면에 추가)
-  queries/         저장된 자료의 읽기와 쓰기. {drawing,folder,setting}/{queries,mutations}.ts  library/mutations.ts(전체 삭제)  storageSpace/queries.ts  queryClient.ts
+  queries/         저장된 자료의 읽기와 쓰기. {drawing,folder,setting,annotation}/{queries,mutations}.ts  library/mutations.ts(전체 삭제)  storageSpace/queries.ts  queryClient.ts
   hooks/           두 곳 이상에서 쓰는 훅: useEngineState.ts  useMediaQuery.ts  useHotkey.ts  useGoBack.ts(뒤로 버튼)
   utils/           React 없는 순수 함수. 테스트는 바로 옆에
     searchText.ts(공백과 서식 코드를 지우고 맞춰 보기)  textView.ts(찾은 문자를 보여 줄 범위)  touchDrag.ts(손가락으로 옮기고 확대한 만큼)  sheetFrame.ts  whiteBackground.ts  region.ts(여백 더하기, 겹치는 범위)  fileName.ts(경로에서 이름만, 저장할 이름)  measure.ts(거리와 면적)  unit.ts(단위 환산)
     folderTree.ts(경로, 안의 개수, 옮길 수 있는 위치, 이름 검사)  contentHash.ts(도면의 ID가 되는 내용 해시)
     drawingFile.ts(확장자와 머리글로 도면 판별)  searchName.ts(이름 검색)  format.ts(크기와 날짜 표시)  addResult.ts(여러 파일을 넣은 결과 문구)  dwgFormat.ts(형식 이름과 설명)  replacedFonts.ts(대체된 폰트 고르기)
     backupFormat.ts(백업 형식 검사, 가져올 때 합치는 계획 세우기)
-  constants/       routes.ts  media.ts(배치가 바뀌는 폭)  background.ts(배경 이름)  measure.ts(측정 안내 문구)  unit.ts  storage.ts  query.ts  limits.ts  fileOutput.ts(저장과 공유의 알림 문구)  help.ts(도움말 주제와 낱말 설명 문구)  dwgFormat.ts(형식과 AutoCAD 연도 표)  objectLabel.ts(객체 종류의 이름)  app.ts(소스 코드 주소)  licenses.ts(앱에 든 부품의 라이선스)
-  types/           drawing.ts  folder.ts  setting.ts  storage.ts  engine.ts  measure.ts  help.ts  env.d.ts(빌드할 때 넣는 값의 타입)
+  constants/       routes.ts  media.ts(배치가 바뀌는 폭)  background.ts(배경 이름)  measure.ts(측정 안내 문구)  markup.ts(마크업 이름과 안내 문구)  unit.ts  storage.ts  query.ts  limits.ts  fileOutput.ts(저장과 공유의 알림 문구)  help.ts(도움말 주제와 낱말 설명 문구)  dwgFormat.ts(형식과 AutoCAD 연도 표)  objectLabel.ts(객체 종류의 이름)  app.ts(소스 코드 주소)  licenses.ts(앱에 든 부품의 라이선스)
+  types/           drawing.ts  folder.ts  setting.ts  storage.ts  engine.ts  measure.ts  markup.ts  annotation.ts  command.ts(점을 받는 동안의 안내)  help.ts  env.d.ts(빌드할 때 넣는 값의 타입)
   providers/       queryProvider.tsx
   test/            setup.ts  screenWidth.ts(테스트에서 화면 폭 바꾸기)  storage.ts(메모리에서 도는 저장소와 시험 자료)  fixtures/(직접 만든 작은 DXF)
 public/

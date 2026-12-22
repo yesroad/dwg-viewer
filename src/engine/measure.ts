@@ -24,7 +24,7 @@ import { CROSSING_GUIDE, MEASURE_GUIDES, MEASURE_MIN_POINTS } from '@/constants/
 import type { Point } from '@/types/engine'
 import type { Measurement, MeasureKind } from '@/types/measure'
 import { isCrossing } from '@/utils/measure'
-import { measureDraft, measurement } from './status'
+import { changeAnnotation, measureDraft, measurement } from './status'
 
 type Session = {
   kind: MeasureKind
@@ -125,7 +125,7 @@ function followPrompts(getPoint: GetPoint): GetPoint {
     const result = await askPoint(current, options)
     if (result.status === AcEdPromptStatus.OK && result.value) {
       // 새로 재기 시작하면 앞에 잰 것은 지움
-      if (current.points.length === 0) clearMeasurement()
+      if (current.points.length === 0) removeMeasurements()
       current.points.push(result.value)
     }
     current.isCancelled = result.status === AcEdPromptStatus.Cancel && !current.isFinished
@@ -153,9 +153,11 @@ export async function startMeasuring(kind: MeasureKind, isSnapOn: boolean): Prom
   session = current
   await engine.executeCommandString(COMMAND[kind])
   // 엔진은 취소해도 점을 세 개 넘게 찍었으면 면적을 남김
-  if (current.isCancelled && current.points.length > 0) clearMeasurement()
+  if (current.isCancelled && current.points.length > 0) removeMeasurements()
   session = null
   measureDraft.set(null)
+  // 점을 하나라도 찍었으면 앞에 잰 것이 지워졌음
+  if (current.points.length > 0) changeAnnotation()
 }
 
 // 엔진에는 점을 그만 받는 방법이 취소 하나뿐이라, 다 찍고 끝낸 것인지 따로 적어 둠
@@ -168,12 +170,26 @@ export function cancelMeasuring(): void {
   AcApDocManager.instance.curView.editor.cancelActiveInput()
 }
 
-export function clearMeasurement(): void {
+function removeMeasurements() {
   const { curView } = AcApDocManager.instance
   for (const { id } of collectMeasurementRecords(curView)) removeMeasurement(curView, id)
   kept = []
   // 새로 잰 것과 달리 지운 것은 엔진이 알리지 않음
   measurement.set(null)
+}
+
+export function clearMeasurement(): void {
+  removeMeasurements()
+  changeAnnotation()
+}
+
+export function readMeasurements(): AcApMeasurementRecord[] {
+  return collectMeasurementRecords(AcApDocManager.instance.curView)
+}
+
+export function placeMeasurements(records: AcApMeasurementRecord[]): void {
+  const { curView, curDocument } = AcApDocManager.instance
+  for (const record of records) placeMeasurementRecord(curView, curDocument.database, record)
 }
 
 // 배치나 배경을 바꾸느라 다시 그릴 때마다 엔진이 잰 것까지 지우기 때문에, 그동안 맡아 두었다가 되돌려 놓음
@@ -182,7 +198,6 @@ export function keepMeasurement(): void {
 }
 
 export function restoreMeasurement(): void {
-  const { curView, curDocument } = AcApDocManager.instance
-  for (const record of kept) placeMeasurementRecord(curView, curDocument.database, record)
+  placeMeasurements(kept)
   kept = []
 }

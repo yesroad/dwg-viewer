@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { ANNOTATION_QUERY_KEY, forgetAnnotations } from '@/queries/annotation/queries'
 import { DRAWING_QUERY_KEY } from '@/queries/drawing/queries'
 import { folderService } from '@/services/storage/folder'
 import { FOLDER_QUERY_KEY } from './queries'
@@ -34,6 +35,7 @@ export function useRemoveFolder() {
       void queryClient.invalidateQueries({ queryKey: [FOLDER_QUERY_KEY.LIST] })
       void queryClient.invalidateQueries({ queryKey: [DRAWING_QUERY_KEY.LIST] })
       void queryClient.invalidateQueries({ queryKey: [DRAWING_QUERY_KEY.DETAIL] })
+      forgetAnnotations(queryClient, [ANNOTATION_QUERY_KEY.DETAIL])
     },
   })
 }

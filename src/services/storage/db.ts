@@ -1,6 +1,7 @@
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction } from 'idb'
 import { DB_NAME, DB_VERSION } from '@/constants/storage'
 import { toStorageError } from '@/services/storageError'
+import type { Annotation } from '@/types/annotation'
 import type { Drawing } from '@/types/drawing'
 import type { Folder } from '@/types/folder'
 import type { SettingChange } from '@/types/setting'
@@ -18,7 +19,7 @@ interface AppDbSchema extends DBSchema {
   // 목록을 읽거나 도면의 이름, 폴더를 바꿀 때 건드리지 않게 파일의 내용만 따로 둔 저장소. 키는 도면의 해시
   contents: { key: string; value: Bytes }
   folders: { key: string; value: Folder }
-  annotations: { key: string; value: Timestamps & { hash: string; markups: unknown; measurements: unknown } }
+  annotations: { key: string; value: Timestamps & { hash: string } & Annotation }
   settings: { key: string; value: Timestamps & SettingChange }
 }
 

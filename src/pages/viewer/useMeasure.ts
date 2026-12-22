@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { MEASURE_MIN_POINTS } from '@/constants/measure'
+import { MEASURE_LABEL, MEASURE_MIN_POINTS } from '@/constants/measure'
 import { cancelMeasuring, clearMeasurement, finishMeasuring, startMeasuring } from '@/engine/measure'
 import { measureDraft, measurement } from '@/engine/status'
 import { useEngineState } from '@/hooks/useEngineState'
 import { useHotkey } from '@/hooks/useHotkey'
+import type { CommandPrompt } from '@/types/command'
 import type { LengthUnit, MeasureKind } from '@/types/measure'
 
 export function useMeasure(defaultUnit: LengthUnit) {
@@ -14,11 +15,18 @@ export function useMeasure(defaultUnit: LengthUnit) {
   const [isSnapOn, setIsSnapOn] = useState(true)
 
   const isDraftShown = draft !== null && draft.points.length >= MEASURE_MIN_POINTS[draft.kind]
+  const prompt: CommandPrompt | null = draft && {
+    title: `측정: ${MEASURE_LABEL[draft.kind]}`,
+    guide: draft.guide,
+    hasPanel: draft.hasPanel,
+    finish: draft.kind === 'area' ? { isEnabled: draft.canFinish, run: finishMeasuring } : null,
+    cancel: cancelMeasuring,
+  }
 
   useHotkey('Enter', finishMeasuring, { isEnabled: draft !== null && draft.canFinish })
 
   return {
-    draft,
+    prompt,
     isMeasuring: draft !== null,
     shown: isDraftShown ? draft : measured,
     unit,
@@ -26,8 +34,6 @@ export function useMeasure(defaultUnit: LengthUnit) {
     isSnapOn,
     setIsSnapOn,
     start: (kind: MeasureKind) => void startMeasuring(kind, isSnapOn),
-    finish: finishMeasuring,
-    cancel: cancelMeasuring,
     clear: clearMeasurement,
   }
 }

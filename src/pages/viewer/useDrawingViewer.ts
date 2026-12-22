@@ -11,6 +11,7 @@ import type { DrawingDetail } from '@/types/drawing'
 import type { Background } from '@/types/engine'
 import { useExport } from './useExport'
 import { useFullView } from './useFullView'
+import { useMarkup } from './useMarkup'
 import { useMeasure } from './useMeasure'
 import { useOpenDrawing } from './useOpenDrawing'
 import { usePanels } from './usePanels'
@@ -22,12 +23,15 @@ export function useDrawingViewer(drawing: DrawingDetail) {
   const updateSetting = useUpdateSetting()
   const { containerRef, state } = useOpenDrawing(drawing, settings.backgrounds)
   const measure = useMeasure(settings.lengthUnit)
+  const markup = useMarkup()
   const { progressText, runWork } = useWork()
   const exportActions = useExport(drawing, runWork)
   const textSearch = useTextSearch(runWork)
   const { layouts, activeId } = useEngineState(layoutState)
   const currentBackground = useEngineState(background)
   const isOpened = state.status === 'opened'
+  const prompt = measure.prompt ?? markup.prompt
+  const isCommandRunning = prompt !== null
   const { closeButtonRef, ...fullView } = useFullView()
   const { panelRef, ...panels } = usePanels(isOpened && !fullView.isOpen)
 
@@ -59,13 +63,16 @@ export function useDrawingViewer(drawing: DrawingDetail) {
   }
 
   useHotkey('KeyF', fitDrawing, { isEnabled: isOpened })
-  useHotkey('KeyP', exportActions.printDrawing, { withCtrl: true, isEnabled: isOpened && !measure.isMeasuring })
+  useHotkey('KeyP', exportActions.printDrawing, { withCtrl: true, isEnabled: isOpened && !isCommandRunning })
 
   return {
     containerRef,
     state,
     isOpened,
     measure,
+    markup,
+    prompt,
+    isCommandRunning,
     progressText,
     exportActions,
     textSearch,

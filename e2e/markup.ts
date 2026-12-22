@@ -1,0 +1,88 @@
+import { expect, type Page } from '@playwright/test'
+import { readFrame } from './screen.ts'
+
+type Spot = { x: number; y: number }
+type MarkupKind = '구름' | '화살표' | '문자' | '사각형' | '원' | '형광펜'
+
+export const getMarkupButton = (page: Page) => page.getByRole('button', { name: '마크업', exact: true })
+export const getMarkupMenu = (page: Page) => page.getByRole('dialog', { name: '마크업' })
+
+// 시험 도면의 테두리 안에서 폭과 높이를 1로 본 자리
+export async function getSpot(page: Page) {
+  const { left, top, right, bottom } = await readFrame(page)
+  return (x: number, y: number): Spot => ({ x: left + (right - left) * x, y: top + (bottom - top) * y })
+}
+
+export async function startMarkup(page: Page, kind: MarkupKind) {
+  await getMarkupButton(page).click()
+  await getMarkupMenu(page).getByRole('button', { name: kind, exact: true }).click()
+  await expect(getMarkupMenu(page)).toHaveCount(0)
+}
+
+export async function drawMarkup(page: Page, kind: MarkupKind, from: Spot, to: Spot) {
+  await startMarkup(page, kind)
+  await page.mouse.click(from.x, from.y)
+  await page.mouse.click(to.x, to.y)
+  await expect(getMarkupButton(page)).toBeEnabled()
+}
+
+// 누른 자리에 엔진이 띄운 입력 칸에 커서가 올 때까지. 그 전에 친 글자는 빠짐
+export async function startTyping(page: Page, { x, y }: Spot) {
+  await startMarkup(page, '문자')
+  await page.mouse.click(x, y)
+  await expect(page.locator('[contenteditable]')).toBeFocused()
+}
+
+export async function writeText(page: Page, spot: Spot, text: string) {
+  await startTyping(page, spot)
+  await page.keyboard.type(text)
+  await page.keyboard.press('Enter')
+  await expect(getMarkupButton(page)).toBeEnabled()
+}
+
+// 메뉴의 "마크업 표시" 옆에 적힌 수
+export async function readMarkupCount(page: Page) {
+  await getMarkupButton(page).click()
+  const row = getMarkupMenu(page).getByText(/^마크업 표시/)
+  const count = Number((await row.innerText()).replace(/\D/g, ''))
+  await page.keyboard.press('Escape')
+  await expect(getMarkupMenu(page)).toHaveCount(0)
+  return count
+}
+
+// 도면 영역에서 마크업의 주황에 가까운 점의 수. 시험 도면에는 이 색이 없음
+export async function countMarkupInk(page: Page) {
+  const png = await page.locator('canvas').first().screenshot()
+  return page.evaluate(async (base64) => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob())
+    const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+    context.drawImage(image, 0, 0)
+    const { data } = context.getImageData(0, 0, image.width, image.height)
+    let count = 0
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i] > 200 && data[i + 1] > 80 && data[i + 1] < 160 && data[i + 2] < 80) count += 1
+    }
+    return count
+  }, png.toString('base64'))
+}
+
+// 기기에 저장된 그 도면의 기록
+export function readStored(page: Page) {
+  return page.evaluate(async () => {
+    const hash = location.pathname.split('/').pop() ?? ''
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const request = indexedDB.open('cad-util')
+      request.onsuccess = () => resolve(request.result)
+    })
+    const get = (store: string) =>
+      new Promise<unknown>((resolve) => {
+        const request = db.transaction(store).objectStore(store).get(hash)
+        request.onsuccess = () => resolve(request.result)
+      })
+    const [annotation, content] = await Promise.all([get('annotations'), get('contents')])
+    db.close()
+    const digest = await crypto.subtle.digest('SHA-256', content as ArrayBuffer)
+    const contentHash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
+    return { hash, contentHash, annotation: annotation as { updatedAt: string; markups: unknown[] } | undefined }
+  })
+}

@@ -7,14 +7,14 @@ import { useSearchPanel } from './useSearchPanel'
 
 type Props = {
   textSearch: TextSearch
-  isMeasuring: boolean
+  isCommandRunning: boolean
   onClose: () => void
 }
 
-export function SearchPanel({ textSearch, isMeasuring, onClose }: Props) {
+export function SearchPanel({ textSearch, isCommandRunning, onClose }: Props) {
   const { panelRef, inputRef, totalCount, shownMatches, currentIndex, ...actions } = useSearchPanel({
     textSearch,
-    isMeasuring,
+    isCommandRunning,
     onClose,
   })
   const { text } = textSearch.query
