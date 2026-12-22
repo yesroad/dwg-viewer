@@ -152,14 +152,21 @@ function drawMeasurement(painter: Painter, { geometry }: AcApMeasurementRecord, 
 }
 
 // 엔진은 마크업과 측정을 도면과 따로 화면 위의 판에 그려, 도면을 찍은 그림에는 들어가지 않음. 지금 배치의 것을 같은 모양으로 덧그림
-export function drawMarks(context: CanvasRenderingContext2D, region: Region, scale: number, { unit }: MarkOptions) {
+export function drawMarks(
+  context: CanvasRenderingContext2D,
+  region: Region,
+  scale: number,
+  { unit, fitsRegion }: MarkOptions,
+) {
   const { curView } = AcApDocManager.instance
   const toImage = (point: Point) => {
     const { x, y } = curView.worldToScreen(point)
     return { x: (x - region.x) * scale, y: (y - region.y) * scale }
   }
-  // 범위가 화면보다 넓으면 그 범위를 화면에 맞춰 본 크기로 그림. 확대해 보던 중에 전체를 저장하면 선과 글이 확대한 배수만큼 작아지는 문제
-  const fit = Math.min(1, curView.width / region.width, curView.height / region.height)
+  // 범위가 화면보다 넓으면 그 범위를 화면에 맞춰 본 크기로 그림. 확대해 보던 중에 전체를 저장하면 선과 글이 확대한 배수만큼 작아지는 문제.
+  // 화면에서 작게 보이던 도곽은 그대로 두면 펜 굵기와 글 상자가 장보다 커지는 문제
+  const fitToView = Math.min(curView.width / region.width, curView.height / region.height)
+  const fit = fitsRegion ? fitToView : Math.min(1, fitToView)
   const painter = { context, toImage, scale: scale / fit, screenScale: getScreenScale() * fit }
   const measurements = listLayoutMeasurements(curView)
   const shown = readMeasurement()

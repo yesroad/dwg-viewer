@@ -17,6 +17,7 @@
 | 도면 폰트 | Noto Sans KR | 엔진이 도면 속 글자를 그릴 때 |
 | 저장 | IndexedDB(`idb`) | 파일 사본, 폴더, 썸네일, 마크업, 설정 |
 | ZIP | `fflate` | 도곽별 이미지 묶음과 백업 |
+| PDF 쪽 나누기 | `pdf-lib` | 도곽별 PDF에서 한 번 그린 도면을 장마다 한 쪽으로 |
 | PDF 보기 | PDF.js(`pdfjs-dist`) | PDF 열어 보기. 설정값을 켠 빌드에만 들어감 |
 | PWA | `vite-plugin-pwa` | 오프라인 캐시, 설치 정보 |
 | 테스트 | Vitest, Testing Library, jsdom, `fake-indexeddb`, Playwright | 순수 함수 단위 테스트, 화면 조각 테스트(jsdom이 브라우저를 대신함), 저장소 테스트(`fake-indexeddb`가 IndexedDB를 대신함), 도면을 여는 화면 흐름 테스트 |
@@ -50,10 +51,10 @@
 | `@mlightcad/geometry-engine` | 3.16.26 | MIT |
 | `@mlightcad/graphic-interface` | 3.16.26 | MIT |
 
-- 직접 import하는 것은 다섯(뷰어, `data-model`, `libredwg-converter`, `cad-pdf-core`, `three-renderer`). `pdf-renderer`는 `cad-pdf-core`가 따로 설치하도록 요구해 `package.json`에 넣음. 나머지는 함께 설치되는 것
+- 직접 import하는 것은 여섯(뷰어, `data-model`, `libredwg-converter`, `cad-pdf-core`, `pdf-renderer`, `three-renderer`). `pdf-renderer`는 `cad-pdf-core`가 따로 설치하도록 요구해 `package.json`에 넣었고, 도곽별 PDF의 쪽 크기에 단위 환산(`drawingUnitsToPdfPoints`)만 가져다 씀. 나머지는 함께 설치되는 것
 - PDF 플러그인(`@mlightcad/cad-pdf-plugin`)은 넣지 않음. 결과를 바로 내려받게 되어 있고 묶음이 큼
 - 마지막 셋은 `data-model`이 범위로 요구하므로 `pnpm-workspace.yaml`의 `overrides`로 고정
-- 엔진 부품은 한 묶음으로 올림. 올릴 때마다 확인하는 것: 한글 표시, PDF 숫자 자간, DXF 열기, 바탕색이 다른 DWG를 이어 열었을 때의 문자색(모형 다음에 배치, 배치를 오간 뒤에 모형. DXF로는 드러나지 않음), 확대했을 때의 점선과 중심선, 저장한 이미지에 든 뷰포트 속 내용, 8MB 도면에서 배치를 여러 번 오가거나 이어서 다른 도면을 열 때 시간이 늘지 않는지
+- 엔진 부품은 한 묶음으로 올림. 올릴 때마다 확인하는 것: 한글 표시, PDF 숫자 자간, DXF 열기, 바탕색이 다른 DWG를 이어 열었을 때의 문자색(모형 다음에 배치, 배치를 오간 뒤에 모형. DXF로는 드러나지 않음), 확대했을 때의 점선과 중심선, 저장한 이미지에 든 뷰포트 속 내용, 8MB 도면에서 배치를 여러 번 오가거나 이어서 다른 도면을 열 때 시간이 늘지 않는지, 도곽별 PDF의 쪽마다 그 장이 꼭 맞게 들어가는지(엔진이 PDF 둘레에 두는 2% 여백에 기댐)
 
 아래 조합으로 빌드와 실행이 됨. 새로 설치할 때의 기준.
 
@@ -77,6 +78,8 @@
 | `@phosphor-icons/react` | 2.1.10 | MIT |
 | `@tanstack/react-query` | 5.108.9 | MIT |
 | `idb` | 8.0.4 | ISC |
+| `fflate` | 0.8.4 | MIT |
+| `pdf-lib` | 1.17.1 | MIT |
 | Pretendard | 1.3.9 | OFL-1.1 |
 | Vitest | 5.1.2 | MIT |
 | `@testing-library/react` | 16.3.3 | MIT |
@@ -89,7 +92,7 @@
 
 - Node 26(`.nvmrc`), pnpm 11(`package.json`의 `packageManager`)
 - 정확히 고정하는 것은 엔진 부품뿐. 그 밖의 부품은 잠금 파일로 맞춤
-- 위 표에 버전이 없는 부품(`fflate`, `pdfjs-dist`)은 설치할 때의 최신을 쓰고, 설치한 버전을 이 표에 더함
+- 위 표에 버전이 없는 부품(`pdfjs-dist`)은 설치할 때의 최신을 쓰고, 설치한 버전을 이 표에 더함
 - TypeScript 7은 `baseUrl` 옵션이 없음. `@/` 별칭은 `paths`만 적음
 - Playwright는 브라우저를 따로 받지 않고 컴퓨터에 설치된 크롬으로 돌림
 - 서비스 워커를 켜는 코드가 찾는 `workbox-window`는 `vite-plugin-pwa`와 함께 설치되는 것. `package.json`에 넣지 않고 `pnpm-workspace.yaml`의 `publicHoistPattern`으로 맨 위에서 보이게 함
@@ -98,7 +101,7 @@
 ## 용량 기준
 
 - 첫 화면은 엔진 없이 뜸. 엔진은 도면을 열 때 따로 불러옴
-- PDF 부품과 백업 코드는 쓸 때만 불러옴
+- PDF 부품, `pdf-lib`, ZIP과 백업 코드는 쓸 때만 불러옴
 - 참고 값(같은 조합의 시험 빌드에서 잰 압축 크기): 첫 화면 스크립트 약 80KB, 겹쳐 뜨는 부품 여섯 종류를 더하면 약 166KB, 엔진 약 1.4MB. 실제 값은 작업 `setup`에서 다시 재서 `docs/plan/check-results.md`에 적음
 
 ## shadcn 설정

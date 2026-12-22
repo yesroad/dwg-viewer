@@ -3,6 +3,7 @@ import { AcDbBlockTableRecord, AcDbRasterImage, AcGePoint3d } from '@mlightcad/d
 import { IMAGE_LONG_SIDE } from '@/constants/limits'
 import type { Box, CaptureRange, Region } from '@/types/engine'
 import type { MarkOptions } from '@/types/export'
+import { mapInOrder } from '@/utils/inOrder'
 import { getActiveSpace } from './background'
 import { captureMarks, getCaptureRegion } from './capture'
 import { background } from './status'
@@ -44,26 +45,31 @@ async function createMarkImage(region: Region, marks: MarkOptions): Promise<AcDb
   return image
 }
 
-export async function exportPdf(range: CaptureRange, title: string, marks: MarkOptions | null): Promise<Blob> {
+// 범위를 PDF로. 마크업과 측정은 화면의 자리마다 그림 하나씩
+export async function renderPdf(
+  displayBox: Box,
+  title: string,
+  markRegions: Region[],
+  marks: MarkOptions | null,
+): Promise<Uint8Array> {
   const { acexPdfExportDatabase } = await import('@mlightcad/cad-pdf-core')
   await waitUntilDrawn()
   const { context } = AcApDocManager.instance
-  // 배치는 엔진이 배치의 용지 설정대로만 그려, 범위와 상관없이 한 장 전체
-  const region = getCaptureRegion(getActiveSpace() === 'model' ? range : 'drawing', marks !== null)
   const block = getActiveBlock()
-  const markImage = marks && (await createMarkImage(region, marks))
+  const markImages = marks ? await mapInOrder(markRegions, (region) => createMarkImage(region, marks)) : []
+  const layerName = getFreeLayerName()
 
   // 넣었다 빼는 그림이 화면에 그려지지 않게 도면의 변경을 화면에 알리지 않음
   context.suspend()
   try {
-    if (markImage) {
-      block.appendEntity(markImage)
+    for (const image of markImages) {
+      block.appendEntity(image)
       // 넣기 전에 정하면 엔진이 그 레이어를 도면에 만들어 레이어 목록에 남음
-      markImage.layer = getFreeLayerName()
+      image.layer = layerName
     }
-    const bytes = await acexPdfExportDatabase(context.doc.database, {
+    return await acexPdfExportDatabase(context.doc.database, {
       modelSpaceFit: 'display',
-      displayBox: toWorldBox(region),
+      displayBox,
       exportLayouts: false,
       // 글자를 PDF 문자로 넣으면 대체 폰트에서 숫자 자간이 벌어지는 문제
       textMode: 'vector',
@@ -71,10 +77,17 @@ export async function exportPdf(range: CaptureRange, title: string, marks: MarkO
       title,
       fontMapping: AcApSettingManager.instance.fontMapping,
     })
-    // 받은 배열의 타입이 공유 메모리까지 품고 있어 Blob이 받는 보통 배열로 복사
-    return new Blob([bytes.slice()], { type: 'application/pdf' })
   } finally {
-    markImage?.erase()
+    for (const image of markImages) image.erase()
     context.resume()
   }
+}
+
+export async function exportPdf(range: CaptureRange, title: string, marks: MarkOptions | null): Promise<Blob> {
+  await waitUntilDrawn()
+  // 배치는 엔진이 배치의 용지 설정대로만 그려, 범위와 상관없이 한 장 전체
+  const region = getCaptureRegion(getActiveSpace() === 'model' ? range : 'drawing', marks !== null)
+  const bytes = await renderPdf(toWorldBox(region), title, [region], marks)
+  // 받은 배열의 타입이 공유 메모리까지 품고 있어 Blob이 받는 보통 배열로 복사
+  return new Blob([bytes.slice()], { type: 'application/pdf' })
 }

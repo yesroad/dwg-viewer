@@ -28,3 +28,9 @@ export const SEARCH_RESULT_LIMIT = 500
 export const SEARCH_LEADING_LENGTH = 8
 // 찾은 문자로 이동할 때 맞추는 글자 높이. 글자가 읽히면서 방 하나가 함께 보이는 크기
 export const FOUND_LETTER_PX = 12
+
+// 도곽으로 보는 사각형의 긴 변과 짧은 변의 비율. A계열 1.41, 가로로 긴 도면 2:1까지
+export const SHEET_RATIO_MIN = 1.15
+export const SHEET_RATIO_MAX = 2.25
+// 가장 큰 도곽에 견준 긴 변의 비율. A0 도곽 옆의 A4 도곽은 남기고, 그보다 작은 사각형(범례, 표의 칸)은 뺌
+export const SHEET_MIN_SIZE_RATIO = 0.2

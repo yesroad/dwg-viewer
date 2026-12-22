@@ -27,6 +27,7 @@ import {
   PrinterIcon,
   RulerIcon,
   ShareNetworkIcon,
+  SquaresFourIcon,
   StackIcon,
   TextTIcon,
   WarningIcon,
@@ -184,6 +185,11 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
         name: '범위',
         text: '전체는 도면 전부, 현재 화면은 지금 보이는 곳이에요. 마크업을 넣으면 도면 밖에 적은 것까지 전체에 들어가요. 배치를 PDF로 저장하면 범위와 상관없이 용지 한 장이 그대로 나와요.',
       },
+      {
+        Icon: SquaresFourIcon,
+        name: '도곽별',
+        text: '모형에 여러 장을 그린 도면을 장마다 나눠요. 찾은 장 가운데 내보낼 장을 고르고, 번호는 위 줄부터 왼쪽에서 오른쪽 순서예요. PDF는 한 파일에 장마다 한 쪽, 이미지는 장마다 한 파일이고 여러 장이면 ZIP 하나로 저장해요. 공유하면 이미지를 여러 장 그대로 보내요. 닫힌 폴리선으로 그린 도곽만 찾아요.',
+      },
       { Icon: FileIcon, name: '원본 파일', text: '받은 DWG, DXF를 바꾸지 않고 그대로 저장해요.' },
       {
         Icon: ShareNetworkIcon,
@@ -227,13 +233,14 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
   },
   terms: {
     title: '용어',
-    summary: '레이어, 블록, Xref 등',
+    summary: '레이어, 블록, 도곽 등',
     Icon: BookOpenIcon,
     items: [
       { Icon: FileIcon, name: 'DWG, DXF', text: '캐드 도면 파일 형식이에요. 둘 다 열 수 있어요.' },
       { Icon: StackIcon, name: '레이어', text: '벽, 창호, 치수처럼 종류별로 나눈 층이에요.' },
       { Icon: CubeIcon, name: '블록', text: '여러 선을 하나로 묶어 반복해서 쓰는 부품이에요.' },
       { Icon: LayoutIcon, name: '모형, 배치', text: '실제 크기로 그리는 공간과 출력할 용지 화면이에요.' },
+      { Icon: FrameCornersIcon, name: '도곽', text: '도면 한 장을 둘러싼 테두리 틀이에요.' },
       { Icon: LinkIcon, name: 'Xref', text: '다른 도면 파일을 불러와 겹쳐 보이게 한 외부 참조예요.' },
       { Icon: CrosshairIcon, name: '객체 스냅', text: '끝점, 교차점 같은 정확한 점에 붙는 기능이에요.' },
     ],
@@ -244,6 +251,10 @@ export const HELP_TERMS: Record<HelpTermId, { name: string; text: string }> = {
   osnap: {
     name: '객체 스냅',
     text: '끝점, 교차점, 중간점에 붙는 기능이에요. 켜 두면 그 점 가까이를 눌러도 정확히 맞춰져요.',
+  },
+  sheet: {
+    name: '도곽',
+    text: '도면 한 장을 둘러싼 테두리 틀이에요. 도곽별을 고르면 모형에 여러 장을 그린 도면을 장마다 나눠 저장해요.',
   },
   xref: {
     name: 'Xref',

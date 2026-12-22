@@ -1,6 +1,6 @@
 import { AcApDocManager } from '@mlightcad/cad-simple-viewer'
 import { IMAGE_MARGIN_RATIO, THUMBNAIL_WIDTH } from '@/constants/limits'
-import type { CaptureRange, Region } from '@/types/engine'
+import type { Box, CaptureRange, Region } from '@/types/engine'
 import type { MarkOptions } from '@/types/export'
 import { addMargin, intersectRegions, unionRegions } from '@/utils/region'
 import { getMarksRegion } from './markBounds'
@@ -85,14 +85,19 @@ function getViewRegion(): Region {
   return { x: 0, y: 0, width, height }
 }
 
-function getDrawingRegion(): Region | undefined {
+// 도면 좌표의 범위가 화면에서 차지하는 자리
+export function toScreenRegion({ min, max }: Box): Region {
   const { curView } = AcApDocManager.instance
+  const from = curView.worldToScreen({ x: min.x, y: max.y })
+  const to = curView.worldToScreen({ x: max.x, y: min.y })
+  return { x: from.x, y: from.y, width: to.x - from.x, height: to.y - from.y }
+}
+
+function getDrawingRegion(): Region | undefined {
   const extents = getDrawingExtents()
   if (!extents) return undefined
 
-  const from = curView.worldToScreen({ x: extents.min.x, y: extents.max.y })
-  const to = curView.worldToScreen({ x: extents.max.x, y: extents.min.y })
-  const region = { x: from.x, y: from.y, width: to.x - from.x, height: to.y - from.y }
+  const region = toScreenRegion(extents)
   // 점 하나뿐인 도면은 배율을 정할 크기가 없음
   return Math.max(region.width, region.height) > 0 ? region : undefined
 }
@@ -124,6 +129,12 @@ function getVisibleDrawingRegion(hasMarks: boolean): Region {
 export async function captureImage(range: CaptureRange, longSide: number, marks: MarkOptions | null): Promise<Blob> {
   await waitUntilDrawn()
   return toPng(drawRegion(getCaptureRegion(range, marks !== null), longSide, LARGE_IMAGE_SETTINGS, marks))
+}
+
+// 도곽 한 장처럼 정해진 범위를 여백 없이
+export async function captureBox(box: Box, longSide: number, marks: MarkOptions | null): Promise<Blob> {
+  await waitUntilDrawn()
+  return toPng(drawRegion(toScreenRegion(box), longSide, LARGE_IMAGE_SETTINGS, marks))
 }
 
 // 바탕을 비우고 마크업과 측정만 그린 그림

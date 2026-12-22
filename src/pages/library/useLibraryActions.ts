@@ -5,7 +5,7 @@ import { useUpdateDrawing } from '@/queries/drawing/mutations'
 import { useReadOriginalFile } from '@/queries/drawing/queries'
 import { useUpdateFolder } from '@/queries/folder/mutations'
 import { canDownloadFile, downloadFile } from '@/services/files'
-import { canShareFile, shareFile } from '@/services/share'
+import { canShareFile, shareFiles } from '@/services/share'
 import type { StorageError } from '@/services/storageError'
 import type { Drawing } from '@/types/drawing'
 import type { Folder } from '@/types/folder'
@@ -17,7 +17,7 @@ export type LibraryActions = ReturnType<typeof useLibraryActions>
 const showError = (error: StorageError) => toast.add({ type: 'error', ...STORAGE_ERROR_MESSAGE[error.reason] })
 
 function share(file: File) {
-  shareFile(file).catch((error: unknown) => {
+  shareFiles([file]).catch((error: unknown) => {
     console.error(error)
     toast.add({ type: 'error', ...SHARE_FAILURE_MESSAGE })
   })

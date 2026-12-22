@@ -1,6 +1,7 @@
 export type DrawingLayout = {
   id: string
   name: string
+  isModel: boolean
 }
 
 export type LayoutState = { layouts: DrawingLayout[]; activeId: string }

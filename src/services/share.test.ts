@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { canShareFile, shareFile } from './share'
+import { canShareFile, shareFiles } from './share'
 
 const acceptAll = { canShare: () => true }
 const rejectWith = (name: string) => ({ share: () => Promise.reject(new DOMException('거절', name)) })
@@ -27,8 +27,8 @@ test('그 밖의 브라우저에서는 브라우저의 답을 따름', () => {
 test('공유 창을 그냥 닫으면 넘어가고, 막히면 실패로 알림', async () => {
   const file = new File([], '평면도.png')
   vi.stubGlobal('navigator', rejectWith('AbortError'))
-  await expect(shareFile(file)).resolves.toBeUndefined()
+  await expect(shareFiles([file])).resolves.toBeUndefined()
 
   vi.stubGlobal('navigator', rejectWith('NotAllowedError'))
-  await expect(shareFile(file)).rejects.toThrow('거절')
+  await expect(shareFiles([file])).rejects.toThrow('거절')
 })

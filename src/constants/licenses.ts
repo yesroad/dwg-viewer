@@ -11,6 +11,7 @@ export const LICENSES: readonly { name: string; license: string }[] = [
   { name: 'MLightCAD(도면 엔진)', license: 'MIT' },
   { name: 'pdf-lib, fontkit(PDF 만들기)', license: 'MIT' },
   { name: 'pako(압축)', license: 'MIT, Zlib' },
+  { name: 'fflate(ZIP 묶기)', license: 'MIT' },
   { name: 'three.js', license: 'MIT' },
   { name: 'LibreDWG(DWG 읽기)', license: 'GPL-3.0' },
   { name: 'Pretendard(화면 폰트)', license: 'OFL-1.1' },

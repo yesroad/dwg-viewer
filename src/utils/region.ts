@@ -15,6 +15,11 @@ export function intersectRegions(a: Region, b: Region): Region | undefined {
   return width > 0 && height > 0 ? { x, y, width, height } : undefined
 }
 
+// 두 범위가 닿거나 겹치는지. 수평선처럼 두께가 0인 범위도 셈
+export function touchesRegion(a: Region, b: Region): boolean {
+  return a.x <= b.x + b.width && b.x <= a.x + a.width && a.y <= b.y + b.height && b.y <= a.y + a.height
+}
+
 // 점들을 모두 감싸는 범위. 점이 없으면 undefined
 export function getPointsRegion(points: Point[]): Region | undefined {
   if (points.length === 0) return undefined

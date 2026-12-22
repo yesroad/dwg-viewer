@@ -10,9 +10,11 @@ type Props = {
   onSave: () => void
   // 이 기기에서 공유할 수 없는 파일이면 뺌
   onShare?: () => void
+  // 도곽별에서 고른 장이 없을 때
+  isDisabled?: boolean
 }
 
-export function ExportRow({ Icon, label, description, onSave, onShare }: Props) {
+export function ExportRow({ Icon, label, description, onSave, onShare, isDisabled }: Props) {
   return (
     <ListRow
       isStatic
@@ -22,11 +24,17 @@ export function ExportRow({ Icon, label, description, onSave, onShare }: Props) 
       trailing={
         <span className="flex shrink-0 gap-1">
           {onShare && (
-            <Button variant="secondary" size="icon" aria-label={`${label} 공유`} onClick={onShare}>
+            <Button
+              variant="secondary"
+              size="icon"
+              aria-label={`${label} 공유`}
+              disabled={isDisabled}
+              onClick={onShare}
+            >
               <ShareNetworkIcon />
             </Button>
           )}
-          <Button variant="secondary" size="sm" aria-label={`${label} 저장`} onClick={onSave}>
+          <Button variant="secondary" size="sm" aria-label={`${label} 저장`} disabled={isDisabled} onClick={onSave}>
             저장
           </Button>
         </span>

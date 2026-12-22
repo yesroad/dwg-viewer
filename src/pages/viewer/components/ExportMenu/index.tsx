@@ -1,16 +1,18 @@
-import { useId, useState, type ReactElement } from 'react'
+import { useId, type ReactElement } from 'react'
 import { FileIcon, FilePdfIcon, ImageIcon, PrinterIcon } from '@phosphor-icons/react'
 import { IconBox } from '@/components/common/IconBox'
 import { ListRow } from '@/components/common/ListRow'
 import { RowCaret } from '@/components/common/RowCaret'
 import { Segments } from '@/components/common/Segments'
 import { Sheet } from '@/components/common/Sheet'
+import { TermTip } from '@/components/common/TermTip'
 import type { ExportActions } from '@/pages/viewer/useExport'
 import type { Drawing } from '@/types/drawing'
-import type { CaptureRange } from '@/types/engine'
 import { formatFileSize } from '@/utils/format'
 import { Checkbox } from '../Checkbox'
+import { SheetList } from '../SheetList'
 import { ExportRow } from './components/ExportRow'
+import { useExportMenu, type ExportRange } from './useExportMenu'
 
 type Props = {
   trigger: ReactElement
@@ -18,41 +20,48 @@ type Props = {
   actions: ExportActions
 }
 
-const RANGES: { id: CaptureRange; label: string }[] = [
+const RANGES: { id: ExportRange; label: string }[] = [
   { id: 'drawing', label: '전체' },
   { id: 'view', label: '현재 화면' },
+  { id: 'sheets', label: '도곽별' },
 ]
 
 export function ExportMenu({ trigger, drawing, actions }: Props) {
   const marksId = useId()
-  const [isOpen, setIsOpen] = useState(false)
-  const [range, setRange] = useState<CaptureRange>('drawing')
+  const menu = useExportMenu(actions)
 
-  const { saveImage, shareImage, savePdf, sharePdf, saveOriginal, shareOriginal, printDrawing, markChoice } = actions
-
-  const closeAnd = (action: () => unknown) => () => {
-    setIsOpen(false)
-    action()
-  }
+  const { saveOriginal, shareOriginal, printDrawing, markChoice } = actions
+  const { isSheets, closeAnd } = menu
+  const ranges = actions.sheets ? RANGES : RANGES.filter(({ id }) => id !== 'sheets')
 
   return (
-    <Sheet title="내보내기" trigger={trigger} isOpen={isOpen} onOpenChange={setIsOpen}>
-      <div className="px-gutter pt-1 pb-2 dense:pt-2">
-        <Segments label="범위" segments={RANGES} value={range} onChange={setRange} className="flex *:flex-1" />
+    <Sheet title="내보내기" trigger={trigger} isOpen={menu.isOpen} onOpenChange={menu.changeOpen}>
+      <div className="flex items-center gap-1 px-gutter pt-1 pb-2 dense:pt-2">
+        <Segments
+          label="범위"
+          segments={ranges}
+          value={menu.currentRange}
+          onChange={menu.changeRange}
+          className="flex min-w-0 flex-1 *:flex-1"
+        />
+        {actions.sheets && <TermTip termId="sheet" />}
       </div>
+      {isSheets && <SheetList sheets={menu.sheets} selected={menu.selected} onChange={menu.setSelected} />}
       <ExportRow
         Icon={ImageIcon}
         label="이미지"
-        description="보는 배경 그대로"
-        onSave={closeAnd(() => saveImage(range))}
-        onShare={shareImage && closeAnd(() => shareImage(range))}
+        description={isSheets ? '장마다 한 파일' : '보는 배경 그대로'}
+        isDisabled={menu.isEmpty}
+        onSave={menu.image.save}
+        onShare={menu.image.share}
       />
       <ExportRow
         Icon={FilePdfIcon}
         label="PDF"
-        description="확대해도 선명함"
-        onSave={closeAnd(() => savePdf(range))}
-        onShare={sharePdf && closeAnd(() => sharePdf(range))}
+        description={isSheets ? '한 파일에 장마다 한 쪽' : '확대해도 선명함'}
+        isDisabled={menu.isEmpty}
+        onSave={menu.pdf.save}
+        onShare={menu.pdf.share}
       />
       <ExportRow
         Icon={FileIcon}

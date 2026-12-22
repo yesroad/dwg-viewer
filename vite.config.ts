@@ -49,7 +49,10 @@ function addExtraLicenses(): Plugin {
           async ([name, path]) => `## ${name}\n\n${await readFile(path, 'utf8')}`,
         )
         const texts = await Promise.all([...PDF_RENDERER_INSIDE.map(readPackageLicense), ...fonts])
-        file.source = [file.source, ...texts].join('\n\n')
+        const source = String(file.source)
+        // 앱이 따로 넣은 부품(pdf-lib)은 Vite가 이미 적음
+        const added = texts.filter((text) => !source.includes(text.slice(0, text.indexOf('\n')) || text))
+        file.source = [source, ...added].join('\n\n')
       },
     },
   }

@@ -6,7 +6,7 @@ import {
   type AcApMeasurementRecord,
 } from '@mlightcad/cad-simple-viewer'
 import type { Point, Region } from '@/types/engine'
-import { getPointsRegion } from '@/utils/region'
+import { getPointsRegion, unionRegions } from '@/utils/region'
 import { BADGE_FONT_SIZE, getBadgeSize } from './badge'
 
 type ToScreen = (point: Point) => Point
@@ -51,15 +51,21 @@ function getMeasurementPoints({ geometry }: AcApMeasurementRecord): Point[] {
   return []
 }
 
-// 지금 배치의 마크업과 측정이 화면에서 차지하는 범위. growth는 글 상자를 화면보다 크게 그리는 배수
-export function getMarksRegion(growth: number): Region | undefined {
+// 지금 배치의 마크업과 측정이 하나씩 화면에서 차지하는 범위. growth는 글 상자를 화면보다 크게 그리는 배수
+export function getMarkRegions(growth: number): Region[] {
   const { curView } = AcApDocManager.instance
   const toScreen: ToScreen = (point) => curView.worldToScreen(point)
   const markups = getMarkupStore()
     .list()
     .filter(({ layoutId }) => layoutId === curView.activeLayoutBtrId)
-  return getPointsRegion([
-    ...markups.flatMap((record) => getMarkupPoints(record, toScreen, growth)),
-    ...listLayoutMeasurements(curView).flatMap(getMeasurementPoints).map(toScreen),
-  ])
+  return [
+    ...markups.map((record) => getMarkupPoints(record, toScreen, growth)),
+    ...listLayoutMeasurements(curView).map((record) => getMeasurementPoints(record).map(toScreen)),
+  ].flatMap((points) => getPointsRegion(points) ?? [])
+}
+
+// 모두 감싸는 범위
+export function getMarksRegion(growth: number): Region | undefined {
+  const regions = getMarkRegions(growth)
+  return regions.length > 0 ? regions.reduce(unionRegions) : undefined
 }

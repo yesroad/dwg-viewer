@@ -108,6 +108,7 @@ test('설정에는 라이선스 목록이 있고, 빌드에는 앱에 든 부품
     '## three',
     '## pdf-lib',
     '## pako',
+    '## fflate',
     '## Pretendard',
     '## Noto Sans KR',
   ]

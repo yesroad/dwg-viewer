@@ -163,6 +163,16 @@ test.describe('어떤 파일이든 공유되는 휴대폰', () => {
     await expect(page.getByText(/저장했어요$/)).toHaveCount(0)
   })
 
+  test('도곽별 이미지는 고른 장을 이미지 여러 장 그대로 공유 창에 넘긴다', async ({ page }) => {
+    await openFixture(page, 'sheets.dxf')
+    await openExportMenu(page)
+    await page.getByRole('button', { name: '도곽별', exact: true }).tap()
+    await page.getByRole('button', { name: '이미지 공유' }).tap()
+    await expect
+      .poll(async () => (await getShared(page)).map(({ name }) => name))
+      .toEqual(['sheets-1.png', 'sheets-2.png', 'sheets-3.png'])
+  })
+
   test('공유 창을 열지 못하면 저장해서 보내라고 알린다', async ({ page }) => {
     await page.addInitScript(() => {
       navigator.share = () => Promise.reject(new DOMException('Permission denied', 'NotAllowedError'))

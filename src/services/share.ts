@@ -9,9 +9,9 @@ export function canShareFile(name: string): boolean {
 }
 
 // 공유 창을 그냥 닫은 것은 실패에서 제외
-export async function shareFile(file: File): Promise<void> {
+export async function shareFiles(files: File[]): Promise<void> {
   try {
-    await navigator.share({ files: [file] })
+    await navigator.share({ files })
   } catch (error) {
     const isClosed = error instanceof DOMException && error.name === 'AbortError'
     if (!isClosed) throw error

@@ -9,10 +9,10 @@ function readLayouts(): DrawingLayout[] {
   const modelId = database.tables.blockTable.modelSpace.objectId
   return [...database.objects.layout.newIterator()]
     .toSorted((a, b) => a.tabOrder - b.tabOrder)
-    .map((layout) => ({
-      id: layout.blockTableRecordId,
-      name: layout.blockTableRecordId === modelId ? '모형' : layout.layoutName,
-    }))
+    .map((layout) => {
+      const isModel = layout.blockTableRecordId === modelId
+      return { id: layout.blockTableRecordId, name: isModel ? '모형' : layout.layoutName, isModel }
+    })
 }
 
 export async function switchLayout(id: string): Promise<void> {

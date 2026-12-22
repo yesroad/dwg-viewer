@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { addMargin, getPointsRegion, intersectRegions, unionRegions } from './region'
+import { addMargin, getPointsRegion, intersectRegions, touchesRegion, unionRegions } from './region'
 
 const screen = { x: 0, y: 0, width: 400, height: 700 }
 
@@ -53,4 +53,10 @@ test('도면 밖에 적은 마크업까지 합친 범위는 둘을 모두 감쌈
     width: 300,
     height: 180,
   })
+})
+
+test('수평으로 잰 거리처럼 두께가 0인 범위도 장에 닿은 것으로 봄', () => {
+  const sheet = { x: 0, y: 0, width: 100, height: 70 }
+  expect(touchesRegion(sheet, { x: 10, y: 30, width: 50, height: 0 })).toBe(true)
+  expect(touchesRegion(sheet, { x: 110, y: 30, width: 50, height: 0 })).toBe(false)
 })
