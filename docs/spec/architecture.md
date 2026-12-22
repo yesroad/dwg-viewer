@@ -28,7 +28,7 @@ src/
     settings/      설정과 백업
       index.tsx(SettingsPage)
       components/{SettingsContent(저장된 자료를 읽어 구역을 놓음),StorageSection,BackupRows(백업 내보내기와 가져오기),ImportBackupDialog(가져오기 전의 미리보기),ClearLibraryDialog(전체 삭제 확인),UnitSection,ShortcutSection,
-                  AppSection,InstallRow(홈 화면에 추가),LicenseRow,LinkRow(새 탭으로 여는 행),SectionTitle}/
+                  AppSection,InstallRow(홈 화면에 추가, 앱 설치),LicenseRow,LinkRow(새 탭으로 여는 행),SectionTitle}/
     not-found/     없는 주소의 안내
   components/      여러 페이지가 쓰는 것만
     ui/            shadcn으로 추가한 겹침 부품과 버튼. 모양만 시안에 맞게 고침
@@ -50,16 +50,16 @@ src/
     export/          zip.ts(여러 파일을 ZIP 하나로. Blob을 돌려줌)  sheetPdf.ts(한 번에 그린 PDF를 도곽마다 한 쪽으로)
     backup/          exportBackup.ts  importBackup.ts(검사, 미리보기, 넣기)  zipEntries.ts(ZIP의 목차로 파일마다의 자리 찾기)  backupError.ts. 쓸 때만 불러옴
     files.ts  share.ts  sharedFiles.ts(공유로 받은 파일 꺼내기)  print.ts  storageError.ts  storageSpace.ts(저장 유지 요청, 더 저장할 수 있는 크기)
-    appUpdate.ts(서비스 워커 켜기, 새 버전 알림)  appInstall.ts(홈 화면에 추가)
+    appUpdate.ts(서비스 워커 켜기, 새 버전 알림)  appInstall.ts(홈 화면에 추가)  device.ts(아이폰, 안드로이드, PC 구분)
   queries/         저장된 자료의 읽기와 쓰기. {drawing,folder,setting,annotation}/{queries,mutations}.ts  library/mutations.ts(전체 삭제)  backup/mutations.ts  storageSpace/queries.ts  queryClient.ts
   hooks/           두 곳 이상에서 쓰는 훅: useEngineState.ts  useMediaQuery.ts  useHotkey.ts  useGoBack.ts(뒤로 버튼)
   utils/           React 없는 순수 함수. 테스트는 바로 옆에
     searchText.ts(공백과 서식 코드를 지우고 맞춰 보기)  textView.ts(찾은 문자를 보여 줄 범위)  touchDrag.ts(손가락과 휠로 옮기고 확대한 만큼)  pageView.ts(PDF 쪽의 자리와 배율)  textLines.ts(PDF의 글자 조각을 줄로 묶기)  sheetFrame.ts  whiteBackground.ts  region.ts(여백 더하기, 겹치는 범위)  fileName.ts(경로에서 이름만, 저장할 이름)  measure.ts(거리와 면적)  unit.ts(단위 환산)
     folderTree.ts(경로, 안의 개수, 옮길 수 있는 위치, 이름 검사)  contentHash.ts(도면의 ID가 되는 내용 해시)
-    drawingFile.ts(확장자와 머리글로 도면 판별)  searchName.ts(이름 검색)  format.ts(크기와 날짜 표시)  addResult.ts(여러 파일을 넣은 결과 문구)  dwgFormat.ts(형식 이름과 설명)  replacedFonts.ts(대체된 폰트 고르기)
+    drawingFile.ts(확장자와 머리글로 도면 판별)  searchName.ts(이름 검색)  format.ts(크기와 날짜 표시)  addResult.ts(여러 파일을 넣은 결과 문구)  dwgFormat.ts(형식 이름과 설명)  replacedFonts.ts(대체된 폰트 고르기)  helpItems.ts(지금 쓰는 기기에 해당하는 도움말만 고르기)
     backupFormat.ts(백업 형식 검사, 가져올 때 합치는 계획 세우기)  backupText.ts(미리보기 문구)
-  constants/       routes.ts  fileFormat.ts(여는 파일의 형식. PDF 열어 보기를 켰는지)  media.ts(배치가 바뀌는 폭)  background.ts(배경 이름)  measure.ts(측정 안내 문구)  markup.ts(마크업 이름과 안내 문구)  unit.ts  storage.ts  query.ts  limits.ts  fileOutput.ts(저장과 공유의 알림 문구)  help.ts(도움말 주제와 낱말 설명 문구)  dwgFormat.ts(형식과 AutoCAD 연도 표)  objectLabel.ts(객체 종류의 이름)  app.ts(소스 코드 주소)  licenses.ts(앱에 든 부품의 라이선스)  backup.ts(백업의 오류 문구)
-  types/           drawing.ts  folder.ts  setting.ts  storage.ts  engine.ts  pdf.ts  measure.ts  markup.ts  annotation.ts  command.ts(점을 받는 동안의 안내)  export.ts(내보낼 때의 선택)  backup.ts(백업 파일의 모양과 미리보기)  help.ts  env.d.ts(빌드할 때 넣는 값의 타입)
+  constants/       routes.ts  fileFormat.ts(여는 파일의 형식. PDF 열어 보기를 켰는지)  media.ts(배치가 바뀌는 폭, 손가락으로 쓰는 화면)  shortcut.ts(Ctrl 자리에 적을 글쇠 이름)  background.ts(배경 이름)  measure.ts(측정 안내 문구)  markup.ts(마크업 이름과 안내 문구)  unit.ts  storage.ts  query.ts  limits.ts  fileOutput.ts(저장과 공유의 알림 문구)  help.ts(도움말 주제와 낱말 설명 문구)  dwgFormat.ts(형식과 AutoCAD 연도 표)  objectLabel.ts(객체 종류의 이름)  app.ts(소스 코드 주소)  licenses.ts(앱에 든 부품의 라이선스)  backup.ts(백업의 오류 문구)
+  types/           drawing.ts  folder.ts  setting.ts  storage.ts  engine.ts  pdf.ts  measure.ts  markup.ts  annotation.ts  command.ts(점을 받는 동안의 안내)  export.ts(내보낼 때의 선택)  backup.ts(백업 파일의 모양과 미리보기)  help.ts  device.ts  env.d.ts(빌드할 때 넣는 값의 타입)
   providers/       queryProvider.tsx
   test/            setup.ts  screenWidth.ts(테스트에서 화면 폭 바꾸기)  storage.ts(메모리에서 도는 저장소와 시험 자료)  fixtures/(직접 만든 작은 DXF)
 public/

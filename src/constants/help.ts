@@ -8,6 +8,7 @@ import {
   CornersOutIcon,
   CrosshairIcon,
   CubeIcon,
+  DesktopIcon,
   DeviceMobileIcon,
   ExportIcon,
   EyeIcon,
@@ -37,8 +38,10 @@ import {
   WifiSlashIcon,
   type Icon,
 } from '@phosphor-icons/react'
+import type { Device } from '@/types/device'
 import type { HelpTermId, HelpTopicId } from '@/types/help'
 import { OPENABLE_FORMATS_TEXT } from './fileFormat'
+import { CTRL_KEY } from './shortcut'
 
 export type HelpItem = {
   Icon: Icon
@@ -46,11 +49,16 @@ export type HelpItem = {
   text: string
   // 마우스로 쓰는 화면에서 다르게 설명할 때
   pcText?: string
-  // 마우스로 쓰는 화면에서는 쓸 일이 없어 숨길 때
-  isTouchOnly?: boolean
+  // 몇몇 기기에만 해당할 때
+  devices?: Device[]
+  // 설치한 앱에만(true), 또는 브라우저에만(false) 해당할 때
+  isInstalled?: boolean
 }
 
 type HelpTopic = { title: string; summary: string; Icon: Icon; items: HelpItem[] }
+
+const BROWSER_STORAGE_TEXT =
+  '도면의 사본과 마크업은 이 기기의 브라우저에만 보관해요. 브라우저 데이터를 지우면 함께 지워져요.'
 
 // 적힌 순서가 곧 주제 목록의 순서
 export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
@@ -68,8 +76,22 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
       {
         Icon: ShareNetworkIcon,
         name: '공유로 받기',
-        text: '안드로이드는 홈 화면에 추가하면 다른 앱의 공유 메뉴에서 바로 열 수 있어요. 아이폰은 파일 앱에 저장한 뒤 파일 열기로 열어요.',
-        isTouchOnly: true,
+        text: '홈 화면에 추가하면 다른 앱의 공유 메뉴에서 바로 열 수 있어요.',
+        devices: ['android'],
+        isInstalled: false,
+      },
+      {
+        Icon: ShareNetworkIcon,
+        name: '공유로 받기',
+        text: '다른 앱의 공유 메뉴에서 이 앱을 고르면 바로 열려요.',
+        devices: ['android'],
+        isInstalled: true,
+      },
+      {
+        Icon: ShareNetworkIcon,
+        name: '다른 앱에서 받은 도면',
+        text: '파일 앱에 저장한 뒤 파일 열기로 열어요.',
+        devices: ['ios'],
       },
       {
         Icon: HardDrivesIcon,
@@ -81,10 +103,20 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
         name: '폴더',
         text: '현장별로 폴더를 만들어 정리해요. 폴더 안에서 연 도면은 그 폴더에 들어가요.',
       },
+      { Icon: WifiSlashIcon, name: '오프라인', text: '한 번 연 뒤에는 인터넷이 없어도 써요.' },
       {
-        Icon: WifiSlashIcon,
-        name: '오프라인',
-        text: '한 번 연 뒤에는 인터넷이 없어도 써요. 설정에서 홈 화면에 추가하면 앱처럼 열려요.',
+        Icon: DeviceMobileIcon,
+        name: '홈 화면에 추가',
+        text: '설정에서 추가하면 앱처럼 열려요.',
+        devices: ['ios', 'android'],
+        isInstalled: false,
+      },
+      {
+        Icon: DesktopIcon,
+        name: '앱 설치',
+        text: '설정에서 설치하면 앱처럼 열려요.',
+        devices: ['pc'],
+        isInstalled: false,
       },
     ],
   },
@@ -118,7 +150,7 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
         Icon: MagnifyingGlassIcon,
         name: '문자 검색',
         text: '도면 안의 글자를 찾아 그 자리로 옮겨 가요.',
-        pcText: '도면 안의 글자를 찾아 옮겨 가요. 단축키는 Ctrl+F예요.',
+        pcText: `도면 안의 글자를 찾아 옮겨 가요. 단축키는 ${CTRL_KEY}+F예요.`,
       },
       { Icon: CircleHalfIcon, name: '배경', text: '검정, 흰색, 흑백. 햇빛 아래에서는 흑백이 읽기 쉬워요.' },
     ],
@@ -156,7 +188,7 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
         Icon: MagnifyingGlassIcon,
         name: '문자 검색',
         text: '모든 쪽에서 글자를 찾아 그 자리로 옮겨 가요. 그림이나 선으로 된 글자는 찾지 못해요.',
-        pcText: '모든 쪽에서 글자를 찾아 옮겨 가요. 단축키는 Ctrl+F예요. 그림이나 선으로 된 글자는 찾지 못해요.',
+        pcText: `모든 쪽에서 글자를 찾아 옮겨 가요. 단축키는 ${CTRL_KEY}+F예요. 그림이나 선으로 된 글자는 찾지 못해요.`,
       },
       {
         Icon: LockIcon,
@@ -237,10 +269,18 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
         text: '모형에 여러 장을 그린 도면을 장마다 나눠요. 찾은 장 가운데 내보낼 장을 고르고, 번호는 위 줄부터 왼쪽에서 오른쪽 순서예요. PDF는 한 파일에 장마다 한 쪽, 이미지는 장마다 한 파일이고 여러 장이면 ZIP 하나로 저장해요. 공유하면 이미지를 여러 장 그대로 보내요. 닫힌 폴리선으로 그린 도곽만 찾아요.',
       },
       { Icon: FileIcon, name: '원본 파일', text: '받은 DWG, DXF를 바꾸지 않고 그대로 저장해요.' },
+      { Icon: ShareNetworkIcon, name: '공유', text: '다른 앱으로 바로 보내요.', devices: ['ios'] },
+      {
+        Icon: ShareNetworkIcon,
+        name: '공유',
+        text: '이미지와 PDF를 다른 앱으로 바로 보내요. 원본 파일은 저장한 뒤 보내 주세요.',
+        devices: ['android'],
+      },
       {
         Icon: ShareNetworkIcon,
         name: '공유',
         text: '다른 앱으로 바로 보내요. 공유 버튼이 없으면 저장한 뒤 보내 주세요.',
+        devices: ['pc'],
       },
       {
         Icon: PrinterIcon,
@@ -260,10 +300,14 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
     Icon: InfoIcon,
     items: [
       { Icon: FileIcon, name: '원본 파일', text: '도면을 열거나 내보내도 원본 파일은 바뀌지 않아요.' },
+      { Icon: HardDrivesIcon, name: '저장', text: BROWSER_STORAGE_TEXT, devices: ['android', 'pc'] },
+      { Icon: HardDrivesIcon, name: '저장', text: BROWSER_STORAGE_TEXT, devices: ['ios'], isInstalled: false },
       {
         Icon: HardDrivesIcon,
         name: '저장',
-        text: '도면의 사본과 마크업은 이 기기의 브라우저에만 보관해요. 브라우저 데이터를 지우면 함께 지워져요.',
+        text: '도면의 사본과 마크업은 이 앱에만 보관해요. 홈 화면에서 앱을 지우면 함께 지워져요.',
+        devices: ['ios'],
+        isInstalled: true,
       },
       {
         Icon: ArchiveIcon,
@@ -272,8 +316,10 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
       },
       {
         Icon: DeviceMobileIcon,
-        name: '아이폰',
+        name: '홈 화면에 추가',
         text: '사파리에 저장한 도면은 오래 쓰지 않으면 지워질 수 있어요. 홈 화면에 추가해서 쓰면 남아 있어요.',
+        devices: ['ios'],
+        isInstalled: false,
       },
       {
         Icon: WarningIcon,

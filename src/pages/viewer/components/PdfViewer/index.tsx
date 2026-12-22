@@ -2,6 +2,7 @@ import { ArrowsOutSimpleIcon, CornersOutIcon, MagnifyingGlassIcon } from '@phosp
 import { cn } from 'cn'
 import { HelpButton } from '@/components/common/HelpButton'
 import { Button } from '@/components/ui/button'
+import { CTRL_KEY } from '@/constants/shortcut'
 import { useEngineState } from '@/hooks/useEngineState'
 import type { PdfPages } from '@/pdf/pages'
 import type { DrawingDetail } from '@/types/drawing'
@@ -65,7 +66,7 @@ export function PdfViewer({ drawing }: Props) {
         <ToolbarButton
           Icon={MagnifyingGlassIcon}
           label="문자 검색"
-          shortcut="Ctrl+F"
+          shortcut={`${CTRL_KEY}+F`}
           {...panels.getButtonProps('search')}
         />
         <HelpButton topicId="pdf" />

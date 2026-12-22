@@ -77,21 +77,21 @@ test('전체 삭제는 한 번 더 묻고, 도면과 폴더만 지우고 설정�
   await expect(page).toHaveURL('/')
 })
 
-test('홈 화면에 추가는 브라우저가 준 설치 창을 열고, 없으면 추가하는 순서를 알린다', async ({ page }) => {
+test('앱 설치는 브라우저가 준 설치 창을 열고, 없으면 설치하는 순서를 알린다', async ({ page }) => {
   await page.goto('/settings')
   await page.evaluate(() => {
     const event = new Event('beforeinstallprompt', { cancelable: true })
     const prompted = { prompt: () => document.body.setAttribute('data-install-prompt', 'opened') }
     window.dispatchEvent(Object.assign(event, prompted))
   })
-  const installRow = getSettings(page).getByRole('button', { name: /^홈 화면에 추가/ })
-  const guide = page.getByRole('dialog', { name: '홈 화면에 추가' })
+  const installRow = getSettings(page).getByRole('button', { name: /^앱 설치/ })
+  const guide = page.getByRole('dialog', { name: '앱 설치' })
   await installRow.click()
   await expect(page.locator('body')).toHaveAttribute('data-install-prompt', 'opened')
   await expect(guide).toHaveCount(0)
 
   await installRow.click()
-  await expect(guide.getByRole('listitem').first()).toHaveText('브라우저의 메뉴를 여세요.')
+  await expect(guide.getByRole('listitem').first()).toHaveText('크롬이나 엣지로 여세요.')
 })
 
 test('설정에는 라이선스 목록이 있고, 빌드에는 앱에 든 부품과 그 안에 묶인 부품, 폰트의 전문이 함께 실린다', async ({

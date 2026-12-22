@@ -100,7 +100,7 @@ export function LibraryPage() {
           <PlusIcon />
           {page.isAdding ? '추가하는 중이에요' : '파일 열기'}
         </Button>
-        <p className="text-center text-2xs text-muted-foreground max-lg:hidden">
+        <p className="text-center text-2xs text-muted-foreground pointer-coarse:hidden">
           파일을 끌어다 놓아도 돼요. 기기 안에서만 처리해요.
         </p>
       </div>

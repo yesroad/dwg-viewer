@@ -17,11 +17,8 @@ type Props = {
 
 const TOPIC_IDS = (Object.keys(HELP_TOPICS) as HelpTopicId[]).filter((id) => IS_PDF_VIEW_ON || id !== 'pdf')
 
-export function Help({ trigger, topicId: firstTopicId }: Props) {
-  const { contentRef, isOpen, topicId, handleOpenChange, showTopic } = useHelp(firstTopicId)
-
-  const topic = topicId && HELP_TOPICS[topicId]
-  const title = topic ? topic.title : '도움말'
+export function Help({ trigger, topicId }: Props) {
+  const { contentRef, isOpen, title, items, handleOpenChange, showTopic } = useHelp(topicId)
 
   return (
     <Sheet title={title} trigger={trigger} wideAs="window" isOpen={isOpen} onOpenChange={handleOpenChange}>
@@ -32,8 +29,8 @@ export function Help({ trigger, topicId: firstTopicId }: Props) {
         className="min-h-0 flex-1 overflow-y-auto outline-none dense:py-1"
       >
         <ul>
-          {topic
-            ? topic.items.map((item) => <HelpRow key={item.name} item={item} />)
+          {items
+            ? items.map(({ Icon, name, text }) => <HelpRow key={name} Icon={Icon} name={name} text={text} />)
             : TOPIC_IDS.map((id) => (
                 <li key={id}>
                   <ListRow
@@ -47,7 +44,7 @@ export function Help({ trigger, topicId: firstTopicId }: Props) {
               ))}
         </ul>
       </section>
-      {topic && (
+      {items && (
         <div className="shrink-0 border-t">
           <ListRow
             label="전체 도움말"

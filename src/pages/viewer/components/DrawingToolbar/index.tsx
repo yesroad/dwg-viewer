@@ -13,6 +13,7 @@ import {
 } from '@phosphor-icons/react'
 import { HelpButton } from '@/components/common/HelpButton'
 import { Button } from '@/components/ui/button'
+import { CTRL_KEY } from '@/constants/shortcut'
 import { fitDrawing } from '@/engine/view'
 import type { ExportActions } from '@/pages/viewer/useExport'
 import type { Markup } from '@/pages/viewer/useMarkup'
@@ -68,7 +69,7 @@ export function DrawingToolbar({
       <ToolbarButton
         Icon={MagnifyingGlassIcon}
         label="문자 검색"
-        shortcut="Ctrl+F"
+        shortcut={`${CTRL_KEY}+F`}
         {...getPanelButtonProps('search')}
       />
       <ToolbarButton
@@ -91,7 +92,7 @@ export function DrawingToolbar({
       <ToolbarButton
         Icon={PrinterIcon}
         label="인쇄"
-        shortcut="Ctrl+P"
+        shortcut={`${CTRL_KEY}+P`}
         isCompact
         disabled={isCommandRunning}
         onClick={exportActions.printDrawing}

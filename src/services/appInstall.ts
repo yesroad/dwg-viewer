@@ -29,8 +29,3 @@ export function openInstallPrompt(): boolean {
 export function isInstalledApp(): boolean {
   return !matchMedia('(display-mode: browser)').matches
 }
-
-// 아이폰과 아이패드는 사파리의 공유 메뉴로만 추가. standalone은 맥의 사파리에도 있을 수 있어 손가락으로 쓰는 기기인지 함께 확인
-export function isAddedByShareMenu(): boolean {
-  return 'standalone' in navigator && navigator.maxTouchPoints > 0
-}

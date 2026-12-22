@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router'
 import { ListRow } from '@/components/common/ListRow'
 import { RowCaret } from '@/components/common/RowCaret'
 import { ROUTES } from '@/constants/routes'
+import { isInstalledApp } from '@/services/appInstall'
+import { getDevice } from '@/services/device'
 import type { Drawing } from '@/types/drawing'
 import type { Folder } from '@/types/folder'
 import { formatCounts } from '@/utils/folderTree'
@@ -26,6 +28,8 @@ export function StorageSection({ drawings, folders, freeSpace, lastBackupAt }: P
 
   const totalSize = drawings.reduce((sum, drawing) => sum + drawing.size, 0)
   const counts = formatCounts({ folderCount: folders.length, drawingCount: drawings.length })
+  // 아이폰과 아이패드의 홈 화면 앱은 브라우저와 따로 저장하고, 앱을 지우면 자료도 지움
+  const isKeptInApp = getDevice() === 'ios' && isInstalledApp()
 
   const openClearDialog = () => {
     setContents(counts)
@@ -57,8 +61,9 @@ export function StorageSection({ drawings, folders, freeSpace, lastBackupAt }: P
         onClick={openClearDialog}
       />
       <p className="max-w-[600px] px-gutter py-2 text-xs text-muted-foreground">
-        이 기기의 브라우저에만 보관해요. 다른 기기나 다른 사람에게는 보이지 않아요. 브라우저 데이터를 지우면 함께
-        지워지니 백업 파일은 다른 곳에 보관해 주세요.
+        {isKeptInApp
+          ? '이 앱에만 보관해요. 다른 기기나 다른 사람에게는 보이지 않아요. 홈 화면에서 앱을 지우면 함께 지워지니 백업 파일은 다른 곳에 보관해 주세요.'
+          : '이 기기의 브라우저에만 보관해요. 다른 기기나 다른 사람에게는 보이지 않아요. 브라우저 데이터를 지우면 함께 지워지니 백업 파일은 다른 곳에 보관해 주세요.'}
       </p>
       <ClearLibraryDialog
         contents={contents}
