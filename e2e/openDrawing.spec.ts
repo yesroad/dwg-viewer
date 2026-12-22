@@ -43,6 +43,13 @@ test('기본색 레이어를 따르는 그러데이션 해치가 한 가지 색�
   expect((await readScreen(page)).gradient).toBeGreaterThan(10_000)
 })
 
+// arrows.dxf의 화살촉은 새 버전의 캐드가 치수에 적는 것처럼 블록의 투명도를 따름. 선만 그리면 빨간 점이 2천 개를 넘지 않음
+test('블록의 투명도를 따르는 화살촉도 화면에 칠한다', async ({ page }) => {
+  await openFixture(page, 'arrows.dxf')
+
+  expect((await readScreen(page)).line).toBeGreaterThan(5000)
+})
+
 test('브라우저가 그래픽 연결을 잃었다가 되찾으면 도면이 그대로 다시 나온다', async ({ page }) => {
   await openFixture(page, 'paper.dxf')
   const before = await readScreen(page)

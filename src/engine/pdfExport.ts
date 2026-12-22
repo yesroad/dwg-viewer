@@ -52,7 +52,7 @@ export async function renderPdf(
   markRegions: Region[],
   marks: MarkOptions | null,
 ): Promise<Uint8Array> {
-  const { acexPdfExportDatabase } = await import('@mlightcad/cad-pdf-core')
+  const { drawPdf } = await import('./pdfRenderer')
   await waitUntilDrawn()
   const { context } = AcApDocManager.instance
   const block = getActiveBlock()
@@ -67,7 +67,7 @@ export async function renderPdf(
       // 넣기 전에 정하면 엔진이 그 레이어를 도면에 만들어 레이어 목록에 남음
       image.layer = layerName
     }
-    return await acexPdfExportDatabase(context.doc.database, {
+    return await drawPdf(context.doc.database, {
       modelSpaceFit: 'display',
       displayBox,
       exportLayouts: false,

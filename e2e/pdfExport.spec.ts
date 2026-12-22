@@ -7,6 +7,9 @@ import { getBox, openFixture, selectBackground, switchLayout, zoomIn } from './s
 // paper.dxf의 Layout1에 적힌 용지(pt)
 const A4_PORTRAIT = [0, 0, 595.2755905511812, 841.8897637795277]
 
+// 벽체 레이어의 색(빨강)으로 칠한 면. 글자는 세모로 나눠 f로, 면은 f*로 칠함
+const RED_AREA = /1 0 0 rg\s+(?:[-\d.]+ [-\d.]+ [ml]\s+)+h\s+f\*/
+
 // 용지의 가로세로 비율
 const getPageRatio = ([, , width, height]: number[]) => width / height
 
@@ -20,7 +23,7 @@ test('PDF 부품은 저장할 때 불러오고, 문자를 외곽선으로 그린
   page.on('console', (message) => {
     if (message.type() === 'warning') warnings.push(message.text())
   })
-  const pdfPartRequests = () => requests.filter((url) => url.includes('cad-pdf-core'))
+  const pdfPartRequests = () => requests.filter((url) => url.includes('pdfRenderer'))
   await openFixture(page, 'texts.dxf')
   expect(pdfPartRequests()).toEqual([])
 
@@ -35,6 +38,17 @@ test('PDF 부품은 저장할 때 불러오고, 문자를 외곽선으로 그린
   expect(requests.filter((url) => url.startsWith('http') && new URL(url).origin !== baseURL)).toEqual([])
   // 엔진은 문자를 그리지 못해도 경고만 남기고 PDF를 만듦
   expect(warnings.filter((text) => text.includes('glyph'))).toEqual([])
+})
+
+// 벽체 레이어에 arrows.dxf는 화살촉, info.dxf는 파일이 없는 사진
+test('화살촉은 칠하고, 그림 파일이 없는 자리는 화면처럼 테두리만 그려 아래 도면을 가리지 않는다', async ({ page }) => {
+  await openFixture(page, 'arrows.dxf')
+  expect((await savePdf(page, '전체')).text).toMatch(RED_AREA)
+
+  await openFixture(page, 'info.dxf')
+  const { text } = await savePdf(page, '전체')
+  expect(text).toMatch(/3000 200 m\s[^h]*\sS\s/)
+  expect(text).not.toMatch(RED_AREA)
 })
 
 // 가로로 긴 시험 도면과 화면의 비율이 달라, 용지의 비율로 어느 범위를 그렸는지 가려짐

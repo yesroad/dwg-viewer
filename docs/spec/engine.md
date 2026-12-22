@@ -23,8 +23,8 @@ import {
   LIBREDWG_PARSER_WORKER_FILE, MTEXT_RENDERER_WORKER_FILE,
 } from '@mlightcad/cad-simple-viewer'
 import { AcDbDatabaseConverterManager, AcDbFileType } from '@mlightcad/data-model'
-import { AcDbLibreDwgConverter } from '@mlightcad/libredwg-converter'
 import { AcTrMTextRenderer } from '@mlightcad/three-renderer'
+import { DwgConverter } from './transparency'
 
 const parserWorkerUrl = `/workers/${LIBREDWG_PARSER_WORKER_FILE}`
 const mtextWorkerUrl = `/workers/${MTEXT_RENDERER_WORKER_FILE}`
@@ -38,7 +38,7 @@ AcApSettingManager.instance.apply(
 )
 AcDbDatabaseConverterManager.instance.register(
   AcDbFileType.DWG,
-  new AcDbLibreDwgConverter({ convertByEntityType: false, useWorker: true, parserWorkerUrl })
+  new DwgConverter({ convertByEntityType: false, useWorker: true, parserWorkerUrl })
 )
 AcApDocManager.createInstance({
   container, autoResize: true, useMainThreadDraw: true,
@@ -71,6 +71,8 @@ await docManager.curView.waitUntilIdle(600_000)
 ```
 
 - 열기와 닫기는 `src/engine/drawing.ts`의 `openDrawing` 하나. 중단 신호(`AbortSignal`)를 받으면 여는 중이어도, 다 연 뒤여도 도면을 닫음. 화면을 떠나거나 다른 도면으로 바꿀 때 중단함. 닫지 않으면 이전 도면이 메모리에 쌓임
+- 투명도: 객체마다 레이어를 따름, 블록을 따름, 직접 정한 값의 셋. 블록을 따르는 객체는 값이 0으로 적히는데 엔진이 이것을 완전히 투명한 것으로 읽어, 칠한 면이 화면에서 사라짐. 새 버전의 캐드로 저장한 치수의 화살촉이 여기에 듦. 값이 0인 객체는 불투명하게 그림(`src/engine/transparency.ts`)
+- DWG의 투명도: 엔진의 변환기(`AcDbLibreDwgConverter`)는 방식의 번호 1(블록을 따름)과 3(직접 정함)을 거꾸로 알아, 직접 정한 값을 버리고 불투명하게 그림. 변환기에 넘기기 전에 3을 1로 바꿈(`DwgConverter`). DXF는 엔진이 바로 읽음
 - 다음 도면은 앞 도면의 `closeDocument()`가 끝난 뒤에 엶. 끝나기 전에 열면 엔진이 새 도면까지 함께 지움
 - 엔진과 폰트를 기다리는 동안 화면을 떠났으면 도면을 열지 않음. 그대로 열면 안 보이는 도면이 메모리에 남음
 - 엔진에는 파일 이름 대신 `drawing.dwg`, `drawing.dxf`를 넘김. 엔진이 확장자로 읽는 방법을 고르는데, 사용자의 파일은 확장자와 내용이 다를 수 있음
@@ -230,7 +232,7 @@ await docManager.curView.waitUntilIdle(600_000)
 | 형식 | 방법 | 주의 |
 |---|---|---|
 | 이미지(PNG) | 카메라의 `setViewOffset`으로 화면 크기만 한 조각을 하나씩 그려 2D 캔버스에 이어 붙임(`src/engine/capture.ts`). 범위는 전체(도면과, 넣기로 한 마크업과 측정을 감싸고 둘레에 긴 변의 2%만큼 여백)와 현재 화면 | 엔진의 `AcApRasterImageConvertor`는 배치의 뷰포트 속 내용을 빠뜨리므로 쓰지 않음. 배경은 보고 있는 그대로 |
-| PDF | `acexPdfExportDatabase(database, { modelSpaceFit: 'display', displayBox, exportLayouts: false, textMode: 'vector', colorMode, fontMapping })`(`@mlightcad/cad-pdf-core`, `src/engine/pdfExport.ts`). 모형은 이미지와 같은 범위를 한 쪽에. 배치는 범위와 상관없이 그 배치의 용지 한 장 | `textMode`는 `'vector'`만 씀. `'text'`는 숫자 자간이 벌어짐("1 5 0 X1 5 0"). 용지 크기는 엔진이 정함. 배치는 배치의 용지 설정 그대로이고 `displayBox`를 쓰지 않음. 모형은 도면 단위를 1:1로 재고 A0보다 크면 줄임. 쓸 때만 불러옴 |
+| PDF | `acexPdfExportDatabase(database, { modelSpaceFit: 'display', displayBox, exportLayouts: false, textMode: 'vector', colorMode, fontMapping })`(`@mlightcad/cad-pdf-core`, `src/engine/pdfRenderer.ts`, `src/engine/pdfExport.ts`). 모형은 이미지와 같은 범위를 한 쪽에. 배치는 범위와 상관없이 그 배치의 용지 한 장 | `textMode`는 `'vector'`만 씀. `'text'`는 숫자 자간이 벌어짐("1 5 0 X1 5 0"). 용지 크기는 엔진이 정함. 배치는 배치의 용지 설정 그대로이고 `displayBox`를 쓰지 않음. 모형은 도면 단위를 1:1로 재고 A0보다 크면 줄임. 쓸 때만 불러옴 |
 
 - 조각을 그리는 동안 카메라의 `zoom`과 `left`, `right`, `top`, `bottom`을 이미지가 커지는 배수만큼 함께 키움. 보이는 범위는 그대로이고 배율만 맞음. 엔진이 이 배율로 점선과 해치 선을 그리므로, 빼면 점선이 실선으로 나오고 해치가 메워짐
 - 조각으로 나눠 그리고 이어 붙이는 캔버스는 일반 메모리에 두므로(`willReadFrequently`), 이미지가 커도 그래픽 메모리를 더 쓰지 않음. 이 캔버스를 GPU에 두면 안드로이드 에뮬레이터에서 한 번 저장한 뒤로 도면을 여는 시간이 몇 배로 늘어남. 썸네일에는 쓰지 않음. 사파리가 줄여 그린 선이 어두워짐. 기기가 만들 수 있는 캔버스 크기를 넘으면 `toBlob`이 `null`을 주며, 이때는 실패로 알림
@@ -240,6 +242,7 @@ await docManager.curView.waitUntilIdle(600_000)
 - 도곽별의 마크업과 측정: 장을 화면에 맞춰 본 크기로 그림. 화면에서 작게 보이던 장(전체 보기의 큰 도면)에 화면 크기 그대로 그리면 펜 굵기와 글 상자가 장보다 커짐. PDF의 마크업 그림도 같음
 - 도곽별 PDF: 엔진에는 모형을 여러 쪽으로 내는 옵션이 없고, 범위를 한 장으로 좁혀도 범위 밖의 객체까지 모두 그려 넣음(8MB 도면에서 장마다 4초, 14MB). 고른 장을 모두 감싸는 범위를 한 번만 그린 뒤, `pdf-lib`으로 그 쪽을 그림(Form XObject)으로 넣고 장마다 한 쪽에 그 장 자리만 보이게 놓음(`src/services/export/sheetPdf.ts`). 그린 내용은 파일에 한 번만 들어감. 엔진은 범위를 쪽의 가로와 세로 각각 2% 안쪽에 같은 배율로 그리므로 그 값으로 자리를 셈(`src/utils/sheetPages.ts`). 도면 단위의 실제 크기는 `pdf-renderer`의 `drawingUnitsToPdfPoints(insunits)`. `pdf-lib`의 `embedPdf`가 원래 쪽을 쓰지 않는 채로 복사해 두므로 저장 전에 어디서도 가리키지 않는 객체를 지움. 마크업 그림은 마크업이나 측정이 하나라도 닿은 장에만 하나씩 넣음. 수평으로 잰 거리처럼 두께가 0인 것도 셈
 - 마크업과 측정: 엔진이 도면과 따로 화면 위의 판에 그려, 도면을 찍은 그림에는 들어가지 않음. 다 찍은 그림 위에 지금 배치의 것을 같은 모양으로 덧그림(`src/engine/marks.ts`). 구름은 엔진의 `markupCloudVertices`와 `tessellateMarkupCloud`로 물결을 만들고, 선 굵기와 글 상자는 화면보다 커진 배수만큼 키움. 범위가 화면보다 넓으면(확대해 보던 중의 전체) 그 범위를 화면에 맞춰 본 크기로 그림. 전체 범위에는 글 상자의 크기까지 셈(`src/engine/markBounds.ts`). 인쇄도 같음
+- PDF의 그림 자리: 그림 파일이 없는 자리와 OLE에는 엔진이 누르면 골라지도록 완전히 투명한 면을 깖. `pdf-renderer`는 완전 투명을 불투명으로 바꿔 칠하므로, 그대로 두면 그 자리가 색으로 꽉 차 아래 도면을 가림. 완전히 투명한 면은 그리지 않게 덮어씀(`src/engine/pdfRenderer.ts`). 화면처럼 테두리와 파일 이름만 남음
 - PDF의 마크업과 측정: 엔진은 PDF에 도면 자료만 그림. 투명 바탕에 마크업과 측정만 그린 그림(`captureMarks`)을 `AcDbRasterImage`로 지금 배치에 잠깐 넣고, 다 만든 뒤 지움. 넣는 동안은 `context.suspend()`로 도면의 변경을 화면에 알리지 않아 화면에는 그려지지 않음. 레이어는 도면에 없는 이름(`마크업`, 있으면 `마크업 2`처럼 번호를 붙임). 도면의 레이어에 얹으면 그 레이어를 끈 채 저장할 때 함께 빠짐. 엔진은 넣는 객체의 레이어가 레이어 목록에 없으면 그 레이어를 만들므로, 레이어 이름은 넣은 뒤에 정함. 그림이라 흑백 PDF에서도 제 색
 
 ## 인쇄

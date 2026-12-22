@@ -7,7 +7,6 @@ import {
   MTEXT_RENDERER_WORKER_FILE,
 } from '@mlightcad/cad-simple-viewer'
 import { AcDbDatabaseConverterManager, AcDbFileType } from '@mlightcad/data-model'
-import { AcDbLibreDwgConverter } from '@mlightcad/libredwg-converter'
 import { AcTrMTextRenderer } from '@mlightcad/three-renderer'
 import { canFetch } from './canFetch'
 import { setupInput } from './input'
@@ -15,6 +14,7 @@ import { setupMarkup } from './markup'
 import { setupMeasure } from './measure'
 import { OpenError } from './openError'
 import { setupStatus } from './status'
+import { DwgConverter, setupTransparency } from './transparency'
 import { keepSizeWhenTurned, redrawOnContextRestored, refitOnResize } from './view'
 import './engine.css'
 
@@ -62,7 +62,7 @@ function createEngine(): AcApDocManager {
   )
   AcDbDatabaseConverterManager.instance.register(
     AcDbFileType.DWG,
-    new AcDbLibreDwgConverter({ convertByEntityType: false, useWorker: true, parserWorkerUrl: PARSER_WORKER_URL }),
+    new DwgConverter({ convertByEntityType: false, useWorker: true, parserWorkerUrl: PARSER_WORKER_URL }),
   )
   AcApDocManager.createInstance({
     container: host,
@@ -78,6 +78,7 @@ function createEngine(): AcApDocManager {
   })
   setupInput(host)
   setupStatus()
+  setupTransparency()
   setupMeasure()
   setupMarkup()
   redrawOnContextRestored()
