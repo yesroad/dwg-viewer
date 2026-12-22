@@ -1,5 +1,6 @@
 import { useId, useState, type ReactElement } from 'react'
 import { PolygonIcon, RulerIcon } from '@phosphor-icons/react'
+import { Checkbox } from '@/components/common/Checkbox'
 import { IconBox } from '@/components/common/IconBox'
 import { ListRow } from '@/components/common/ListRow'
 import { Segments } from '@/components/common/Segments'
@@ -9,7 +10,6 @@ import { MEASURE_LABEL } from '@/constants/measure'
 import { LENGTH_UNIT_SEGMENTS } from '@/constants/unit'
 import { useHotkey } from '@/hooks/useHotkey'
 import type { Measure } from '@/pages/viewer/useMeasure'
-import { Checkbox } from '../Checkbox'
 
 type Props = {
   trigger: ReactElement

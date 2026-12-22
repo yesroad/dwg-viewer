@@ -22,6 +22,9 @@ export const THUMBNAIL_WIDTH = 240
 
 export const FOLDER_NAME_MAX_LENGTH = 40
 
+// ZIP이 크기를 32비트로 적어 넘으면 읽지 못하는 파일이 됨
+export const BACKUP_MAX_BYTES = 4 * 1024 ** 3 - 1
+
 export const MOVE_LIST_MAX_INDENT = 6
 
 export const SEARCH_RESULT_LIMIT = 500

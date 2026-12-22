@@ -7,15 +7,17 @@ import type { Drawing } from '@/types/drawing'
 import type { Folder } from '@/types/folder'
 import { formatCounts } from '@/utils/folderTree'
 import { formatFileSize } from '@/utils/format'
+import { BackupRows } from '../BackupRows'
 import { ClearLibraryDialog } from '../ClearLibraryDialog'
 
 type Props = {
   drawings: Drawing[]
   folders: Folder[]
   freeSpace: number | null
+  lastBackupAt: string | null
 }
 
-export function StorageSection({ drawings, folders, freeSpace }: Props) {
+export function StorageSection({ drawings, folders, freeSpace, lastBackupAt }: Props) {
   const navigate = useNavigate()
 
   // 지운 뒤 창이 닫히는 동안 개수가 0으로 바뀌어 보이지 않게 열 때 센 값
@@ -46,6 +48,7 @@ export function StorageSection({ drawings, folders, freeSpace }: Props) {
           </p>
         )}
       </div>
+      <BackupRows drawings={drawings} isEmpty={counts === ''} lastBackupAt={lastBackupAt} />
       <ListRow
         label="저장된 도면 전체 삭제"
         trailing={<RowCaret />}
@@ -55,7 +58,7 @@ export function StorageSection({ drawings, folders, freeSpace }: Props) {
       />
       <p className="max-w-[600px] px-gutter py-2 text-xs text-muted-foreground">
         이 기기의 브라우저에만 보관해요. 다른 기기나 다른 사람에게는 보이지 않아요. 브라우저 데이터를 지우면 함께
-        지워지니 원본 파일은 따로 보관해 주세요.
+        지워지니 백업 파일은 다른 곳에 보관해 주세요.
       </p>
       <ClearLibraryDialog
         contents={contents}

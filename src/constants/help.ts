@@ -1,4 +1,5 @@
 import {
+  ArchiveIcon,
   ArrowsOutCardinalIcon,
   ArrowsOutSimpleIcon,
   BookOpenIcon,
@@ -210,7 +211,7 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
   },
   keep: {
     title: '알아둘 것',
-    summary: '원본 파일, 저장, 아이폰',
+    summary: '원본 파일, 저장, 백업',
     Icon: InfoIcon,
     items: [
       { Icon: FileIcon, name: '원본 파일', text: '도면을 열거나 내보내도 원본 파일은 바뀌지 않아요.' },
@@ -218,6 +219,11 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
         Icon: HardDrivesIcon,
         name: '저장',
         text: '도면의 사본과 마크업은 이 기기의 브라우저에만 보관해요. 브라우저 데이터를 지우면 함께 지워져요.',
+      },
+      {
+        Icon: ArchiveIcon,
+        name: '백업',
+        text: '설정에서 도면, 폴더, 마크업과 측정을 파일 하나로 내보내요. 다른 기기에서 그 파일을 가져오면 없는 것만 추가하고, 있던 것은 지우지 않아요.',
       },
       {
         Icon: DeviceMobileIcon,

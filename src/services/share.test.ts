@@ -27,7 +27,7 @@ test('그 밖의 브라우저에서는 브라우저의 답을 따름', () => {
 test('공유 창을 그냥 닫으면 넘어가고, 막히면 실패로 알림', async () => {
   const file = new File([], '평면도.png')
   vi.stubGlobal('navigator', rejectWith('AbortError'))
-  await expect(shareFiles([file])).resolves.toBeUndefined()
+  await expect(shareFiles([file])).resolves.toBe(false)
 
   vi.stubGlobal('navigator', rejectWith('NotAllowedError'))
   await expect(shareFiles([file])).rejects.toThrow('거절')

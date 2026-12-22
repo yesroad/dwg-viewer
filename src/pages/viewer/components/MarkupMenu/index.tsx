@@ -1,11 +1,11 @@
 import { useId, useState, type ReactElement } from 'react'
 import { ArrowUpRightIcon, CircleIcon, CloudIcon, HighlighterIcon, SquareIcon, TextTIcon } from '@phosphor-icons/react'
+import { Checkbox } from '@/components/common/Checkbox'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { ListRow } from '@/components/common/ListRow'
 import { Sheet } from '@/components/common/Sheet'
 import { MARKUP_LABEL } from '@/constants/markup'
 import type { Markup } from '@/pages/viewer/useMarkup'
-import { Checkbox } from '../Checkbox'
 
 type Props = { trigger: ReactElement; markup: Markup }
 

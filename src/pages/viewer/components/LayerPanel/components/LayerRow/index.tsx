@@ -1,7 +1,7 @@
 import { useId } from 'react'
+import { Checkbox } from '@/components/common/Checkbox'
 import { ListRow } from '@/components/common/ListRow'
 import { switchLayers } from '@/engine/layer'
-import { Checkbox } from '@/pages/viewer/components/Checkbox'
 import type { DrawingLayer } from '@/types/engine'
 
 type Props = { layer: DrawingLayer }

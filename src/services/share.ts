@@ -8,12 +8,14 @@ export function canShareFile(name: string): boolean {
   return navigator.canShare({ files: [new File([], name)] })
 }
 
-// 공유 창을 그냥 닫은 것은 실패에서 제외
-export async function shareFiles(files: File[]): Promise<void> {
+// 공유 창을 그냥 닫은 것은 실패에서 제외. 보냈으면 true
+export async function shareFiles(files: File[]): Promise<boolean> {
   try {
     await navigator.share({ files })
+    return true
   } catch (error) {
     const isClosed = error instanceof DOMException && error.name === 'AbortError'
     if (!isClosed) throw error
+    return false
   }
 }
