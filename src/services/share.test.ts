@@ -13,7 +13,7 @@ test('공유 창이 없는 브라우저에서는 어떤 파일도 공유하지 �
 
 test('크롬 계열에서는 된다고 답해도 이미지와 PDF만 공유함', () => {
   vi.stubGlobal('navigator', { ...acceptAll, userAgentData: {} })
-  expect(['평면도.png', '평면도.pdf', '평면도.dwg', '평면도.dxf'].map(canShareFile)).toEqual([true, true, false, false])
+  expect(['평면도.png', '평면도.PDF', '평면도.dwg', '평면도.dxf'].map(canShareFile)).toEqual([true, true, false, false])
 })
 
 test('그 밖의 브라우저에서는 브라우저의 답을 따름', () => {

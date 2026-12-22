@@ -1,5 +1,6 @@
 import { Kbd } from '@/components/common/Kbd'
 import { ListRow } from '@/components/common/ListRow'
+import { IS_PDF_VIEW_ON } from '@/constants/fileFormat'
 import { SectionTitle } from '../SectionTitle'
 
 const SHORTCUTS = [
@@ -10,7 +11,8 @@ const SHORTCUTS = [
   { label: '인쇄', keys: ['Ctrl', 'P'] },
   { label: '측정, 마크업 완료', keys: ['Enter'] },
   { label: '측정, 마크업 취소, 도면만 보기 끝내기', keys: ['Esc'] },
-] as const
+  ...(IS_PDF_VIEW_ON ? [{ label: 'PDF 쪽 넘기기', keys: ['PageUp', 'PageDown'] }] : []),
+]
 
 export function ShortcutSection() {
   return (

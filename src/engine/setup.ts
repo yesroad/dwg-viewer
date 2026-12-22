@@ -9,6 +9,7 @@ import {
 import { AcDbDatabaseConverterManager, AcDbFileType } from '@mlightcad/data-model'
 import { AcDbLibreDwgConverter } from '@mlightcad/libredwg-converter'
 import { AcTrMTextRenderer } from '@mlightcad/three-renderer'
+import { canFetch } from './canFetch'
 import { setupInput } from './input'
 import { setupMarkup } from './markup'
 import { setupMeasure } from './measure'
@@ -106,14 +107,6 @@ export async function startEngine(container: HTMLElement): Promise<AcApDocManage
   })
   await loadingFont
   return engine
-}
-
-async function canFetch(url: string): Promise<boolean> {
-  try {
-    return (await fetch(url)).ok
-  } catch {
-    return false
-  }
 }
 
 // 엔진은 DWG 읽기 워커를 못 받은 것과 읽다가 멈춘 것을 같은 오류로 알리기 때문에, 실패한 뒤에 직접 받아 보고 구분

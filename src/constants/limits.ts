@@ -14,11 +14,21 @@ export const PINCH_ZOOM_SPEED = 1
 // 폭이 높이의 몇 배부터 가로로 긴 도면으로 볼지. 정사각형에 가까우면 돌려도 커지지 않음
 export const WIDE_DRAWING_RATIO = 1.2
 
+// PDF를 가장 크게 볼 때 1pt(1/72인치)가 차지하는 px. A0에 적힌 2mm 글자가 60px로 보이는 크기
+export const PAGE_MAX_SCALE = 10
+// 쪽이 작아 전체 보기에서 이미 크더라도, 전체 보기의 이만큼은 더 확대
+export const PAGE_MAX_ZOOM = 4
+// 전체 보기의 몇 배부터 PDF의 가장자리를 화면 가운데까지 끌어올 수 있는지
+export const PAGE_ROAM_ZOOM = 1.25
+// 손을 멈춘 뒤 확대한 부분을 선명하게 다시 그리기까지. 짧으면 움직이는 동안 자꾸 그려 끊김
+export const PAGE_REDRAW_DELAY_MS = 150
+
 export const IMAGE_LONG_SIDE = 4000
 // 도면 전체를 저장할 때 둘레에 두는 여백. 도면의 긴 변에 대한 비율
 export const IMAGE_MARGIN_RATIO = 0.02
 export const PRINT_IMAGE_LONG_SIDE = 4000
 export const THUMBNAIL_WIDTH = 240
+export const THUMBNAIL_HEIGHT = 160
 
 export const FOLDER_NAME_MAX_LENGTH = 40
 

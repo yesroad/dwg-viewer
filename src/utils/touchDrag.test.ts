@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { getDrag } from './touchDrag'
+import { getDrag, getWheelScale } from './touchDrag'
 
 test('한 손가락이면 배율은 그대로 두고 손가락을 따라 옮긴다', () => {
   expect(getDrag([{ x: 10, y: 20 }], [{ x: 40, y: 5 }])).toEqual({
@@ -43,4 +43,15 @@ test('셋째 손가락은 보지 않는다', () => {
     to: { x: 50, y: 0 },
     scale: 1,
   })
+})
+
+test('휠을 위로 굴리면 커지고 아래로 굴리면 같은 만큼 작아짐', () => {
+  const larger = getWheelScale(-100, false)
+  expect(larger).toBeCloseTo(1.29, 2)
+  expect(larger * getWheelScale(100, false)).toBeCloseTo(1)
+})
+
+test('트랙패드로 벌린 작은 값은 키우고, Ctrl을 누르고 굴린 휠은 한 칸만큼만', () => {
+  expect(getWheelScale(-4, true)).toBeCloseTo(getWheelScale(-40, false))
+  expect(getWheelScale(-120, true)).toBeCloseTo(getWheelScale(-100, false))
 })

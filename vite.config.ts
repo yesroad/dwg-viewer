@@ -10,9 +10,24 @@ import { defineConfig } from 'vitest/config'
 import packageInfo from './package.json' with { type: 'json' }
 import { SHARE_PATH } from './src/constants/routes.ts'
 
+// PDF 열어 보기를 켜고 끄는 값. 끄면 PDF를 여는 부품이 빌드와 오프라인 캐시에 들어가지 않음
+const PDF_VIEW = process.env.PDF_VIEW === 'on' ? 'on' : 'off'
+
 const LICENSE_FILE = 'licenses.txt'
 
 const FONT_LICENSES = { Pretendard: 'src/assets/fonts/LICENSE.txt', 'Noto Sans KR': 'public/cad-data/fonts/OFL.txt' }
+
+// PDF.js와 함께 싣는 자료. PDF.js의 라이선스는 Vite가 적고, 이 파일들은 세지 않음
+const PDF_VIEW_LICENSES = {
+  'Adobe CMap': 'node_modules/pdfjs-dist/cmaps/LICENSE',
+  'Foxit Symbol, Dingbats': 'node_modules/pdfjs-dist/standard_fonts/LICENSE_FOXIT',
+  'PDFium JBIG2': 'node_modules/pdfjs-dist/wasm/LICENSE_JBIG2',
+  'PDF.js JBIG2': 'node_modules/pdfjs-dist/wasm/LICENSE_PDFJS_JBIG2',
+  OpenJPEG: 'node_modules/pdfjs-dist/wasm/LICENSE_OPENJPEG',
+  'PDF.js OpenJPEG': 'node_modules/pdfjs-dist/wasm/LICENSE_PDFJS_OPENJPEG',
+}
+
+const FILE_LICENSES = PDF_VIEW === 'on' ? { ...FONT_LICENSES, ...PDF_VIEW_LICENSES } : FONT_LICENSES
 
 // PDF 부품(@mlightcad/pdf-renderer)이 제 파일 안에 묶어 넣은 부품. 앞의 부품이 설치한 것을 차례로 따라가 찾음
 const PDF_RENDERER_INSIDE = [
@@ -35,7 +50,7 @@ async function readPackageLicense(names: string[]): Promise<string> {
   return `## ${info.name} - ${info.version} (${info.license})${text}`
 }
 
-// Vite가 모은 부품의 라이선스 전문에, 다른 부품 안에 묶여 Vite가 세지 못하는 부품과 파일로 싣는 폰트의 것을 덧붙임
+// Vite가 모은 부품의 라이선스 전문에, 다른 부품 안에 묶여 Vite가 세지 못하는 부품과 파일로 싣는 폰트, 자료의 것을 덧붙임
 function addExtraLicenses(): Plugin {
   return {
     name: 'add-extra-licenses',
@@ -45,10 +60,10 @@ function addExtraLicenses(): Plugin {
       async handler(_options, bundle) {
         const file = bundle[LICENSE_FILE]
         if (file?.type !== 'asset') return
-        const fonts = Object.entries(FONT_LICENSES).map(
+        const files = Object.entries(FILE_LICENSES).map(
           async ([name, path]) => `## ${name}\n\n${await readFile(path, 'utf8')}`,
         )
-        const texts = await Promise.all([...PDF_RENDERER_INSIDE.map(readPackageLicense), ...fonts])
+        const texts = await Promise.all([...PDF_RENDERER_INSIDE.map(readPackageLicense), ...files])
         const source = String(file.source)
         // 앱이 따로 넣은 부품(pdf-lib)은 Vite가 이미 적음
         const added = texts.filter((text) => !source.includes(text.slice(0, text.indexOf('\n')) || text))
@@ -92,7 +107,8 @@ export default defineConfig({
         },
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,wasm,woff,woff2,json,txt}'],
+        // mjs, bcmap, pfb는 PDF 열어 보기를 켠 빌드에만 있는 파일
+        globPatterns: ['**/*.{js,mjs,css,html,wasm,woff,woff2,json,txt,bcmap,pfb}'],
         importScripts: ['shareTarget.js'],
         // 가장 큰 파일은 DWG를 읽는 wasm(7.5MB)
         maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
@@ -107,6 +123,7 @@ export default defineConfig({
   define: {
     'import.meta.env.APP_VERSION': JSON.stringify(packageInfo.version),
     'import.meta.env.BUILT_AT': JSON.stringify(new Date().toISOString()),
+    'import.meta.env.PDF_VIEW': JSON.stringify(PDF_VIEW),
   },
   build: {
     // 따로 불러오는 엔진 묶음이 5.7MB

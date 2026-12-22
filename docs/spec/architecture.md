@@ -22,7 +22,9 @@ src/
                   DrawingToolbar(PC의 도구 막대),ToolbarButton,DrawingTools(휴대폰의 도구 막대),ToolButton,
                   LayoutTabs,StatusBar,MoreMenu,ExportMenu,
                   PanelTabs(늘 보이는 오른쪽 패널),PanelSheet(서랍과 시트),
-                  LayerPanel,InfoPanel,SearchPanel,MeasureMenu,MeasurePill(측정값),MarkupMenu,CommandGuide(측정, 마크업 중의 안내와 완료, 취소),SheetList(도곽별로 내보낼 장)}/
+                  LayerPanel,InfoPanel,SearchPanel(검색 칸과 결과 목록. 도면과 PDF가 함께 씀),DrawingSearch(도면 안의 문자 검색),
+                  MeasureMenu,MeasurePill(측정값),MarkupMenu,CommandGuide(측정, 마크업 중의 안내와 완료, 취소),SheetList(도곽별로 내보낼 장),
+                  DragPad(끌고 확대하는 것을 받는 투명한 판. 돌려 보기와 PDF),PdfViewer(PDF 열어 보기를 켠 빌드에서 PDF를 열 때 받는 묶음)}/
     settings/      설정과 백업
       index.tsx(SettingsPage)
       components/{SettingsContent(저장된 자료를 읽어 구역을 놓음),StorageSection,BackupRows(백업 내보내기와 가져오기),ImportBackupDialog(가져오기 전의 미리보기),ClearLibraryDialog(전체 삭제 확인),UnitSection,ShortcutSection,
@@ -38,10 +40,11 @@ src/
                    Help/(도움말 창) HelpButton/(위 막대의 ?) TermTip/(낱말 설명 ⓘ)
   engine/          엔진 초기화, 조작 함수, 상태 구독, 도면 자료 읽기(레이어, 문자, 블록, 선). React를 import하지 않음
     setup.ts(초기화)  drawing.ts(열기와 닫기)  openError.ts(열기 실패의 이유)  summary.ts(목록에 남길 요약)  info.ts(도면 정보)  engine.css(엔진 화면 숨기기)
-    view.ts(다시 그리기, 전체 보기)  layout.ts(배치)  layer.ts(레이어 목록, 켜기와 끄기)  textSearch.ts(문자 찾기와 이동)  background.ts(배경)  input.ts(끌기, 확대, 글쇠)  measure.ts(측정 명령과 잰 값)  capture.ts(이미지)  pdfExport.ts(PDF)  sheets.ts(도곽 찾기, 장별 이미지와 PDF)  marks.ts(내보내는 그림에 마크업과 측정 덧그리기)  badge.ts(글 상자)  markBounds.ts(마크업과 측정의 범위)
+    view.ts(다시 그리기, 전체 보기)  layout.ts(배치)  layer.ts(레이어 목록, 켜기와 끄기)  textSearch.ts(문자 찾기와 이동)  background.ts(배경)  input.ts(끌기, 확대, 글쇠)  measure.ts(측정 명령과 잰 값)  capture.ts(이미지)  canvas.ts(캔버스 만들기, 비우기, PNG로 바꾸기)  pdfExport.ts(PDF)  sheets.ts(도곽 찾기, 장별 이미지와 PDF)  marks.ts(내보내는 그림에 마크업과 측정 덧그리기)  badge.ts(글 상자)  markBounds.ts(마크업과 측정의 범위)
     markup.ts(마크업 명령, 표시, 다시 그릴 때 맡아 두기)  annotation.ts(저장할 마크업과 측정을 읽고 되돌려 놓기)
-    status.ts(화면이 구독하는 값)  store.ts(구독할 수 있는 값 하나를 만드는 함수)
+    status.ts(화면이 구독하는 값)  store.ts(구독할 수 있는 값 하나를 만드는 함수)  canFetch.ts(앱의 파일을 지금 받을 수 있는지)
   pdf/             PDF 열어 보기에서 PDF.js에 기대는 코드. React를 import하지 않음. 설정값을 켠 빌드에만 들어감
+    document.ts(열기와 비밀번호)  pages.ts(쪽 넘기기, 모든 쪽의 글자 읽기)  stage.ts(쪽 하나를 놓고 옮기고 확대하는 자리)  layer.ts(쪽을 그린 그림 한 장)  text.ts(한 쪽의 글자를 줄로 읽기)  thumbnail.ts  resources.ts(PDF.js가 찾는 자료를 앱 안에서 꺼내기)
   services/        화면 밖과 주고받는 일
     storage/         db.ts(IndexedDB 연결과 구조 버전)  drawing.ts  folder.ts  annotation.ts  setting.ts  library.ts(전체 삭제)  backup.ts(모든 기록 읽기, 합쳐 넣기)
     export/          zip.ts(여러 파일을 ZIP 하나로. Blob을 돌려줌)  sheetPdf.ts(한 번에 그린 PDF를 도곽마다 한 쪽으로)
@@ -51,12 +54,12 @@ src/
   queries/         저장된 자료의 읽기와 쓰기. {drawing,folder,setting,annotation}/{queries,mutations}.ts  library/mutations.ts(전체 삭제)  backup/mutations.ts  storageSpace/queries.ts  queryClient.ts
   hooks/           두 곳 이상에서 쓰는 훅: useEngineState.ts  useMediaQuery.ts  useHotkey.ts  useGoBack.ts(뒤로 버튼)
   utils/           React 없는 순수 함수. 테스트는 바로 옆에
-    searchText.ts(공백과 서식 코드를 지우고 맞춰 보기)  textView.ts(찾은 문자를 보여 줄 범위)  touchDrag.ts(손가락으로 옮기고 확대한 만큼)  sheetFrame.ts  whiteBackground.ts  region.ts(여백 더하기, 겹치는 범위)  fileName.ts(경로에서 이름만, 저장할 이름)  measure.ts(거리와 면적)  unit.ts(단위 환산)
+    searchText.ts(공백과 서식 코드를 지우고 맞춰 보기)  textView.ts(찾은 문자를 보여 줄 범위)  touchDrag.ts(손가락과 휠로 옮기고 확대한 만큼)  pageView.ts(PDF 쪽의 자리와 배율)  textLines.ts(PDF의 글자 조각을 줄로 묶기)  sheetFrame.ts  whiteBackground.ts  region.ts(여백 더하기, 겹치는 범위)  fileName.ts(경로에서 이름만, 저장할 이름)  measure.ts(거리와 면적)  unit.ts(단위 환산)
     folderTree.ts(경로, 안의 개수, 옮길 수 있는 위치, 이름 검사)  contentHash.ts(도면의 ID가 되는 내용 해시)
     drawingFile.ts(확장자와 머리글로 도면 판별)  searchName.ts(이름 검색)  format.ts(크기와 날짜 표시)  addResult.ts(여러 파일을 넣은 결과 문구)  dwgFormat.ts(형식 이름과 설명)  replacedFonts.ts(대체된 폰트 고르기)
     backupFormat.ts(백업 형식 검사, 가져올 때 합치는 계획 세우기)  backupText.ts(미리보기 문구)
-  constants/       routes.ts  media.ts(배치가 바뀌는 폭)  background.ts(배경 이름)  measure.ts(측정 안내 문구)  markup.ts(마크업 이름과 안내 문구)  unit.ts  storage.ts  query.ts  limits.ts  fileOutput.ts(저장과 공유의 알림 문구)  help.ts(도움말 주제와 낱말 설명 문구)  dwgFormat.ts(형식과 AutoCAD 연도 표)  objectLabel.ts(객체 종류의 이름)  app.ts(소스 코드 주소)  licenses.ts(앱에 든 부품의 라이선스)  backup.ts(백업의 오류 문구)
-  types/           drawing.ts  folder.ts  setting.ts  storage.ts  engine.ts  measure.ts  markup.ts  annotation.ts  command.ts(점을 받는 동안의 안내)  export.ts(내보낼 때의 선택)  backup.ts(백업 파일의 모양과 미리보기)  help.ts  env.d.ts(빌드할 때 넣는 값의 타입)
+  constants/       routes.ts  fileFormat.ts(여는 파일의 형식. PDF 열어 보기를 켰는지)  media.ts(배치가 바뀌는 폭)  background.ts(배경 이름)  measure.ts(측정 안내 문구)  markup.ts(마크업 이름과 안내 문구)  unit.ts  storage.ts  query.ts  limits.ts  fileOutput.ts(저장과 공유의 알림 문구)  help.ts(도움말 주제와 낱말 설명 문구)  dwgFormat.ts(형식과 AutoCAD 연도 표)  objectLabel.ts(객체 종류의 이름)  app.ts(소스 코드 주소)  licenses.ts(앱에 든 부품의 라이선스)  backup.ts(백업의 오류 문구)
+  types/           drawing.ts  folder.ts  setting.ts  storage.ts  engine.ts  pdf.ts  measure.ts  markup.ts  annotation.ts  command.ts(점을 받는 동안의 안내)  export.ts(내보낼 때의 선택)  backup.ts(백업 파일의 모양과 미리보기)  help.ts  env.d.ts(빌드할 때 넣는 값의 타입)
   providers/       queryProvider.tsx
   test/            setup.ts  screenWidth.ts(테스트에서 화면 폭 바꾸기)  storage.ts(메모리에서 도는 저장소와 시험 자료)  fixtures/(직접 만든 작은 DXF)
 public/
@@ -90,7 +93,7 @@ samples/           시험 도면을 두는 자리. 저장소에 올리지 않음
 
 | 구분 | 규칙 |
 |---|---|
-| 의존 방향 | pages → components, hooks, queries → services, engine → utils, types. 거꾸로 참조하지 않음 |
+| 의존 방향 | pages → components, hooks, queries → services, engine, pdf → utils, types. 거꾸로 참조하지 않음. `pdf/`는 `engine/`의 공용 함수를 가져다 쓰고, `engine/`은 `pdf/`를 모름 |
 | 페이지 경계 | `pages/` 아래의 영역 폴더끼리 서로 import하지 않음. `components/common/`은 `pages/`를 import하지 않음. `components/ui/`는 `pages/`와 `common/`을 import하지 않음. 린트의 금지 경로 규칙으로 강제 |
 | `ui/` 폴더 | shadcn 명령으로 추가한 파일만 둠. 클래스(모양)만 시안에 맞게 고치고 동작은 고치지 않음. 페이지는 `ui/`를 직접 쓰거나 `common/`의 조합을 씀 |
 | 두는 곳 | 화면 조각과 그 화면 전용 훅은 그 페이지 폴더에. 페이지를 지울 때 폴더 하나만 지우면 되게. 여러 페이지가 쓰는 화면 조각은 `components/common/`에, 로직은 최상위에 |
@@ -106,7 +109,7 @@ samples/           시험 도면을 두는 자리. 저장소에 올리지 않음
 | 숨은 동작 | 저장, 토스트 같은 부수 동작을 계산 함수 안에 숨기지 않고 부르는 쪽에 드러냄 |
 | 상태 | 전역 스토어를 두지 않음. 저장된 자료는 쿼리 캐시, 엔진 상태는 구독 훅, 화면 상태는 주소와 컴포넌트 |
 | 확인 창 | `alert`, `confirm`을 쓰지 않음. 확인 창과 다이얼로그는 `ui/`의 부품으로 그림. 확인 창의 실행 버튼은 창을 저절로 닫지 않으므로 작업이 끝난 뒤 닫음 |
-| 엔진 | 엔진 내부 구조에 기대는 코드는 `engine/` 한 곳에만 둠 |
+| 엔진 | 엔진 내부 구조에 기대는 코드는 `engine/`, PDF.js에 기대는 코드는 `pdf/` 한 곳에만 둠 |
 | 기록 | README에 "코드를 나눈 기준과 이유" 표를 둠 |
 
 ## 조회와 변경
@@ -207,7 +210,7 @@ export function useCreateFolder() {
 |---|---|---|
 | 순수 함수 | 단위 테스트(Vitest). 문자 정규화, 거리와 면적, 단위 환산, 도곽 인식, 파일 이름, 폴더 트리(경로, 안의 개수, 옮길 수 있는 위치), 백업 형식과 합치는 계획 | 작업마다 |
 | 화면 조각 | Testing Library. 겹쳐 뜨는 부품의 열기와 닫기, 포커스 복귀 | 그 조각을 만들 때 |
-| 화면 흐름 | Playwright로 도면을 여는 자동 테스트. 열기 → 폴더로 이동 → 레이어 → 측정 → 저장 | 단계 끝 |
+| 화면 흐름 | Playwright로 도면을 여는 자동 테스트. 열기 → 폴더로 이동 → 레이어 → 측정 → 저장. PDF 열어 보기를 켠 상태와 끈 상태에서 한 번씩 | 단계 끝 |
 | 화면 폭 | 360, 390, 가로 모드, 768, 1024, 1280, 1440, 1920px에서 넘침과 오류 확인 | 화면 작업마다 |
 | 엔진 회귀 | 한글 표시, PDF 숫자 자간, DXF 열기 | 엔진 버전을 올릴 때 |
 | 에뮬레이터 | 안드로이드 에뮬레이터의 크롬과 아이폰 시뮬레이터의 사파리에서 그 단계의 기능을 써 봄 | 단계 끝 |
@@ -215,7 +218,7 @@ export function useCreateFolder() {
 
 - 자동 테스트가 쓰는 도면은 직접 만든 작은 DXF(`src/test/fixtures/`). 저장소에 넣는 도면은 이것뿐
 - 실제 도면으로 하는 확인은 `samples/`의 도면으로 함. `samples/`가 비어 있으면 사용자에게 도면을 요청하고, 받지 못하면 그 확인을 건너뛴 뒤 세부 단계의 `note`에 적음
-- 화면 흐름 테스트는 `e2e/`에 두고 설정은 `playwright.config.ts`
+- 화면 흐름 테스트는 `e2e/`에 두고 설정은 `playwright.config.ts`. `pdfView*.spec.ts`는 PDF 열어 보기를 켠 상태에서만, `pdfViewOff.spec.ts`는 끈 상태에서만 돎. 시험용 PDF는 `e2e/pdfFile.ts`가 그때그때 만듦
 - 에뮬레이터로 볼 때는 `pnpm build` 뒤 `pnpm preview`로 띄운 `http://localhost:4173`을 엶. 안드로이드는 `adb reverse tcp:4173 tcp:4173`을 먼저 실행함
 - 안드로이드 에뮬레이터는 `-gpu swiftshader`로 켬. 다른 방식에서는 도면이 비거나 에뮬레이터가 꺼짐. 그래픽이 느리므로 시간은 재지 않음
 - 같은 규칙을 두 번 확인하지 않음. 규칙의 경계값은 순수 함수 테스트에서 확인
@@ -231,7 +234,7 @@ oxlint와 Prettier. 아래 설정은 oxlint 1.93.0, Prettier 3.10.1, `prettier-p
 | 플러그인 | typescript, react, jsx-a11y, import, unicorn, oxc, vitest |
 | 훅 규칙 | rules-of-hooks(오류), exhaustive-deps(경고). 같은 검사를 하는 새 규칙(react/hooks, react/exhaustive-effect-dependencies)은 같은 자리를 두 번 알리므로 끔 |
 | 낱개 규칙 | eqeqeq, no-var, prefer-const, no-console(warn과 error만 허용), no-explicit-any, consistent-type-imports, button-has-type, no-array-index-key |
-| 프로젝트 규칙 | no-alert, no-default-export, no-cycle, 상위 폴더 두 단계 import 금지, 페이지 경계, 의존 방향, 엔진과 utils의 React import 금지, 파일 길이 경고 |
+| 프로젝트 규칙 | no-alert, no-default-export, no-cycle, 상위 폴더 두 단계 import 금지, 페이지 경계, 의존 방향, 엔진, pdf, utils의 React import 금지, 파일 길이 경고 |
 
 켜지 않는 것
 - 모양 규칙(style 묶음). 모양은 Prettier가 맡음
@@ -293,8 +296,8 @@ oxlint와 Prettier. 아래 설정은 oxlint 1.93.0, Prettier 3.10.1, `prettier-p
     { "files": ["src/pages/not-found/**"], "rules": { "no-restricted-imports": ["error", { "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }, { "group": ["@/pages/library", "@/pages/library/**", "@/pages/viewer", "@/pages/viewer/**", "@/pages/settings", "@/pages/settings/**"], "message": "페이지 폴더끼리는 import하지 않음. 이동은 주소로" }] }] } },
     { "files": ["src/components/ui/**"], "rules": { "eqeqeq": ["error", "always", { "null": "ignore" }], "max-lines": "off", "react/only-export-components": "off", "react/no-object-type-as-default-prop": "off", "no-restricted-imports": ["error", { "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }, { "group": ["@/pages/**", "@/components/common/**"], "message": "ui 조각은 페이지와 common을 import하지 않음" }] }] } },
     { "files": ["src/components/common/**"], "rules": { "no-restricted-imports": ["error", { "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }, { "group": ["@/pages/**"], "message": "공용 조각은 페이지를 import하지 않음" }] }] } },
-    { "files": ["src/engine/**", "src/services/**", "src/queries/**", "src/hooks/**", "src/utils/**", "src/constants/**", "src/types/**"], "rules": { "no-restricted-imports": ["error", { "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }, { "group": ["@/components/**", "@/pages/**"], "message": "화면 조각을 거꾸로 import하지 않음" }] }] } },
-    { "files": ["src/engine/**", "src/utils/**"], "rules": { "no-restricted-imports": ["error", { "paths": [{ "name": "react", "message": "엔진과 순수 함수는 React를 import하지 않음" }], "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }, { "group": ["@/components/**", "@/pages/**"], "message": "화면 조각을 거꾸로 import하지 않음" }] }] } }
+    { "files": ["src/engine/**", "src/pdf/**", "src/services/**", "src/queries/**", "src/hooks/**", "src/utils/**", "src/constants/**", "src/types/**"], "rules": { "no-restricted-imports": ["error", { "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }, { "group": ["@/components/**", "@/pages/**"], "message": "화면 조각을 거꾸로 import하지 않음" }] }] } },
+    { "files": ["src/engine/**", "src/pdf/**", "src/utils/**"], "rules": { "no-restricted-imports": ["error", { "paths": [{ "name": "react", "message": "엔진과 순수 함수는 React를 import하지 않음" }], "patterns": [{ "group": ["../../*", "../../**"], "message": "상위 폴더 두 단계 이상은 @/ 경로로" }, { "group": ["@/components/**", "@/pages/**"], "message": "화면 조각을 거꾸로 import하지 않음" }] }] } }
   ]
 }
 ```
@@ -349,3 +352,5 @@ CLAUDE.md
 | `pnpm test` | Vitest. 한 파일은 `pnpm test <경로>` |
 | `pnpm test:e2e` | Playwright 화면 흐름 테스트. 빌드한 결과를 설치된 크롬으로 엶 |
 | `pnpm copy:workers` | 엔진의 워커 둘과 wasm을 `public/workers/`에 복사. `dev`와 `build`가 먼저 부름 |
+
+`dev`, `build`, `test:e2e` 앞에 `PDF_VIEW=on`을 붙이면 PDF 열어 보기를 켠 상태로 돎(`PDF_VIEW=on pnpm test:e2e`).

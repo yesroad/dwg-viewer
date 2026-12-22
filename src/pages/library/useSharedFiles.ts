@@ -1,12 +1,13 @@
 import { useEffect, useEffectEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { toast } from '@/components/ui/toast'
+import { OPENABLE_FORMATS_TEXT } from '@/constants/fileFormat'
 import { SHARED_PARAM } from '@/constants/routes'
 import { takeSharedFiles } from '@/services/sharedFiles'
 
 const NOT_RECEIVED_MESSAGE = {
   title: '공유한 파일을 받지 못했어요',
-  description: 'DWG, DXF 파일을 기기에 저장한 뒤 파일 열기로 열어 주세요.',
+  description: `${OPENABLE_FORMATS_TEXT} 파일을 기기에 저장한 뒤 파일 열기로 열어 주세요.`,
 }
 
 export function useSharedFiles(onReceive: (files: File[]) => void) {

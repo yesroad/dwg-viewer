@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { UNSUPPORTED_CONTENT_TEXT } from '@/constants/fileFormat'
 import type { Drawing } from '@/types/drawing'
 import { useRemoveDrawingAction } from '@/pages/library/useRemoveDrawingAction'
 
@@ -21,7 +22,7 @@ type Props = {
 
 const REASON_TEXT = {
   damaged: '파일이 손상된 것 같아요. 원본을 다시 받아서 추가해 주세요.',
-  unsupported: 'DWG나 DXF 형식의 내용이 아니에요. 원본 파일을 확인하고 다시 추가해 주세요.',
+  unsupported: UNSUPPORTED_CONTENT_TEXT,
 } as const
 
 export function OpenFailureDialog({ drawing, isOpen, onClose, onRemoved, onReopen }: Props) {

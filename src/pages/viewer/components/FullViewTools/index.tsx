@@ -7,14 +7,15 @@ import { FitButton } from '../FitButton'
 
 type Props = Pick<FullView, 'canTurn' | 'isTurned' | 'toggleTurn' | 'close'> & {
   closeButtonRef: Ref<HTMLButtonElement>
-  // 버튼과 같은 줄에 떠 있는 측정값
+  onFit: () => void
+  // 버튼과 같은 줄에 떠 있는 측정값이나 쪽 넘기기
   children: ReactNode
 }
 
 const ROUND_BUTTON = 'rounded-full border bg-background shadow-md'
 
 // 도면만 보는 동안 떠 있는 버튼. 휴대폰의 카메라와 홈 막대를 피하는 여백은 돌린 방향에 맞춰 자리를 바꿈
-export function FullViewTools({ closeButtonRef, canTurn, isTurned, toggleTurn, close, children }: Props) {
+export function FullViewTools({ closeButtonRef, canTurn, isTurned, toggleTurn, close, onFit, children }: Props) {
   return (
     <div
       className={cn(
@@ -24,7 +25,7 @@ export function FullViewTools({ closeButtonRef, canTurn, isTurned, toggleTurn, c
           : 'pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]',
       )}
     >
-      {/* 폭이 좁아 한 줄에 다 놓지 못하면 버튼은 그대로 두고 측정값만 아래 줄로 */}
+      {/* 폭이 좁아 한 줄에 다 놓지 못하면 버튼은 그대로 두고 나머지만 아래 줄로 */}
       <div className="flex flex-wrap-reverse items-end gap-2">
         {children}
         <div className="pointer-events-auto ml-auto flex gap-2">
@@ -53,7 +54,7 @@ export function FullViewTools({ closeButtonRef, canTurn, isTurned, toggleTurn, c
           </Button>
         </div>
       </div>
-      <FitButton className="pointer-events-auto self-end" />
+      <FitButton className="pointer-events-auto self-end" onClick={onFit} />
     </div>
   )
 }

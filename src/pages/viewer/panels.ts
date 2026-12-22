@@ -1,6 +1,8 @@
 export type PanelId = 'layers' | 'info' | 'search'
 
-export const PANEL_TABS: { id: PanelId; label: string }[] = [
+export type PanelTab = { id: PanelId; label: string }
+
+export const PANEL_TABS: PanelTab[] = [
   { id: 'layers', label: '레이어' },
   { id: 'info', label: '정보' },
   { id: 'search', label: '검색' },

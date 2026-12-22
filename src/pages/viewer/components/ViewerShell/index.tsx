@@ -4,6 +4,7 @@ import { cn } from 'cn'
 import { HelpButton } from '@/components/common/HelpButton'
 import { Button } from '@/components/ui/button'
 import { useGoBack } from '@/hooks/useGoBack'
+import type { HelpTopicId } from '@/types/help'
 
 export type ViewerBars = {
   layoutTabs?: ReactNode
@@ -28,10 +29,18 @@ type Props = {
   isFullView?: boolean
   // 도면의 바탕색과 맞추는 값. 영역의 높이가 소수이면 화면의 마지막 줄에 이 색이 비치는데, 다르면 흰 도면 아래에 어두운 줄로 보임
   canvasClassName?: string
+  helpTopicId?: HelpTopicId
   children: ReactNode
 }
 
-export function ViewerShell({ name, bars, isFullView = false, canvasClassName = 'bg-canvas', children }: Props) {
+export function ViewerShell({
+  name,
+  bars,
+  isFullView = false,
+  canvasClassName = 'bg-canvas',
+  helpTopicId = 'view',
+  children,
+}: Props) {
   const goBack = useGoBack()
 
   return (
@@ -48,12 +57,12 @@ export function ViewerShell({ name, bars, isFullView = false, canvasClassName = 
             </div>
           )}
           {bars?.fullViewButton}
-          <HelpButton topicId="view" isDisabled={bars?.isCommandRunning} />
+          <HelpButton topicId={helpTopicId} isDisabled={bars?.isCommandRunning} />
           {bars?.menu}
         </header>
         <header className="flex h-bar shrink-0 items-center gap-1 border-b px-3 max-lg:hidden">
           <h1 className="min-w-0 flex-1 truncate px-1 text-lg font-semibold">{name}</h1>
-          {bars?.toolbar ?? <HelpButton topicId="view" />}
+          {bars?.toolbar ?? <HelpButton topicId={helpTopicId} />}
         </header>
         <div className="flex min-h-0 flex-1 flex-col sideways:flex-row">
           <div

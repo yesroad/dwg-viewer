@@ -80,6 +80,7 @@
 | `idb` | 8.0.4 | ISC |
 | `fflate` | 0.8.4 | MIT |
 | `pdf-lib` | 1.17.1 | MIT |
+| `pdfjs-dist` | 6.5.438 | Apache-2.0 |
 | Pretendard | 1.3.9 | OFL-1.1 |
 | Vitest | 5.1.2 | MIT |
 | `@testing-library/react` | 16.3.3 | MIT |
@@ -92,7 +93,6 @@
 
 - Node 26(`.nvmrc`), pnpm 11(`package.json`의 `packageManager`)
 - 정확히 고정하는 것은 엔진 부품뿐. 그 밖의 부품은 잠금 파일로 맞춤
-- 위 표에 버전이 없는 부품(`pdfjs-dist`)은 설치할 때의 최신을 쓰고, 설치한 버전을 이 표에 더함
 - TypeScript 7은 `baseUrl` 옵션이 없음. `@/` 별칭은 `paths`만 적음
 - Playwright는 브라우저를 따로 받지 않고 컴퓨터에 설치된 크롬으로 돌림
 - 서비스 워커를 켜는 코드가 찾는 `workbox-window`는 `vite-plugin-pwa`와 함께 설치되는 것. `package.json`에 넣지 않고 `pnpm-workspace.yaml`의 `publicHoistPattern`으로 맨 위에서 보이게 함
@@ -101,8 +101,25 @@
 ## 용량 기준
 
 - 첫 화면은 엔진 없이 뜸. 엔진은 도면을 열 때 따로 불러옴
-- PDF 부품, `pdf-lib`, ZIP과 백업 코드는 쓸 때만 불러옴
+- PDF 부품, `pdf-lib`, PDF.js, ZIP과 백업 코드는 쓸 때만 불러옴
 - 참고 값(같은 조합의 시험 빌드에서 잰 압축 크기): 첫 화면 스크립트 약 80KB, 겹쳐 뜨는 부품 여섯 종류를 더하면 약 166KB, 엔진 약 1.4MB. 실제 값은 작업 `setup`에서 다시 재서 `docs/plan/check-results.md`에 적음
+
+## PDF.js
+
+PDF 열어 보기를 켠 빌드에만 들어감. 끈 빌드에는 PDF.js의 파일이 하나도 없음. 켜는 방법은 `docs/spec/deploy.md`.
+
+- `pdfjs-dist/legacy/build/`의 것을 씀. 기본 빌드는 iOS 17~18의 사파리에 없는 기능을 써서 열리지 않음
+- 함께 싣는 자료는 PDF.js의 기본 주소가 아니라 앱 안에서 꺼내 줌(`src/pdf/resources.ts`)
+
+| 자료 | 쓰이는 곳 | 라이선스 |
+|---|---|---|
+| `cmaps/*.bcmap` | 한글, 중국어, 일본어 PDF의 글자 번호를 글자로 바꾸는 표 | BSD(Adobe) |
+| `standard_fonts/`의 `FoxitSymbol.pfb`, `FoxitDingbats.pfb` | 폰트가 들어 있지 않은 PDF의 기호 | BSD(Foxit) |
+| `wasm/`의 `jbig2.wasm`, `openjpeg.wasm` | 스캔한 PDF의 그림(JBIG2, JPEG 2000) | BSD, Apache-2.0 |
+
+- 싣지 않는 것: `standard_fonts/`의 Liberation 폰트. GPL v2에 조건을 붙인 라이선스라 GPL-3.0인 앱에 함께 싣지 않음. 폰트가 들어 있지 않은 PDF의 한글, Helvetica, Times는 기기에 있는 폰트로 그림
+- `pdfjs-dist`가 Node용으로 함께 설치하려는 `@napi-rs/canvas`는 설치하지 않음(`pnpm-workspace.yaml`의 `ignoredOptionalDependencies`)
+- 버전을 올릴 때 확인하는 것: 폰트가 들어 있지 않은 한글 PDF, 기호, 스캔한 PDF, 비밀번호가 걸린 PDF, 두 휴대폰에서 열기, 바깥 요청 0건. PDF.js가 새로 찾는 자료가 있으면 콘솔에 "앱에 없는 PDF 자료"가 나옴
 
 ## shadcn 설정
 

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
-import { openFiles } from './library.ts'
+import { openFiles, OPENABLE_FORMATS_TEXT } from './library.ts'
 import { openFixture, readPixels, readScreen, switchLayout, waitForDrawing } from './screen.ts'
 
 test('DXF를 열면 선과 문자가 그려지고 바깥으로 나가는 요청이 없다', async ({ page, baseURL }) => {
@@ -66,8 +66,8 @@ test('브라우저가 그래픽 연결을 잃었다가 되찾으면 도면이 �
 
 test('도면이 아닌 파일을 고르면 알림만 뜨고 보던 도면은 그대로다', async ({ page }) => {
   await openFixture(page, 'basic.dxf')
-  await openFiles(page, { name: '평면도.pdf', content: '도면이 아닌 내용' })
-  await expect(page.getByText('DWG, DXF 파일만 열 수 있어요')).toBeVisible()
+  await openFiles(page, { name: '평면도.hwp', content: '도면이 아닌 내용' })
+  await expect(page.getByText(`${OPENABLE_FORMATS_TEXT} 파일만 열 수 있어요`)).toBeVisible()
   expect((await readScreen(page)).text).toBeGreaterThan(5000)
 })
 

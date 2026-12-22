@@ -1,4 +1,5 @@
-export type DrawingFormat = 'dwg' | 'dxf'
+// pdf는 PDF 열어 보기를 켠 빌드에서만 엶
+export type DrawingFormat = 'dwg' | 'dxf' | 'pdf'
 
 export type OpenFailure = 'damaged' | 'unsupported'
 

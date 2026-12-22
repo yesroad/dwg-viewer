@@ -2,7 +2,7 @@ import type { MouseEvent } from 'react'
 import { getActiveSpace, switchBackground } from '@/engine/background'
 import { switchLayout } from '@/engine/layout'
 import { background, layoutState } from '@/engine/status'
-import { fitDrawing } from '@/engine/view'
+import { fitDrawing, isWideDrawing } from '@/engine/view'
 import { useEngineState } from '@/hooks/useEngineState'
 import { useHotkey } from '@/hooks/useHotkey'
 import { useUpdateSetting } from '@/queries/setting/mutations'
@@ -35,7 +35,7 @@ export function useDrawingViewer(drawing: DrawingDetail) {
   const isOpened = state.status === 'opened'
   const prompt = measure.prompt ?? markup.prompt
   const isCommandRunning = prompt !== null
-  const { closeButtonRef, ...fullView } = useFullView()
+  const { closeButtonRef, ...fullView } = useFullView(isWideDrawing)
   const { panelRef, ...panels } = usePanels(isOpened && !fullView.isOpen)
 
   const selectLayout = (id: string) => {

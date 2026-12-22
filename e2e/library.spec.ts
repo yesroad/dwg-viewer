@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { addFolder, changeStoredDrawing, enterFolder, openFiles, openRowMenu } from './library.ts'
+import {
+  addFolder,
+  changeStoredDrawing,
+  enterFolder,
+  openFiles,
+  OPENABLE_FORMATS_TEXT,
+  openRowMenu,
+} from './library.ts'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -20,29 +27,30 @@ test('파일 하나를 열면 그 도면으로 이동하고, 앱을 다시 켜�
 
 test('파일 선택 창에는 도면 확장자만 넣고 여러 개를 고를 수 있다', async ({ page }) => {
   const input = page.locator('input[type="file"]')
-  await expect(input).toHaveAttribute('accept', '.dwg,.dxf')
+  const extensions = OPENABLE_FORMATS_TEXT.toLowerCase().split(', ')
+  await expect(input).toHaveAttribute('accept', new RegExp(`^\\.${extensions.join(',\\.')}`))
   await expect(input).toHaveAttribute('multiple')
 })
 
 test('여러 개를 고르면 목록에 넣고, 도면이 아닌 파일은 빼고 알린다', async ({ page }) => {
   await openFiles(page, 'basic.dxf', 'numbers.dxf', '../setup.ts')
   await expect(page.getByText('도면 2개를 추가했어요')).toBeVisible()
-  await expect(page.getByText('1개는 DWG, DXF 파일이 아니라서 뺐어요.')).toBeVisible()
+  await expect(page.getByText(`1개는 ${OPENABLE_FORMATS_TEXT} 파일이 아니라서 뺐어요.`)).toBeVisible()
   await expect(page).toHaveURL('/')
   await expect(page.getByRole('link', { name: /basic\.dxf/ })).toBeVisible()
   await expect(page.getByRole('link', { name: /numbers\.dxf/ })).toBeVisible()
 })
 
 test('도면이 아닌 확장자는 알림으로 막고 목록에 넣지 않는다', async ({ page }) => {
-  await openFiles(page, { name: '견적서.pdf', content: '%PDF-1.7' })
-  await expect(page.getByText('DWG, DXF 파일만 열 수 있어요.')).toBeVisible()
+  await openFiles(page, { name: '견적서.hwp', content: '도면이 아닌 내용' })
+  await expect(page.getByText(`${OPENABLE_FORMATS_TEXT} 파일만 열 수 있어요.`)).toBeVisible()
   await expect(page.getByText('도면이 없어요', { exact: true })).toBeVisible()
 })
 
 test('확장자만 도면인 파일은 실패 행으로 남고, 이유를 보고 지울 수 있다', async ({ page }) => {
   await openFiles(page, { name: '사진.dwg', content: '사진 파일의 내용' })
   const dialog = page.getByRole('dialog', { name: '파일을 열 수 없어요' })
-  await expect(dialog).toContainText('DWG나 DXF 형식의 내용이 아니에요.')
+  await expect(dialog).toContainText('형식의 내용이 아니에요.')
   await page.keyboard.press('Escape')
 
   await page.getByRole('button', { name: /사진\.dwg.*형식이 아니에요/ }).click()

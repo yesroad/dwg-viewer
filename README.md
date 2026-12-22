@@ -53,6 +53,8 @@ pnpm dev
 | PDF 저장 `@mlightcad/cad-pdf-core`, `pdf-renderer`                       | MIT        |
 | 도곽별 PDF `pdf-lib`, PDF 부품 안에 묶인 `pdf-lib`, `@pdf-lib/fontkit`   | MIT        |
 | ZIP 묶기 `fflate`                                                        | MIT        |
+| PDF 열기(꺼 둠) `pdfjs-dist`                                             | Apache-2.0 |
+| PDF 열기에 함께 쓰는 Adobe CMap, Foxit 기호 폰트, JBIG2, OpenJPEG        | BSD        |
 | PDF 부품 안에 묶인 `pako`                                                | MIT, Zlib  |
 | DWG 읽기 `@mlightcad/libredwg-converter`, `libredwg-web`                 | GPL-3.0    |
 | Pretendard(폰트)                                                         | OFL-1.1    |

@@ -1,10 +1,14 @@
 import { ArrowsOutSimpleIcon } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
+import { dragView, endDrag, startDrag } from '@/engine/input'
 import { openProgress } from '@/engine/status'
+import { fitDrawing } from '@/engine/view'
 import { useEngineState } from '@/hooks/useEngineState'
 import type { DrawingDetail } from '@/types/drawing'
 import { useDrawingViewer } from '@/pages/viewer/useDrawingViewer'
 import { CommandGuide } from '../CommandGuide'
+import { DragPad } from '../DragPad'
+import { DrawingSearch } from '../DrawingSearch'
 import { DrawingStage } from '../DrawingStage'
 import { DrawingToolbar } from '../DrawingToolbar'
 import { DrawingTools } from '../DrawingTools'
@@ -19,7 +23,6 @@ import { OpenFailureMessage } from '../OpenFailureMessage'
 import { OpenProgress } from '../OpenProgress'
 import { PanelSheet } from '../PanelSheet'
 import { PanelTabs } from '../PanelTabs'
-import { SearchPanel } from '../SearchPanel'
 import { StatusBar } from '../StatusBar'
 import { ViewerShell } from '../ViewerShell'
 import { WorkingPill } from '../WorkingPill'
@@ -71,7 +74,7 @@ export function DrawingViewer({ drawing }: Props) {
     layers: <LayerPanel />,
     info: <InfoPanel drawing={drawing} />,
     search: (
-      <SearchPanel
+      <DrawingSearch
         textSearch={viewer.textSearch}
         isCommandRunning={isCommandRunning}
         onClose={() => panels.setIsSheetOpen(false)}
@@ -104,7 +107,7 @@ export function DrawingViewer({ drawing }: Props) {
     tools: guide || <DrawingTools {...toolProps} />,
     status: <StatusBar leading={prompt ? guide : layoutTabs} {...backgroundProps} />,
     panel: panels.isFixed && (
-      <PanelTabs ref={panelRef} panelId={panels.panelId} onChange={panels.setPanelId}>
+      <PanelTabs ref={panelRef} tabs={panels.tabs} panelId={panels.panelId} onChange={panels.setPanelId}>
         {panel}
       </PanelTabs>
     ),
@@ -119,16 +122,21 @@ export function DrawingViewer({ drawing }: Props) {
       isFullView={fullView.isOpen}
       canvasClassName={viewer.background === 'dark' ? 'bg-black' : 'bg-white'}
     >
-      <DrawingStage ref={containerRef} isTurned={fullView.isTurned}>
+      <DrawingStage
+        ref={containerRef}
+        isTurned={fullView.isTurned}
+        // 엔진은 화면이 돌아간 것을 몰라, 돌려 보는 동안 직접 손가락을 받으면 도면이 손가락과 직각으로 움직이는 문제
+        pad={fullView.isTurned && <DragPad onDrag={dragView} onDragStart={startDrag} onDragEnd={endDrag} />}
+      >
         {fullView.isOpen ? (
-          <FullViewTools closeButtonRef={viewer.closeButtonRef} {...fullView}>
+          <FullViewTools closeButtonRef={viewer.closeButtonRef} onFit={fitDrawing} {...fullView}>
             {measured}
           </FullViewTools>
         ) : (
           <div className="pointer-events-none absolute inset-x-2 top-2 flex lg:inset-x-3 lg:top-3">{measured}</div>
         )}
         {isOpened && !isCommandRunning && !fullView.isOpen && (
-          <FitButton className="absolute right-2 bottom-2 lg:hidden" />
+          <FitButton className="absolute right-2 bottom-2 lg:hidden" onClick={fitDrawing} />
         )}
       </DrawingStage>
       {!isOpened && <EngineProgress />}

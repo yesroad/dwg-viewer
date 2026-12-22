@@ -1,42 +1,39 @@
-import { useMemo, useRef, type SyntheticEvent } from 'react'
+import { useRef, type SyntheticEvent } from 'react'
 import { SEARCH_RESULT_LIMIT } from '@/constants/limits'
 import { MEDIA } from '@/constants/media'
-import { layoutState } from '@/engine/status'
-import { findTexts, type TextMatch } from '@/engine/textSearch'
-import { useEngineState } from '@/hooks/useEngineState'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import type { TextSearch } from '@/pages/viewer/useTextSearch'
 
-type Options = {
-  textSearch: TextSearch
-  isCommandRunning: boolean
+export type SearchRow = {
+  id: string
+  text: string
+  // 오른쪽 끝에 적는 종류나 쪽
+  tag: string
+  description?: string
+  isDisabled?: boolean
+}
+
+export type SearchResults<T> = {
+  matches: T[]
+  toRow: (match: T) => SearchRow
+  currentId: string | null
+  // visibleRight는 도면이 서랍에 가리지 않고 보이는 오른쪽 끝(창의 왼쪽부터 px)
+  onSelect: (match: T, visibleRight: number) => unknown
   onClose: () => void
 }
 
-export function useSearchPanel({ textSearch, isCommandRunning, onClose }: Options) {
-  const { query, currentId, moveTo } = textSearch
+export function useSearchPanel<T>({ matches, toRow, currentId, onSelect, onClose }: SearchResults<T>) {
   const isWide = useMediaQuery(MEDIA.wide)
-  const { layouts, activeId } = useEngineState(layoutState)
   const panelRef = useRef<HTMLElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  // 꺼진 레이어의 문자는 빠지는데, 레이어 패널과 함께 보이는 일이 없어 열릴 때 다시 찾는 것으로 충분
-  const matches = useMemo(() => findTexts(query.text, query.layoutId), [query])
 
   const shownMatches = matches.slice(0, SEARCH_RESULT_LIMIT)
-  const currentIndex = shownMatches.findIndex(({ textEntityId }) => textEntityId === currentId)
-  // 결과가 여러 배치에 걸치면 모든 행에 배치 이름을 적음
-  const hasOtherLayout = matches.some(({ layoutId }) => layoutId !== query.layoutId)
+  const rows = shownMatches.map(toRow)
+  const currentIndex = rows.findIndex(({ id }) => id === currentId)
 
-  const getLayoutName = ({ layoutId }: TextMatch) =>
-    hasOtherLayout ? layouts.find(({ id }) => id === layoutId)?.name : undefined
-
-  // 측정, 마크업 중에는 배치를 바꿀 수 없음
-  const isBlocked = ({ layoutId }: TextMatch) => isCommandRunning && layoutId !== activeId
-
-  const selectMatch = (match: TextMatch) => {
+  const select = (index: number) => {
     // 움직이는 중인 서랍의 자리는 믿을 수 없어, 도면이 보이는 오른쪽 끝은 폭으로 계산
     const coveredWidth = isWide && panelRef.current ? panelRef.current.offsetWidth : 0
-    void moveTo(match, window.innerWidth - coveredWidth)
+    onSelect(shownMatches[index], window.innerWidth - coveredWidth)
     if (!isWide) onClose()
   }
 
@@ -47,20 +44,10 @@ export function useSearchPanel({ textSearch, isCommandRunning, onClose }: Option
       inputRef.current?.blur()
       return
     }
-    const following = [...shownMatches.slice(currentIndex + 1), ...shownMatches.slice(0, currentIndex + 1)]
-    const next = following.find((match) => !isBlocked(match))
-    if (next) selectMatch(next)
+    const following = [...rows.slice(currentIndex + 1), ...rows.slice(0, currentIndex + 1)]
+    const next = following.find(({ isDisabled }) => !isDisabled)
+    if (next) select(rows.indexOf(next))
   }
 
-  return {
-    panelRef,
-    inputRef,
-    totalCount: matches.length,
-    shownMatches,
-    currentIndex,
-    getLayoutName,
-    isBlocked,
-    selectMatch,
-    handleSubmit,
-  }
+  return { panelRef, inputRef, totalCount: matches.length, rows, currentIndex, select, handleSubmit }
 }

@@ -31,10 +31,10 @@ files
 | `hash` | 내용 해시. 도면의 ID |
 | `name` | 파일 이름 |
 | `size` | 크기(바이트) |
-| `format`, `version` | 형식(dwg, dxf)과 파일 머리글의 버전(AC1032 등) |
+| `format`, `version` | 형식(dwg, dxf, PDF 열어 보기를 켜고 넣은 pdf)과 파일 머리글의 버전(AC1032 등. PDF는 `null`) |
 | `folderId` | 든 폴더의 ID. 맨 위면 `null` |
-| `thumbnail` | 썸네일(PNG 바이트). 아직 열지 않았으면 `null` |
-| `summary` | 객체 수, 배치, 대체된 폰트 |
+| `thumbnail` | 썸네일(PNG 바이트). 아직 열지 않았거나 비밀번호가 걸린 PDF면 `null` |
+| `summary` | 객체 수, 배치, 대체된 폰트. PDF는 `null` |
 | `openFailure` | 열지 못한 이유. 손상은 `damaged`, 미지원 형식은 `unsupported`, 열렸거나 아직 열지 않았으면 `null` |
 | `openedAt` | 마지막으로 연 시각. 최근 탭의 순서 |
 | `createdAt`, `updatedAt` | 만든 시각, 고친 시각 |

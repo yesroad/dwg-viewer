@@ -1,31 +1,19 @@
 import { useEffect, useRef } from 'react'
 import { CaretRightIcon } from '@phosphor-icons/react'
 import { ListRow } from '@/components/common/ListRow'
-import type { TextMatch } from '@/engine/textSearch'
+import type { SearchRow } from '@/pages/viewer/components/SearchPanel/useSearchPanel'
 import { splitByMatch } from '@/utils/searchText'
 
 type Props = {
-  match: TextMatch
+  row: SearchRow
   query: string
-  layoutName?: string
   isCurrent: boolean
-  isDisabled: boolean
   onSelect: () => void
 }
 
-const KIND_LABELS: Record<TextMatch['kind'], string> = {
-  text: '문자',
-  mtext: '문자',
-  attribute: '블록',
-  block: '블록',
-  dimension: '치수',
-  leader: '지시선',
-  table: '표',
-}
-
-export function MatchRow({ match, query, layoutName, isCurrent, isDisabled, onSelect }: Props) {
+export function MatchRow({ row: { text, tag, description, isDisabled }, query, isCurrent, onSelect }: Props) {
   const rowRef = useRef<HTMLButtonElement>(null)
-  const { before, match: matched, after } = splitByMatch(match.text, query)
+  const { before, match, after } = splitByMatch(text, query)
 
   useEffect(() => {
     if (isCurrent) rowRef.current?.scrollIntoView({ block: 'nearest' })
@@ -34,18 +22,18 @@ export function MatchRow({ match, query, layoutName, isCurrent, isDisabled, onSe
   return (
     <ListRow
       ref={rowRef}
-      title={match.text}
+      title={text}
       label={
         <>
           {before}
-          <mark className="bg-transparent text-primary">{matched}</mark>
+          <mark className="bg-transparent text-primary">{match}</mark>
           {after}
         </>
       }
-      description={layoutName}
+      description={description}
       trailing={
         <>
-          <span className="shrink-0 text-sm text-muted-foreground dense:text-xs">{KIND_LABELS[match.kind]}</span>
+          <span className="shrink-0 text-sm text-muted-foreground tabular-nums dense:text-xs">{tag}</span>
           <CaretRightIcon className="shrink-0 text-[16px] text-muted-foreground dense:text-[14px]" />
         </>
       }

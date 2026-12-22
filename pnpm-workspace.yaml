@@ -7,3 +7,7 @@ overrides:
 # vite-plugin-pwa와 함께 설치되지만, 서비스 워커를 켜는 코드가 맨 위 node_modules에서 찾는 부품
 publicHoistPattern:
   - workbox-window
+
+# pdfjs-dist가 Node에서 그림을 그릴 때만 쓰는 부품. 브라우저에서는 쓰지 않음
+ignoredOptionalDependencies:
+  - '@napi-rs/canvas'

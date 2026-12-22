@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type CDPSession, type Page } from '@playwright/test'
-import { addFolder, enterFolder } from './library.ts'
+import { addFolder, enterFolder, OPENABLE_FORMATS_TEXT } from './library.ts'
 import { waitForDrawing } from './screen.ts'
 
 type SharedFile = { name: string; content: string | Buffer }
@@ -77,14 +77,14 @@ test('여러 개를 공유로 받으면 목록에 넣고, 도면이 아닌 파�
     { name: '현장 사진.jpg', content: '사진' },
   ])
   await expect(page.getByText('도면 2개를 추가했어요')).toBeVisible()
-  await expect(page.getByText('1개는 DWG, DXF 파일이 아니라서 뺐어요.')).toBeVisible()
+  await expect(page.getByText(`1개는 ${OPENABLE_FORMATS_TEXT} 파일이 아니라서 뺐어요.`)).toBeVisible()
   await expect(page).toHaveURL('/')
   await expect(page.getByRole('link', { name: /[12]층 평면도\.dxf/ })).toHaveCount(2)
 })
 
 test('도면이 아닌 파일을 공유로 받으면 목록에 넣지 않고 알린다', async ({ page }) => {
   await share(page, [{ name: '현장 사진.jpg', content: '사진' }])
-  await expect(page.getByText('DWG, DXF 파일만 열 수 있어요.')).toBeVisible()
+  await expect(page.getByText(`${OPENABLE_FORMATS_TEXT} 파일만 열 수 있어요.`)).toBeVisible()
   await expect(page.getByText('도면이 없어요', { exact: true })).toBeVisible()
 })
 

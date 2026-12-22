@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from '@/components/ui/toast'
+import { OPENABLE_FORMATS_TEXT } from '@/constants/fileFormat'
 import { STORAGE_ERROR_MESSAGE } from '@/constants/storage'
 import { useCreateDrawing, useRemoveDrawing, useUpdateDrawing } from '@/queries/drawing/mutations'
 import { readDrawingFile } from '@/services/files'
@@ -19,7 +20,10 @@ type Options = {
   onOpenFailure: (drawing: Drawing) => void
 }
 
-const UNSUPPORTED_MESSAGE = { title: '파일을 열 수 없어요', description: 'DWG, DXF 파일만 열 수 있어요.' }
+const UNSUPPORTED_MESSAGE = {
+  title: '파일을 열 수 없어요',
+  description: `${OPENABLE_FORMATS_TEXT} 파일만 열 수 있어요.`,
+}
 
 const UNREADABLE_MESSAGE = {
   title: '파일을 읽지 못했어요',

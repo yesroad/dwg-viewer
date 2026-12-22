@@ -2,6 +2,7 @@ import type { MouseEvent } from 'react'
 import { FolderPlusIcon } from '@phosphor-icons/react'
 import { ListRow } from '@/components/common/ListRow'
 import { StateMessage } from '@/components/common/StateMessage'
+import { OPENABLE_FORMATS_TEXT } from '@/constants/fileFormat'
 import type { Drawing } from '@/types/drawing'
 import type { Folder } from '@/types/folder'
 import { countInside, formatCounts, getPathText } from '@/utils/folderTree'
@@ -22,11 +23,13 @@ type Props = {
   onEnterFolder: (id: string, event: MouseEvent) => void
 }
 
+const OPEN_GUIDE = `${OPENABLE_FORMATS_TEXT} 파일을 열면 여기에 보여요.`
+
 const EMPTY_MESSAGE = {
   search: { title: '검색 결과가 없어요', description: '이름의 일부만 입력해도 전체 폴더에서 찾아요.' },
-  recent: { title: '최근에 연 도면이 없어요', description: 'DWG, DXF 파일을 열면 여기에 보여요.' },
+  recent: { title: '최근에 연 도면이 없어요', description: OPEN_GUIDE },
   folder: { title: '빈 폴더예요', description: '파일을 열면 이 폴더에 들어가요. 있는 도면은 메뉴에서 옮길 수 있어요.' },
-  top: { title: '도면이 없어요', description: 'DWG, DXF 파일을 열면 여기에 보여요.' },
+  top: { title: '도면이 없어요', description: OPEN_GUIDE },
 }
 
 export function LibraryList({ view, rows, folders, drawings, folderId, currentHash, actions, onEnterFolder }: Props) {

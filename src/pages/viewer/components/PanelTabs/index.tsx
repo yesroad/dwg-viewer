@@ -1,9 +1,10 @@
 import type { ReactNode, Ref } from 'react'
 import { Tabs } from '@/components/common/Tabs'
-import { PANEL_TABS, type PanelId } from '@/pages/viewer/panels'
+import type { PanelId, PanelTab } from '@/pages/viewer/panels'
 
 type Props = {
   ref: Ref<HTMLDivElement>
+  tabs: PanelTab[]
   panelId: PanelId
   onChange: (id: PanelId) => void
   children: ReactNode
@@ -11,12 +12,12 @@ type Props = {
 
 const PANEL_ELEMENT_ID = 'viewer-panel'
 
-export function PanelTabs({ ref, panelId, onChange, children }: Props) {
+export function PanelTabs({ ref, tabs, panelId, onChange, children }: Props) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Tabs
         label="도면 패널"
-        tabs={PANEL_TABS}
+        tabs={tabs}
         value={panelId}
         panelId={PANEL_ELEMENT_ID}
         onChange={onChange}

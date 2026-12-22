@@ -13,6 +13,7 @@ import {
   EyeIcon,
   FileIcon,
   FilePdfIcon,
+  FilesIcon,
   FolderIcon,
   FolderOpenIcon,
   FrameCornersIcon,
@@ -22,6 +23,7 @@ import {
   InfoIcon,
   LayoutIcon,
   LinkIcon,
+  LockIcon,
   MagnifyingGlassIcon,
   PencilSimpleLineIcon,
   PlusIcon,
@@ -36,6 +38,7 @@ import {
   type Icon,
 } from '@phosphor-icons/react'
 import type { HelpTermId, HelpTopicId } from '@/types/help'
+import { OPENABLE_FORMATS_TEXT } from './fileFormat'
 
 export type HelpItem = {
   Icon: Icon
@@ -59,8 +62,8 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
       {
         Icon: PlusIcon,
         name: '파일 열기',
-        text: 'DWG, DXF 파일을 골라 열어요.',
-        pcText: 'DWG, DXF 파일을 골라 열어요. 화면에 끌어다 놓아도 돼요.',
+        text: `${OPENABLE_FORMATS_TEXT} 파일을 골라 열어요.`,
+        pcText: `${OPENABLE_FORMATS_TEXT} 파일을 골라 열어요. 화면에 끌어다 놓아도 돼요.`,
       },
       {
         Icon: ShareNetworkIcon,
@@ -118,6 +121,48 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
         pcText: '도면 안의 글자를 찾아 옮겨 가요. 단축키는 Ctrl+F예요.',
       },
       { Icon: CircleHalfIcon, name: '배경', text: '검정, 흰색, 흑백. 햇빛 아래에서는 흑백이 읽기 쉬워요.' },
+    ],
+  },
+  pdf: {
+    title: 'PDF 보기',
+    summary: '쪽 넘기기, 검색, 비밀번호',
+    Icon: FilePdfIcon,
+    items: [
+      {
+        Icon: FilesIcon,
+        name: '쪽 넘기기',
+        text: '화살표를 눌러 한 쪽씩 넘겨요.',
+        pcText: '화살표를 눌러 한 쪽씩 넘겨요. 단축키는 PageUp, PageDown이에요.',
+      },
+      {
+        Icon: ArrowsOutCardinalIcon,
+        name: '확대와 이동',
+        text: '두 손가락으로 확대하고 한 손가락으로 옮겨요.',
+        pcText: '휠로 확대하고 끌어서 옮겨요.',
+      },
+      {
+        Icon: CornersOutIcon,
+        name: '전체 보기',
+        text: '한 쪽 전체를 화면에 맞춰요.',
+        pcText: '한 쪽 전체를 화면에 맞춰요. 단축키는 F예요.',
+      },
+      {
+        Icon: ArrowsOutSimpleIcon,
+        name: '도면만 보기',
+        text: '버튼을 숨기고 크게 봐요. 긴 쪽은 돌려서 채워요.',
+        pcText: '버튼과 목록을 숨기고 크게 봐요. Esc로 끝내요.',
+      },
+      {
+        Icon: MagnifyingGlassIcon,
+        name: '문자 검색',
+        text: '모든 쪽에서 글자를 찾아 그 자리로 옮겨 가요. 그림이나 선으로 된 글자는 찾지 못해요.',
+        pcText: '모든 쪽에서 글자를 찾아 옮겨 가요. 단축키는 Ctrl+F예요. 그림이나 선으로 된 글자는 찾지 못해요.',
+      },
+      {
+        Icon: LockIcon,
+        name: '비밀번호',
+        text: '비밀번호가 걸린 PDF는 열 때마다 물어요. 비밀번호는 저장하지 않아요.',
+      },
     ],
   },
   measure: {

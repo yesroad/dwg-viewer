@@ -29,6 +29,14 @@ it('화면의 주제로 열리고, 전체 도움말에서 다른 주제로 넘�
   expect(within(dialog).getByRole('region', { name: '측정과 마크업' })).toHaveFocus()
 })
 
+it('PDF 열어 보기를 끈 빌드에서는 PDF 주제가 목록에 없다', async () => {
+  render(<HelpButton topicId="view" />)
+  const dialog = await open()
+  fireEvent.click(within(dialog).getByRole('button', { name: '전체 도움말' }))
+  expect(within(dialog).queryByRole('button', { name: /PDF 보기/ })).not.toBeInTheDocument()
+  expect(within(dialog).getAllByRole('listitem')).toHaveLength(6)
+})
+
 it('닫았다가 다시 열면 그 화면의 주제로 돌아온다', async () => {
   render(<HelpButton topicId="view" />)
   const dialog = await open()

@@ -3,6 +3,7 @@ import { IconBox } from '@/components/common/IconBox'
 import { ListRow } from '@/components/common/ListRow'
 import { RowCaret } from '@/components/common/RowCaret'
 import { Sheet } from '@/components/common/Sheet'
+import { IS_PDF_VIEW_ON } from '@/constants/fileFormat'
 import { HELP_TOPICS } from '@/constants/help'
 import type { HelpTopicId } from '@/types/help'
 import { HelpRow } from './components/HelpRow'
@@ -14,7 +15,7 @@ type Props = {
   topicId?: HelpTopicId
 }
 
-const TOPIC_IDS = Object.keys(HELP_TOPICS) as HelpTopicId[]
+const TOPIC_IDS = (Object.keys(HELP_TOPICS) as HelpTopicId[]).filter((id) => IS_PDF_VIEW_ON || id !== 'pdf')
 
 export function Help({ trigger, topicId: firstTopicId }: Props) {
   const { contentRef, isOpen, topicId, handleOpenChange, showTopic } = useHelp(firstTopicId)

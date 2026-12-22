@@ -1,6 +1,8 @@
 import type { Page } from '@playwright/test'
 
-type NewFile = { name: string; content: string }
+type NewFile = { name: string; content: string | Buffer }
+
+export const OPENABLE_FORMATS_TEXT = process.env.PDF_VIEW === 'on' ? 'DWG, DXF, PDF' : 'DWG, DXF'
 
 export async function openFiles(page: Page, ...files: (string | NewFile)[]) {
   const input = page.locator('input[type="file"]')
@@ -38,7 +40,7 @@ export async function openRowMenu(page: Page, name: string, item: string) {
 export async function changeStoredDrawing(
   page: Page,
   name: string,
-  values: { openFailure: 'damaged' } | { thumbnail: 'image' },
+  values: { openFailure: 'damaged' } | { thumbnail: 'image' } | { format: 'pdf' },
 ) {
   await page.evaluate(
     async ([targetName, changed]) => {

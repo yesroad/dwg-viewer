@@ -52,7 +52,7 @@ const isDrawing = hasShape({
   hash: isHash,
   name: isText,
   size: isCount,
-  format: isOneOf('dwg', 'dxf'),
+  format: isOneOf('dwg', 'dxf', 'pdf'),
   version: isNullOr(isText),
   folderId: isNullOr(isText),
   summary: isNullOr(hasShape({ entityCount: isCount, layouts: isListOf(isText), replacedFonts: isListOf(isText) })),

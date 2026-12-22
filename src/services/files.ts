@@ -1,7 +1,7 @@
 import type { DrawingInput } from '@/services/storage/drawing'
 import type { DrawingDetail } from '@/types/drawing'
 import { hashContent } from '@/utils/contentHash'
-import { readDrawingHeader } from '@/utils/drawingFile'
+import { getNamedFormat, readDrawingHeader } from '@/utils/drawingFile'
 
 // 바로 해제하지 않는 것은 사파리가 내려받기를 시작한 뒤에도 주소를 읽기 때문
 const REVOKE_DELAY_MS = 60_000
@@ -20,9 +20,9 @@ export function downloadFile(file: File): void {
   setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS)
 }
 
-// 종류를 비워 두면 안드로이드 크롬이 저장하는 이름 끝에 .txt를 붙이기 때문
-export function getOriginalFile({ name, file }: DrawingDetail): File {
-  return new File([file], name, { type: 'application/octet-stream' })
+// 종류를 비워 두면 안드로이드 크롬이 저장하는 이름 끝에 .txt를 붙이기 때문. PDF는 종류까지 맞아야 크롬에서 공유됨
+export function getOriginalFile({ name, format, file }: DrawingDetail): File {
+  return new File([file], name, { type: format === 'pdf' ? 'application/pdf' : 'application/octet-stream' })
 }
 
 export async function readDrawingFile(file: File): Promise<Omit<DrawingInput, 'folderId'>> {
@@ -33,7 +33,7 @@ export async function readDrawingFile(file: File): Promise<Omit<DrawingInput, 'f
     // 맥과 아이폰의 파일 이름은 자모가 풀려 있어, 그대로 두면 다른 기기에서 글자가 벌어져 보이고 검색되지 않음
     name: file.name.normalize('NFC'),
     size: file.size,
-    format: header?.format ?? (file.name.toLowerCase().endsWith('.dxf') ? 'dxf' : 'dwg'),
+    format: header?.format ?? getNamedFormat(file.name) ?? 'dwg',
     version: header?.version ?? null,
     // 고른 파일을 그대로 저장하지 않는 것은 원본이 옮겨지거나 지워지면 함께 읽지 못하게 되기 때문
     file: new Blob([content]),

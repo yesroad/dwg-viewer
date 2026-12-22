@@ -1,12 +1,11 @@
 import { useEffect, useEffectEvent, useRef, useState, type MouseEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { MEDIA } from '@/constants/media'
-import { isWideDrawing } from '@/engine/view'
 import { useHotkey } from '@/hooks/useHotkey'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 
 // 막대와 목록을 숨기고 도면만 화면에 채움. 세로로 든 휴대폰에서는 가로로 긴 도면이 막대를 숨겨도 커지지 않아 90도 돌림
-export function useFullView() {
+export function useFullView(isWide: () => boolean) {
   const canTurn = useMediaQuery(MEDIA.uprightTouch)
   const openerRef = useRef<HTMLElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
@@ -17,7 +16,7 @@ export function useFullView() {
   const open = ({ currentTarget }: MouseEvent<HTMLElement>) => {
     openerRef.current = currentTarget
     flushSync(() => {
-      setIsTurnOn(isWideDrawing())
+      setIsTurnOn(isWide())
       setIsOpen(true)
     })
     // 누른 버튼이 숨어 포커스가 갈 곳을 잃음
