@@ -5,7 +5,6 @@ import { Help } from '@/components/common/Help'
 import { SearchField } from '@/components/common/SearchField'
 import { Tabs } from '@/components/common/Tabs'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { DRAWING_FILE_ACCEPT } from '@/utils/drawingFile'
 import { formatFileSize } from '@/utils/format'
 import { DropHint } from './components/DropHint'
 import { FolderPath } from './components/FolderPath'
@@ -90,7 +89,7 @@ export function LibraryPage() {
           type="file"
           multiple
           hidden
-          accept={DRAWING_FILE_ACCEPT}
+          accept={page.fileAccept}
           onChange={page.handleFileChange}
         />
         <Button

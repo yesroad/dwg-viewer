@@ -28,7 +28,7 @@ test('PDF 열어 보기를 끄면 DWG, DXF만 고르고 열며, 안내에도 PDF
 
 test('켜면 PDF도 고르고, 안내에도 함께 적음', async () => {
   const app = await loadWith('on')
-  expect(app.DRAWING_FILE_ACCEPT).toBe('.dwg,.dxf,.pdf,application/octet-stream')
+  expect(app.DRAWING_FILE_ACCEPT).toBe('.dwg,.dxf,.pdf')
   expect(app.isDrawingFile('평면도.PDF')).toBe(true)
   expect(app.getNamedFormat('평면도.PDF')).toBe('pdf')
   expect(app.UNSUPPORTED_CONTENT_TEXT).toMatch(/^DWG, DXF, PDF 형식의 내용이 아니에요/)

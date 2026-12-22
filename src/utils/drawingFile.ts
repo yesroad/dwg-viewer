@@ -1,4 +1,4 @@
-import { IS_PDF_VIEW_ON, OPENABLE_FORMATS } from '@/constants/fileFormat'
+import { OPENABLE_FORMATS } from '@/constants/fileFormat'
 import type { DrawingFormat } from '@/types/drawing'
 
 export type DrawingHeader = { format: DrawingFormat; version: string | null }
@@ -15,10 +15,10 @@ const BINARY_DXF_VERSION = /\$ACADVER\0.{1,2}(AC\d{4})/s
 const PDF_MARK = /^[^]{0,1019}%PDF-/
 
 // 확장자만 넣는 것은, 비워 두거나 image/vnd.dwg를 더하면 안드로이드 크롬이 카메라 권한부터 묻기 때문
-const EXTENSIONS_ACCEPT = OPENABLE_FORMATS.map((format) => `.${format}`).join()
+export const DRAWING_FILE_ACCEPT = OPENABLE_FORMATS.map((format) => `.${format}`).join()
 
-// 아이폰은 아는 형식인 PDF가 섞이면 그것만 남기고 DWG와 DXF를 흐리게 막음. 모르는 형식까지 받게 해야 함께 고를 수 있음
-export const DRAWING_FILE_ACCEPT = IS_PDF_VIEW_ON ? `${EXTENSIONS_ACCEPT},application/octet-stream` : EXTENSIONS_ACCEPT
+// 손가락으로 쓰는 기기에서 쓰는 값. 모르는 형식까지 받아야 아이폰이 사진 메뉴 없이 파일 창을 바로 띄우고, PDF가 섞여도 DWG와 DXF를 흐리게 막지 않음
+export const TOUCH_FILE_ACCEPT = `${DRAWING_FILE_ACCEPT},application/octet-stream`
 
 // 확장자로 본 형식. 여는 형식이 아니면 undefined
 export function getNamedFormat(fileName: string): DrawingFormat | undefined {

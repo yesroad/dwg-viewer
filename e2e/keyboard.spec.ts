@@ -90,6 +90,7 @@ test('키보드만으로 폴더를 만들어 도면을 옮기고, 그 폴더에 
   await tabTo(page, moving.getByRole('button', { name: '현장' }))
   await page.keyboard.press('Enter')
   await expect(page.getByText('도면을 옮겼어요')).toBeVisible()
+  await expect(moving).toHaveCount(0)
 
   await tabTo(page, getFolderRow(page, '현장'))
   await page.keyboard.press('Enter')

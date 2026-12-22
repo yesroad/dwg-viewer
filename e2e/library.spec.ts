@@ -8,6 +8,8 @@ import {
   openRowMenu,
 } from './library.ts'
 
+const EXTENSIONS = `.${OPENABLE_FORMATS_TEXT.toLowerCase().replaceAll(', ', ',.')}`
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await expect(page.getByText('도면이 없어요', { exact: true })).toBeVisible()
@@ -27,8 +29,7 @@ test('파일 하나를 열면 그 도면으로 이동하고, 앱을 다시 켜�
 
 test('파일 선택 창에는 도면 확장자만 넣고 여러 개를 고를 수 있다', async ({ page }) => {
   const input = page.locator('input[type="file"]')
-  const extensions = OPENABLE_FORMATS_TEXT.toLowerCase().split(', ')
-  await expect(input).toHaveAttribute('accept', new RegExp(`^\\.${extensions.join(',\\.')}`))
+  await expect(input).toHaveAttribute('accept', EXTENSIONS)
   await expect(input).toHaveAttribute('multiple')
 })
 
@@ -129,4 +130,14 @@ test('목록에서 삭제하면 확인한 뒤 지우고, 보고 있던 도면이
   await expect(page.getByText('도면을 목록에서 삭제했어요')).toBeVisible()
   await expect(page.getByText('도면이 없어요', { exact: true })).toBeVisible()
   await expect(page).toHaveURL('/')
+})
+
+test.describe('휴대폰', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  // 확장자만 넣으면 아이폰이 사진 메뉴를 먼저 띄움
+  test('파일 선택 창에 모르는 형식까지 넣어 파일 창이 바로 열리게 한다', async ({ page }) => {
+    const input = page.locator('input[type="file"]')
+    await expect(input).toHaveAttribute('accept', `${EXTENSIONS},application/octet-stream`)
+  })
 })

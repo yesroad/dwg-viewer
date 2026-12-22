@@ -1,8 +1,11 @@
 import { useRef, type ChangeEvent, type MouseEvent } from 'react'
+import { MEDIA } from '@/constants/media'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useGetDrawingList } from '@/queries/drawing/queries'
 import { useGetFolderList } from '@/queries/folder/queries'
 import type { Drawing } from '@/types/drawing'
 import type { Folder } from '@/types/folder'
+import { DRAWING_FILE_ACCEPT, TOUCH_FILE_ACCEPT } from '@/utils/drawingFile'
 import { useFileDrop } from './useFileDrop'
 import { useFolderLocation } from './useFolderLocation'
 import { useLibraryActions } from './useLibraryActions'
@@ -24,6 +27,7 @@ export function useLibraryPage() {
     folderId,
     onOpenFailure: actions.showOpenFailure,
   })
+  const isTouch = useMediaQuery(MEDIA.touch)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const replacedRef = useRef<Drawing>(undefined)
 
@@ -71,6 +75,7 @@ export function useLibraryPage() {
     dialog,
     actions,
     fileInputRef,
+    fileAccept: isTouch ? TOUCH_FILE_ACCEPT : DRAWING_FILE_ACCEPT,
     isAdding,
     isDragging,
     pickFiles,

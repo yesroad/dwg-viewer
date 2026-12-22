@@ -22,10 +22,12 @@ export async function tabTo(page: Page, target: Locator, left = MAX_TABS): Promi
   return tabTo(page, target, left - 1)
 }
 
-// 열리는 움직임이 끝날 때까지. 그 전에 누른 글쇠는 듣지 않을 때가 있음
+// 열리는 움직임이 끝날 때까지. 그 전에 누른 글쇠는 듣지 않을 때가 있음.
+// 화면을 두 번 더 기다리는 것은, 안의 내용이 바뀌면 겹쳐 뜨는 부품이 다음 화면에서 포커스를 창으로 한 번 더 되돌리기 때문
 export async function waitOpened(overlay: Locator) {
   await expect(overlay).toBeVisible()
   await expect(overlay).not.toHaveAttribute('data-starting-style')
+  await overlay.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
 }
 
 export async function closeWithEscape(page: Page, overlay: Locator) {
