@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { ExportActions } from '@/pages/viewer/useExport'
+import type { ExportActions } from '@/pages/viewer/hooks/useExport'
 import type { CaptureRange } from '@/types/engine'
 import type { Sheet } from '@/types/export'
 

@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import { BlueprintIcon, CaretRightIcon, FilePdfIcon, WarningIcon } from '@phosphor-icons/react'
 import { Link } from 'react-router'
 import { ListRow } from '@/components/common/ListRow'
@@ -8,10 +7,11 @@ import type { Folder } from '@/types/folder'
 import { getFolderPath } from '@/utils/folderTree'
 import { formatDate, formatFileSize } from '@/utils/format'
 import { toDrawingLink } from '@/pages/library/address'
-import type { LibraryActions } from '@/pages/library/useLibraryActions'
+import type { LibraryActions } from '@/pages/library/hooks/useLibraryActions'
 import { FileMenu } from '../FileMenu'
 import { PathText } from '../PathText'
 import { RowIcon } from '../RowIcon'
+import { Thumbnail } from './components/Thumbnail'
 
 type Props = {
   drawing: Drawing
@@ -23,19 +23,6 @@ type Props = {
 }
 
 const FAILURE_TEXT = { damaged: '손상된 파일이에요', unsupported: `${OPENABLE_FORMATS_TEXT} 형식이 아니에요` } as const
-
-function Thumbnail({ image }: { image: Blob }) {
-  const showImage = useCallback(
-    (element: HTMLImageElement) => {
-      const url = URL.createObjectURL(image)
-      element.src = url
-      return () => URL.revokeObjectURL(url)
-    },
-    [image],
-  )
-
-  return <img ref={showImage} alt="" className="size-full object-cover" />
-}
 
 export function FileRow({ drawing, folders, folderId, isCurrent, isPathShown, actions }: Props) {
   const { hash, name, size, format, thumbnail, openFailure, openedAt } = drawing

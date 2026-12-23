@@ -10,14 +10,16 @@ src/
   assets/fonts/    화면 폰트 파일과 라이선스
   pages/           주소마다의 화면. 영역별 폴더이고, 폴더의 index.tsx가 그 페이지
     library/       도면 목록과 폴더
-      index.tsx(LibraryPage)  useLibraryPage.ts  useFolderLocation.ts(주소의 폴더 위치)  useOpenFiles.ts(파일을 읽어 넣기)  useSharedFiles.ts(공유로 받은 파일 열기)  address.ts(주소 만들기)
+      index.tsx(LibraryPage)  address.ts(주소 만들기)
+      hooks/{useLibraryPage,useLibraryList(탭, 검색, 보일 행),useLibraryActions(행 메뉴의 동작),useLibraryDialog(창 열고 닫기),useFolderLocation(주소의 폴더 위치),
+             useFilePicker(파일 고르기),useFileDrop(끌어다 놓기),useSharedFiles(공유로 받은 파일 열기),useOpenFiles(파일을 읽어 넣기),useRowMenu,useRemoveDrawingAction}.ts
       components/{LibraryList,FileRow,FolderRow,FolderPath,FileMenu,FolderMenu,MoveList,LibraryDialogs(이름, 삭제, 실패 안내 창)}/
     viewer/        뷰어
-      index.tsx(ViewerPage)  useDrawingViewer.ts  useOpenDrawing.ts(열기, 썸네일과 요약 저장)  useWork.ts(도면을 다시 그리는 일을 하나씩)
-      useMeasure.ts  useMarkup.ts  useExport.ts(이미지, PDF, 원본 파일의 저장과 공유, 인쇄)  useTextSearch.ts(검색어와 지금 결과)
-      panels.ts(레이어, 정보, 검색 패널의 이름)  usePanels.ts(폭에 따라 패널, 서랍, 시트로 열기)  useFullView.ts(도면만 보기)
+      index.tsx(ViewerPage)  panels.ts(레이어, 정보, 검색 패널의 이름)  exportOutput.ts(만든 파일의 저장과 공유)
+      hooks/{useOpenDrawing(열기, 썸네일과 요약 저장),useWork(도면을 다시 그리는 일을 하나씩),useMeasure,useMarkup,useExport(이미지, PDF, 원본 파일의 저장과 공유, 인쇄),
+             useTextSearch(검색어와 지금 결과),usePanels(폭에 따라 패널, 서랍, 시트로 열기),useFullView(도면만 보기)}.ts
       components/{SavedDrawing(열기 전의 안내),DrawingViewer(엔진이 든 묶음. 도면을 열 때 받음),ViewerShell(막대의 자리),
-                  DrawingStage(도면과 그 위의 버튼. 돌려 보기),FullViewTools(도면만 볼 때의 버튼),FitButton(전체 보기),
+                  DrawingStage(도면과 그 위의 버튼. 돌려 보기),FullViewButton(도면만 보기),FullViewTools(도면만 볼 때의 버튼),FitButton(전체 보기),
                   ViewerMessage,OpenProgress,OpenFailureMessage,WorkingPill(전환 중 표시),
                   DrawingToolbar(PC의 도구 막대),ToolbarButton,DrawingTools(휴대폰의 도구 막대),ToolButton,
                   LayoutTabs,StatusBar,MoreMenu,ExportMenu,
@@ -98,7 +100,7 @@ samples/           시험 도면을 두는 자리. 저장소에 올리지 않음
 | `ui/` 폴더 | shadcn 명령으로 추가한 파일만 둠. 클래스(모양)만 시안에 맞게 고치고 동작은 고치지 않음. 페이지는 `ui/`를 직접 쓰거나 `common/`의 조합을 씀 |
 | 두는 곳 | 화면 조각과 그 화면 전용 훅은 그 페이지 폴더에. 페이지를 지울 때 폴더 하나만 지우면 되게. 여러 페이지가 쓰는 화면 조각은 `components/common/`에, 로직은 최상위에 |
 | 공통화 | 화면 조각은 미리 공통으로 묶지 않음. 화면마다 달라질 여지가 있으면 중복을 둠. 다른 페이지에서도 필요해지면 그때 `common/`이나 최상위로 올림 |
-| 컴포넌트 | 폴더 단위. `index.tsx`는 그리기, `use이름.ts`는 상태와 로직, `components/`는 전용 하위 조각. 페이지는 `pages/<영역>/index.tsx`가 `<이름>Page`를 내보냄 |
+| 컴포넌트 | 폴더 단위. `index.tsx`는 그리기, `use이름.ts`는 상태와 로직, `components/`는 전용 하위 조각. 훅이 하나면 `index.tsx` 옆에 두고, 둘 이상이면 `hooks/`에 모음. 파일 하나에 컴포넌트 하나. 페이지는 `pages/<영역>/index.tsx`가 `<이름>Page`를 내보냄 |
 | 내보내기 방식 | named export만. 모아서 다시 내보내는 `index.ts`를 두지 않음. props 타입은 `type Props` |
 | 경로 | `@/` 별칭. 상위 폴더로 두 단계 이상 올라가는 상대 경로를 쓰지 않음 |
 | 이름 | 페이지 폴더는 소문자(`library`, `not-found`), 컴포넌트 폴더는 PascalCase, 그 외 파일은 camelCase. 상수는 UPPER_SNAKE와 `as const`. `ui/`만 shadcn이 만든 이름 그대로(`alert-dialog.tsx`) |
@@ -175,7 +177,9 @@ export function useCreateFolder() {
 
 | 신호 | 나누는 방법 |
 |---|---|
-| `index.tsx`에 상태, 효과, 쿼리가 생김 | `use이름.ts`로 옮김. `index.tsx`는 그리기만 |
+| `index.tsx`에 상태, 효과, 쿼리가 생김 | `use이름.ts`로 옮김. `index.tsx`는 그리기만. 그리는 데만 쓰는 `useMediaQuery`와 `useId`, 엔진의 값 하나를 읽는 `useEngineState`, 로직 없는 ref와 경로를 읽는 훅은 남겨 둠 |
+| 한 폴더에 훅이 둘 이상이 됨 | `hooks/`를 만들어 모두 옮김 |
+| 한 파일에 컴포넌트가 둘 이상이 됨 | 그 파일의 이름이 아닌 것을 `components/이름/`으로 옮김 |
 | 화면에서 이름을 붙일 수 있는 덩어리(행, 표, 메뉴, 패널)이고 자기 props만으로 설명됨 | `components/이름/`으로 뺌 |
 | 조건에 따라 통째로 바뀌는 부분(도면 표시와 빈 상태와 오류, 휴대폰과 PC가 다른 배치) | 경우마다 컴포넌트를 따로 둠 |
 | 훅 하나가 서로 다른 이유로 바뀌는 상태를 둘 이상 가짐 | 책임별로 훅을 나눔 |
@@ -201,6 +205,7 @@ export function useCreateFolder() {
 - 방어 로직: 타입으로 보장된 null 체크, 일어나지 않는 경우의 try-catch, 빈 catch를 쓰지 않음
 - 오류 우회: `any`, `@ts-ignore`, `oxlint-disable`을 쓰지 않음. 못 고치면 멈추고 알림
 - 훅 안 순서: 훅 호출 → 상태(`useState`) → 계산 값 → 처리 함수 → `useEffect` → return. 훅, 상태, 계산 값 묶음 사이는 빈 줄
+- 구조분해: 훅이 돌려준 값과 props는 받는 자리에서 풂(`const { mutate, isPending } = useRemoveFolder()`). 변경 훅이 둘 이상이면 하는 일로 이름을 붙임(`const { mutate: updateDrawing } = useUpdateDrawing()`). 통째로 넘기는 묶음은 그대로 받고, 필요한 값만 다음 줄에서 풂(`const { folderId } = location`). 값 하나를 돌려주는 훅, ref, `queryClient`는 그대로 둠
 - `useEffect`: 바깥 시스템과 맞추는 일(타이머, 브라우저 API, 엔진, 쿼리 캐시)에만. 렌더 중 계산할 값과 사용자 동작으로 생기는 일은 효과로 처리하지 않음
 - 주석: 코드만 봐서는 모르는 이유만 적고 명사로 끊음. 출처와 이력은 커밋 메시지에
 

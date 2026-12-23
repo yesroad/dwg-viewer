@@ -1,7 +1,7 @@
 import type { Drawing } from '@/types/drawing'
 import type { Folder } from '@/types/folder'
 import { getSubtreeIds } from '@/utils/folderTree'
-import type { LibraryDialog } from '@/pages/library/useLibraryDialog'
+import type { LibraryDialog } from '@/pages/library/hooks/useLibraryDialog'
 import { FolderNameDialog } from '../FolderNameDialog'
 import { OpenFailureDialog } from '../OpenFailureDialog'
 import { RemoveDrawingDialog } from '../RemoveDrawingDialog'

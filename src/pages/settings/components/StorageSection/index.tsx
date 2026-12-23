@@ -1,16 +1,13 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router'
 import { ListRow } from '@/components/common/ListRow'
 import { RowCaret } from '@/components/common/RowCaret'
-import { ROUTES } from '@/constants/routes'
 import { isInstalledApp } from '@/services/appInstall'
 import { getDevice } from '@/services/device'
 import type { Drawing } from '@/types/drawing'
 import type { Folder } from '@/types/folder'
-import { formatCounts } from '@/utils/folderTree'
 import { formatFileSize } from '@/utils/format'
 import { BackupRows } from '../BackupRows'
 import { ClearLibraryDialog } from '../ClearLibraryDialog'
+import { useStorageSection } from './useStorageSection'
 
 type Props = {
   drawings: Drawing[]
@@ -20,24 +17,14 @@ type Props = {
 }
 
 export function StorageSection({ drawings, folders, freeSpace, lastBackupAt }: Props) {
-  const navigate = useNavigate()
-
-  // 지운 뒤 창이 닫히는 동안 개수가 0으로 바뀌어 보이지 않게 열 때 센 값
-  const [contents, setContents] = useState('')
-  const [isClearOpen, setIsClearOpen] = useState(false)
+  const { isEmpty, contents, isClearOpen, openClearDialog, closeClearDialog, handleCleared } = useStorageSection(
+    drawings,
+    folders,
+  )
 
   const totalSize = drawings.reduce((sum, drawing) => sum + drawing.size, 0)
-  const counts = formatCounts({ folderCount: folders.length, drawingCount: drawings.length })
   // 아이폰과 아이패드의 홈 화면 앱은 브라우저와 따로 저장하고, 앱을 지우면 자료도 지움
   const isKeptInApp = getDevice() === 'ios' && isInstalledApp()
-
-  const openClearDialog = () => {
-    setContents(counts)
-    setIsClearOpen(true)
-  }
-
-  // 들어온 길에 있던 폴더와 도면도 지워졌으므로 뒤로 버튼이 목록으로 가게 바꿈
-  const handleCleared = () => void navigate(ROUTES.settings, { replace: true })
 
   return (
     <section>
@@ -52,11 +39,11 @@ export function StorageSection({ drawings, folders, freeSpace, lastBackupAt }: P
           </p>
         )}
       </div>
-      <BackupRows drawings={drawings} isEmpty={counts === ''} lastBackupAt={lastBackupAt} />
+      <BackupRows drawings={drawings} isEmpty={isEmpty} lastBackupAt={lastBackupAt} />
       <ListRow
         label="저장된 도면 전체 삭제"
         trailing={<RowCaret />}
-        disabled={counts === ''}
+        disabled={isEmpty}
         className="disabled:pointer-events-none disabled:opacity-50"
         onClick={openClearDialog}
       />
@@ -68,7 +55,7 @@ export function StorageSection({ drawings, folders, freeSpace, lastBackupAt }: P
       <ClearLibraryDialog
         contents={contents}
         isOpen={isClearOpen}
-        onClose={() => setIsClearOpen(false)}
+        onClose={closeClearDialog}
         onCleared={handleCleared}
       />
     </section>

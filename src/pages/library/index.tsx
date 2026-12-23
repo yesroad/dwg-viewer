@@ -10,7 +10,7 @@ import { DropHint } from './components/DropHint'
 import { FolderPath } from './components/FolderPath'
 import { LibraryDialogs } from './components/LibraryDialogs'
 import { LibraryList } from './components/LibraryList'
-import { useLibraryPage } from './useLibraryPage'
+import { useLibraryPage } from './hooks/useLibraryPage'
 
 const LIST_ID = 'library-list'
 
@@ -22,8 +22,26 @@ const LIBRARY_TABS = [
 ] as const
 
 export function LibraryPage() {
-  const { drawings, folders, folder, folderId, list, dialog, actions, scrollRef, upButtonRef, fileInputRef, ...page } =
-    useLibraryPage()
+  const {
+    drawings,
+    folders,
+    location,
+    list,
+    picker,
+    dialogState,
+    actions,
+    isAdding,
+    isDragging,
+    handleEnterFolder,
+    handleReopen,
+    handleDrawingsRemoved,
+    handleFolderRemoved,
+  } = useLibraryPage()
+  const { folder, folderId, currentHash, settingsLink, scrollRef, upButtonRef, goUp } = location
+  const { query, setQuery, tab, setTab, view, rows } = list
+  const { inputRef, accept, pickFiles, handleFileChange } = picker
+  const { dialog, isOpen, openCount, closeDialog } = dialogState
+
   const totalSize = drawings.reduce((sum, drawing) => sum + drawing.size, 0)
 
   return (
@@ -46,34 +64,31 @@ export function LibraryPage() {
                 </Button>
               }
             />
-            <NavLink
-              {...page.settingsLink}
-              className={cn(buttonVariants({ variant: 'link', size: 'sm' }), HEADER_BUTTON)}
-            >
+            <NavLink {...settingsLink} className={cn(buttonVariants({ variant: 'link', size: 'sm' }), HEADER_BUTTON)}>
               설정
             </NavLink>
           </div>
         </header>
         <SearchField
           label="도면, 폴더 이름 검색"
-          value={list.query}
-          onChange={list.setQuery}
+          value={query}
+          onChange={setQuery}
           className="mx-gutter mb-2 lg:mx-3"
         />
-        <Tabs label="목록 보기" tabs={LIBRARY_TABS} value={list.tab} panelId={LIST_ID} onChange={list.setTab} />
-        <div id={LIST_ID} role="tabpanel" aria-label={list.tab === 'folder' ? '폴더' : '최근'}>
-          {list.view === 'folder' && folder && (
-            <FolderPath folder={folder} folders={folders} upButtonRef={upButtonRef} onUp={page.goUp} />
+        <Tabs label="목록 보기" tabs={LIBRARY_TABS} value={tab} panelId={LIST_ID} onChange={setTab} />
+        <div id={LIST_ID} role="tabpanel" aria-label={tab === 'folder' ? '폴더' : '최근'}>
+          {view === 'folder' && folder && (
+            <FolderPath folder={folder} folders={folders} upButtonRef={upButtonRef} onUp={goUp} />
           )}
           <LibraryList
-            view={list.view}
-            rows={list.rows}
+            view={view}
+            rows={rows}
             folders={folders}
             drawings={drawings}
             folderId={folderId}
-            currentHash={page.currentHash}
+            currentHash={currentHash}
             actions={actions}
-            onEnterFolder={page.handleEnterFolder}
+            onEnterFolder={handleEnterFolder}
           />
           {drawings.length > 0 && (
             <p className="px-gutter py-4 text-xs text-muted-foreground">
@@ -84,38 +99,31 @@ export function LibraryPage() {
         </div>
       </div>
       <div className="flex shrink-0 flex-col gap-2 border-t px-gutter pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:px-3">
-        <input
-          ref={fileInputRef}
-          type="file"
-          multiple
-          hidden
-          accept={page.fileAccept}
-          onChange={page.handleFileChange}
-        />
+        <input ref={inputRef} type="file" multiple hidden accept={accept} onChange={handleFileChange} />
         <Button
-          disabled={page.isAdding}
+          disabled={isAdding}
           className="w-full lg:bg-secondary lg:text-secondary-foreground lg:hover:bg-border lg:active:bg-border"
-          onClick={() => page.pickFiles()}
+          onClick={() => pickFiles()}
         >
           <PlusIcon />
-          {page.isAdding ? '추가하는 중이에요' : '파일 열기'}
+          {isAdding ? '추가하는 중이에요' : '파일 열기'}
         </Button>
         <p className="text-center text-2xs text-muted-foreground pointer-coarse:hidden">
           파일을 끌어다 놓아도 돼요. 기기 안에서만 처리해요.
         </p>
       </div>
-      {page.isDragging && <DropHint />}
-      {dialog.dialog && (
+      {isDragging && <DropHint />}
+      {dialog && (
         <LibraryDialogs
-          key={dialog.openCount}
-          dialog={dialog.dialog}
-          isOpen={dialog.isOpen}
+          key={openCount}
+          dialog={dialog}
+          isOpen={isOpen}
           folders={folders}
           drawings={drawings}
-          onClose={dialog.closeDialog}
-          onReopen={page.handleReopen}
-          onDrawingsRemoved={page.handleDrawingsRemoved}
-          onFolderRemoved={page.handleFolderRemoved}
+          onClose={closeDialog}
+          onReopen={handleReopen}
+          onDrawingsRemoved={handleDrawingsRemoved}
+          onFolderRemoved={handleFolderRemoved}
         />
       )}
     </section>

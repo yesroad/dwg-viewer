@@ -1,7 +1,7 @@
-import { useRef, type SyntheticEvent } from 'react'
 import { TextField } from '@/components/common/TextField'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { usePasswordDialog } from './usePasswordDialog'
 
 type Props = {
   isOpen: boolean
@@ -12,15 +12,7 @@ type Props = {
 }
 
 export function PasswordDialog({ isOpen, isWrong, onSubmit, onClose }: Props) {
-  const fieldRef = useRef<HTMLInputElement>(null)
-
-  const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    onSubmit(String(new FormData(event.currentTarget).get('password')))
-    // 틀려서 다시 물을 때 앞에 넣은 글자에 이어 적지 않게 비우는 처리
-    event.currentTarget.reset()
-    fieldRef.current?.focus()
-  }
+  const { fieldRef, handleSubmit } = usePasswordDialog(onSubmit)
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>

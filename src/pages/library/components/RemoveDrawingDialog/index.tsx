@@ -1,6 +1,6 @@
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import type { Drawing } from '@/types/drawing'
-import { useRemoveDrawingAction } from '@/pages/library/useRemoveDrawingAction'
+import { useRemoveDrawingAction } from '@/pages/library/hooks/useRemoveDrawingAction'
 
 type Props = {
   drawing: Drawing

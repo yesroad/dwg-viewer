@@ -7,7 +7,7 @@ import { RowCaret } from '@/components/common/RowCaret'
 import { Segments } from '@/components/common/Segments'
 import { Sheet } from '@/components/common/Sheet'
 import { TermTip } from '@/components/common/TermTip'
-import type { ExportActions } from '@/pages/viewer/useExport'
+import type { ExportActions } from '@/pages/viewer/hooks/useExport'
 import type { Drawing } from '@/types/drawing'
 import { formatFileSize } from '@/utils/format'
 import { SheetList } from '../SheetList'
@@ -28,41 +28,53 @@ const RANGES: { id: ExportRange; label: string }[] = [
 
 export function ExportMenu({ trigger, drawing, actions }: Props) {
   const marksId = useId()
-  const menu = useExportMenu(actions)
+  const {
+    isOpen,
+    changeOpen,
+    currentRange,
+    changeRange,
+    isSheets,
+    sheets,
+    selected,
+    setSelected,
+    isEmpty,
+    closeAnd,
+    image,
+    pdf,
+  } = useExportMenu(actions)
 
   const { saveOriginal, shareOriginal, printDrawing, markChoice } = actions
-  const { isSheets, closeAnd } = menu
   const ranges = actions.sheets ? RANGES : RANGES.filter(({ id }) => id !== 'sheets')
 
   return (
-    <Sheet title="내보내기" trigger={trigger} isOpen={menu.isOpen} onOpenChange={menu.changeOpen}>
+    <Sheet title="내보내기" trigger={trigger} isOpen={isOpen} onOpenChange={changeOpen}>
       <div className="flex items-center gap-1 px-gutter pt-1 pb-2 dense:pt-2">
         <Segments
           label="범위"
           segments={ranges}
-          value={menu.currentRange}
-          onChange={menu.changeRange}
+          value={currentRange}
+          onChange={changeRange}
           className="flex min-w-0 flex-1 *:flex-1"
         />
         {actions.sheets && <TermTip termId="sheet" />}
       </div>
-      {isSheets && <SheetList sheets={menu.sheets} selected={menu.selected} onChange={menu.setSelected} />}
+      {isSheets && <SheetList sheets={sheets} selected={selected} onChange={setSelected} />}
       <ExportRow
         Icon={ImageIcon}
         label="이미지"
         description={isSheets ? '장마다 한 파일' : '보는 배경 그대로'}
-        isDisabled={menu.isEmpty}
-        exceededShareLimit={menu.image.exceededShareLimit}
-        onSave={menu.image.save}
-        onShare={menu.image.share}
+        isDisabled={isEmpty}
+        exceededShareLimit={image.exceededShareLimit}
+        onSave={image.save}
+        onShare={image.share}
       />
       <ExportRow
         Icon={FilePdfIcon}
         label="PDF"
         description={isSheets ? '한 파일에 장마다 한 쪽' : '확대해도 선명함'}
-        isDisabled={menu.isEmpty}
-        onSave={menu.pdf.save}
-        onShare={menu.pdf.share}
+        isDisabled={isEmpty}
+        onSave={pdf.save}
+        onShare={pdf.share}
       />
       <ExportRow
         Icon={FileIcon}

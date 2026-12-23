@@ -2,7 +2,7 @@ import type { ReactNode, Ref } from 'react'
 import { DeviceRotateIcon, XIcon } from '@phosphor-icons/react'
 import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
-import type { FullView } from '@/pages/viewer/useFullView'
+import type { FullView } from '@/pages/viewer/hooks/useFullView'
 import { FitButton } from '../FitButton'
 
 type Props = Pick<FullView, 'canTurn' | 'isTurned' | 'toggleTurn' | 'close'> & {

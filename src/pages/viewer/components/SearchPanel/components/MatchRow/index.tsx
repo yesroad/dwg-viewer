@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react'
 import { CaretRightIcon } from '@phosphor-icons/react'
 import { ListRow } from '@/components/common/ListRow'
 import type { SearchRow } from '@/pages/viewer/components/SearchPanel/useSearchPanel'
 import { splitByMatch } from '@/utils/searchText'
+import { useMatchRow } from './useMatchRow'
 
 type Props = {
   row: SearchRow
@@ -12,12 +12,9 @@ type Props = {
 }
 
 export function MatchRow({ row: { text, tag, description, isDisabled }, query, isCurrent, onSelect }: Props) {
-  const rowRef = useRef<HTMLButtonElement>(null)
-  const { before, match, after } = splitByMatch(text, query)
+  const { rowRef } = useMatchRow(isCurrent)
 
-  useEffect(() => {
-    if (isCurrent) rowRef.current?.scrollIntoView({ block: 'nearest' })
-  }, [isCurrent])
+  const { before, match, after } = splitByMatch(text, query)
 
   return (
     <ListRow

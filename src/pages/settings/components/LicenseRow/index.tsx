@@ -1,13 +1,13 @@
-import { useState } from 'react'
 import { ListRow } from '@/components/common/ListRow'
 import { RowCaret } from '@/components/common/RowCaret'
 import { Sheet } from '@/components/common/Sheet'
 import { LICENSES } from '@/constants/licenses'
+import { useLicenseRow } from './useLicenseRow'
 
 const TITLE = '오픈소스 라이선스'
 
 export function LicenseRow() {
-  const [isOpen, setIsOpen] = useState(false)
+  const { isOpen, setIsOpen } = useLicenseRow()
 
   return (
     <Sheet

@@ -1,11 +1,6 @@
-import { ArrowsOutSimpleIcon } from '@phosphor-icons/react'
-import { Button } from '@/components/ui/button'
 import { dragView, endDrag, startDrag } from '@/engine/input'
-import { openProgress } from '@/engine/status'
 import { fitDrawing } from '@/engine/view'
-import { useEngineState } from '@/hooks/useEngineState'
 import type { DrawingDetail } from '@/types/drawing'
-import { useDrawingViewer } from '@/pages/viewer/useDrawingViewer'
 import { CommandGuide } from '../CommandGuide'
 import { DragPad } from '../DragPad'
 import { DrawingSearch } from '../DrawingSearch'
@@ -13,6 +8,7 @@ import { DrawingStage } from '../DrawingStage'
 import { DrawingToolbar } from '../DrawingToolbar'
 import { DrawingTools } from '../DrawingTools'
 import { FitButton } from '../FitButton'
+import { FullViewButton } from '../FullViewButton'
 import { FullViewTools } from '../FullViewTools'
 import { InfoPanel } from '../InfoPanel'
 import { LayerPanel } from '../LayerPanel'
@@ -20,23 +16,42 @@ import { LayoutTabs } from '../LayoutTabs'
 import { MeasurePill } from '../MeasurePill'
 import { MoreMenu } from '../MoreMenu'
 import { OpenFailureMessage } from '../OpenFailureMessage'
-import { OpenProgress } from '../OpenProgress'
 import { PanelSheet } from '../PanelSheet'
 import { PanelTabs } from '../PanelTabs'
 import { StatusBar } from '../StatusBar'
 import { ViewerShell } from '../ViewerShell'
 import { WorkingPill } from '../WorkingPill'
+import { EngineProgress } from './components/EngineProgress'
+import { useDrawingViewer } from './useDrawingViewer'
 
 type Props = { drawing: DrawingDetail }
 
-function EngineProgress() {
-  return <OpenProgress percentage={useEngineState(openProgress)} />
-}
-
 export function DrawingViewer({ drawing }: Props) {
-  const { containerRef, state, isOpened, measure, prompt, isCommandRunning, panelRef, panels, fullView, ...viewer } =
-    useDrawingViewer(drawing)
-  const { isMeasuring, shown } = measure
+  const {
+    containerRef,
+    state,
+    isOpened,
+    measure,
+    markup,
+    prompt,
+    isCommandRunning,
+    progressText,
+    exportActions,
+    textSearch,
+    panelRef,
+    panels,
+    closeButtonRef,
+    fullView,
+    openFullView,
+    layouts,
+    activeLayoutId,
+    selectLayout,
+    background,
+    selectBackground,
+  } = useDrawingViewer(drawing)
+  const { isMeasuring, shown, unit, clear } = measure
+  const { tabs, isFixed, panelId, setPanelId, isSheetOpen, setIsSheetOpen, getButtonProps } = panels
+  const { isOpen: isFullView, isTurned } = fullView
 
   if (state.status === 'failed') {
     return (
@@ -47,67 +62,50 @@ export function DrawingViewer({ drawing }: Props) {
   }
 
   const layoutTabs = (
-    <LayoutTabs
-      layouts={viewer.layouts}
-      activeId={viewer.activeLayoutId}
-      isDisabled={isCommandRunning}
-      onSelect={viewer.selectLayout}
-    />
+    <LayoutTabs layouts={layouts} activeId={activeLayoutId} isDisabled={isCommandRunning} onSelect={selectLayout} />
   )
   const backgroundProps = {
-    background: viewer.background,
+    background,
     isDisabled: isCommandRunning,
-    onBackgroundChange: viewer.selectBackground,
+    onBackgroundChange: selectBackground,
   }
   const toolProps = {
     measure,
-    markup: viewer.markup,
+    markup,
     drawing,
-    exportActions: viewer.exportActions,
-    getPanelButtonProps: panels.getButtonProps,
+    exportActions,
+    getPanelButtonProps: getButtonProps,
   }
   const guide = prompt && !prompt.hasPanel && <CommandGuide prompt={prompt} />
-  const measured = shown && (
-    <MeasurePill measurement={shown} unit={measure.unit} isLive={isMeasuring} onClear={measure.clear} />
-  )
+  const measured = shown && <MeasurePill measurement={shown} unit={unit} isLive={isMeasuring} onClear={clear} />
   const panel = {
     layers: <LayerPanel />,
     info: <InfoPanel drawing={drawing} />,
     search: (
       <DrawingSearch
-        textSearch={viewer.textSearch}
+        textSearch={textSearch}
         isCommandRunning={isCommandRunning}
-        onClose={() => panels.setIsSheetOpen(false)}
+        onClose={() => setIsSheetOpen(false)}
       />
     ),
-  }[panels.panelId]
+  }[panelId]
 
   const bars = {
     layoutTabs,
-    fullViewButton: (
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label="도면만 보기"
-        disabled={isCommandRunning}
-        onClick={viewer.openFullView}
-      >
-        <ArrowsOutSimpleIcon />
-      </Button>
-    ),
-    menu: <MoreMenu {...backgroundProps} getPanelButtonProps={panels.getButtonProps} />,
+    fullViewButton: <FullViewButton isDisabled={isCommandRunning} onClick={openFullView} />,
+    menu: <MoreMenu {...backgroundProps} getPanelButtonProps={getButtonProps} />,
     toolbar: (
       <DrawingToolbar
         isCommandRunning={isCommandRunning}
-        isMeasureKeyOn={!isCommandRunning && !fullView.isOpen}
-        onFullView={viewer.openFullView}
+        isMeasureKeyOn={!isCommandRunning && !isFullView}
+        onFullView={openFullView}
         {...toolProps}
       />
     ),
     tools: guide || <DrawingTools {...toolProps} />,
     status: <StatusBar leading={prompt ? guide : layoutTabs} {...backgroundProps} />,
-    panel: panels.isFixed && (
-      <PanelTabs ref={panelRef} tabs={panels.tabs} panelId={panels.panelId} onChange={panels.setPanelId}>
+    panel: isFixed && (
+      <PanelTabs ref={panelRef} tabs={tabs} panelId={panelId} onChange={setPanelId}>
         {panel}
       </PanelTabs>
     ),
@@ -119,35 +117,30 @@ export function DrawingViewer({ drawing }: Props) {
     <ViewerShell
       name={drawing.name}
       bars={isOpened ? bars : {}}
-      isFullView={fullView.isOpen}
-      canvasClassName={viewer.background === 'dark' ? 'bg-black' : 'bg-white'}
+      isFullView={isFullView}
+      canvasClassName={background === 'dark' ? 'bg-black' : 'bg-white'}
     >
       <DrawingStage
         ref={containerRef}
-        isTurned={fullView.isTurned}
+        isTurned={isTurned}
         // 엔진은 화면이 돌아간 것을 몰라, 돌려 보는 동안 직접 손가락을 받으면 도면이 손가락과 직각으로 움직이는 문제
-        pad={fullView.isTurned && <DragPad onDrag={dragView} onDragStart={startDrag} onDragEnd={endDrag} />}
+        pad={isTurned && <DragPad onDrag={dragView} onDragStart={startDrag} onDragEnd={endDrag} />}
       >
-        {fullView.isOpen ? (
-          <FullViewTools closeButtonRef={viewer.closeButtonRef} onFit={fitDrawing} {...fullView}>
+        {isFullView ? (
+          <FullViewTools closeButtonRef={closeButtonRef} onFit={fitDrawing} {...fullView}>
             {measured}
           </FullViewTools>
         ) : (
           <div className="pointer-events-none absolute inset-x-2 top-2 flex lg:inset-x-3 lg:top-3">{measured}</div>
         )}
-        {isOpened && !isCommandRunning && !fullView.isOpen && (
+        {isOpened && !isCommandRunning && !isFullView && (
           <FitButton className="absolute right-2 bottom-2 lg:hidden" onClick={fitDrawing} />
         )}
       </DrawingStage>
       {!isOpened && <EngineProgress />}
-      <WorkingPill text={viewer.progressText} />
-      {isOpened && !panels.isFixed && (
-        <PanelSheet
-          ref={panelRef}
-          panelId={panels.panelId}
-          isOpen={panels.isSheetOpen}
-          onOpenChange={panels.setIsSheetOpen}
-        >
+      <WorkingPill text={progressText} />
+      {isOpened && !isFixed && (
+        <PanelSheet ref={panelRef} panelId={panelId} isOpen={isSheetOpen} onOpenChange={setIsSheetOpen}>
           {panel}
         </PanelSheet>
       )}

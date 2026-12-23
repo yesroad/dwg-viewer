@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react'
 import { CircleHalfIcon } from '@phosphor-icons/react'
 import { BACKGROUND_LABEL } from '@/constants/background'
-import { cursorPoint, zoomPercent } from '@/engine/status'
-import { useEngineState } from '@/hooks/useEngineState'
 import type { Background } from '@/types/engine'
-import { formatCoordinate } from '@/utils/format'
+import { CursorPoint } from './components/CursorPoint'
+import { ZoomPercent } from './components/ZoomPercent'
 
 type Props = {
   // 왼쪽 자리. 평소에는 배치 탭, 점을 받는 동안에는 안내
@@ -12,22 +11,6 @@ type Props = {
   background: Background
   isDisabled: boolean
   onBackgroundChange: (background: Background) => void
-}
-
-function CursorPoint() {
-  const point = useEngineState(cursorPoint)
-  if (!point) return null
-
-  return (
-    <span className="max-xl:hidden">
-      X {formatCoordinate(point.x)}
-      <span className="ml-3">Y {formatCoordinate(point.y)}</span>
-    </span>
-  )
-}
-
-function ZoomPercent() {
-  return <span title="전체 보기를 100%로 본 배율">{useEngineState(zoomPercent)}%</span>
 }
 
 export function StatusBar({ leading, background, isDisabled, onBackgroundChange }: Props) {

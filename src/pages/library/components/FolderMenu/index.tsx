@@ -1,8 +1,8 @@
 import { ListRow } from '@/components/common/ListRow'
 import { Sheet } from '@/components/common/Sheet'
 import type { Folder } from '@/types/folder'
-import type { LibraryActions } from '@/pages/library/useLibraryActions'
-import { useRowMenu } from '@/pages/library/useRowMenu'
+import type { LibraryActions } from '@/pages/library/hooks/useLibraryActions'
+import { useRowMenu } from '@/pages/library/hooks/useRowMenu'
 import { MoveList } from '../MoveList'
 import { RowMenuButton } from '../RowMenuButton'
 

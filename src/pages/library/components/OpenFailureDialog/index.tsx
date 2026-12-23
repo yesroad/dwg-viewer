@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/dialog'
 import { UNSUPPORTED_CONTENT_TEXT } from '@/constants/fileFormat'
 import type { Drawing } from '@/types/drawing'
-import { useRemoveDrawingAction } from '@/pages/library/useRemoveDrawingAction'
+import { useRemoveDrawingAction } from '@/pages/library/hooks/useRemoveDrawingAction'
 
 type Props = {
   drawing: Drawing

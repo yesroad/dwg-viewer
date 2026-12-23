@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { BACKGROUND_LABEL } from '@/constants/background'
-import type { Panels } from '@/pages/viewer/usePanels'
+import type { Panels } from '@/pages/viewer/hooks/usePanels'
 import type { Background } from '@/types/engine'
 
 type Props = {

@@ -3,9 +3,8 @@ import { cn } from 'cn'
 import { MEASURE_LABEL } from '@/constants/measure'
 import { PAPER_UNIT } from '@/constants/unit'
 import type { LengthUnit, Measurement } from '@/types/measure'
-import { formatArea, formatLength } from '@/utils/format'
-import { getArea, getDistance, isCrossed } from '@/utils/measure'
-import { toPyeong, toSquareMeters } from '@/utils/unit'
+import { AreaValue } from './components/AreaValue'
+import { DistanceValue } from './components/DistanceValue'
 
 type Props = {
   measurement: Measurement
@@ -13,36 +12,6 @@ type Props = {
   // 커서를 따라 값이 계속 바뀌는 동안
   isLive: boolean
   onClear: () => void
-}
-
-const VALUE = 'text-3xl leading-none font-bold text-foreground'
-
-function DistanceValue({ points, unit }: Pick<Measurement, 'points'> & { unit: LengthUnit }) {
-  const { length, deltaX, deltaY } = getDistance(points)
-
-  return (
-    <>
-      <span>
-        <b className={VALUE}>{formatLength(length, unit)}</b> {unit}
-      </span>
-      <span className="max-lg:hidden">ΔX {formatLength(deltaX, unit)}</span>
-      <span className="max-lg:hidden">ΔY {formatLength(deltaY, unit)}</span>
-    </>
-  )
-}
-
-function AreaValue({ points, unit }: Pick<Measurement, 'points'> & { unit: LengthUnit }) {
-  if (isCrossed(points)) return <span>선이 엇갈려 잴 수 없어요</span>
-  const squareMeters = toSquareMeters(getArea(points), unit)
-
-  return (
-    <>
-      <span>
-        <b className={VALUE}>{formatArea(squareMeters)}</b> ㎡
-      </span>
-      <span>{formatArea(toPyeong(squareMeters))}평</span>
-    </>
-  )
 }
 
 // 도면 위에 떠 있는 측정값

@@ -1,5 +1,5 @@
 import type { PdfPages } from '@/pdf/pages'
-import type { PdfTextSearch } from '@/pages/viewer/components/PdfViewer/usePdfTextSearch'
+import type { PdfTextSearch } from '@/pages/viewer/components/PdfViewer/hooks/usePdfTextSearch'
 import { SearchPanel } from '@/pages/viewer/components/SearchPanel'
 import { usePdfSearch } from './usePdfSearch'
 

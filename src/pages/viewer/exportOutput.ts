@@ -2,7 +2,7 @@ import { toast } from '@/components/ui/toast'
 import { SHARE_FAILURE_MESSAGE } from '@/constants/fileOutput'
 import { canDownloadFile, downloadFile } from '@/services/files'
 import { shareFiles } from '@/services/share'
-import type { RunWork } from './useWork'
+import type { RunWork } from './hooks/useWork'
 
 // 알림 문구에 들어가는 파일의 이름. 받침에 따라 조사가 달라 함께 적음
 export type FileKind = '이미지를' | 'PDF를' | '파일을'

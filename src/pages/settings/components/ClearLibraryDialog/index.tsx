@@ -1,7 +1,5 @@
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
-import { toast } from '@/components/ui/toast'
-import { STORAGE_ERROR_MESSAGE } from '@/constants/storage'
-import { useClearLibrary } from '@/queries/library/mutations'
+import { useClearLibraryDialog } from './useClearLibraryDialog'
 
 type Props = {
   contents: string
@@ -11,24 +9,14 @@ type Props = {
 }
 
 export function ClearLibraryDialog({ contents, isOpen, onClose, onCleared }: Props) {
-  const clearLibrary = useClearLibrary()
-
-  const handleConfirm = () =>
-    clearLibrary.mutate(undefined, {
-      onSuccess: () => {
-        onCleared()
-        toast.add({ title: '저장된 도면을 모두 삭제했어요' })
-      },
-      onError: (error) => toast.add({ type: 'error', ...STORAGE_ERROR_MESSAGE[error.reason] }),
-      onSettled: onClose,
-    })
+  const { isPending, handleConfirm } = useClearLibraryDialog({ onClose, onCleared })
 
   return (
     <ConfirmDialog
       title="저장된 도면을 모두 삭제할까요?"
       confirmLabel="전체 삭제"
       isOpen={isOpen}
-      isPending={clearLibrary.isPending}
+      isPending={isPending}
       onOpenChange={onClose}
       onConfirm={handleConfirm}
     >

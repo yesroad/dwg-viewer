@@ -1,9 +1,8 @@
 import { FolderIcon, FolderOpenIcon, FolderPlusIcon, type Icon } from '@phosphor-icons/react'
-import { IconBox } from '@/components/common/IconBox'
 import { ListRow } from '@/components/common/ListRow'
-import { MOVE_LIST_MAX_INDENT } from '@/constants/limits'
 import type { Folder } from '@/types/folder'
 import { getMoveTargets } from '@/utils/folderTree'
+import { MoveTargetIcon } from './components/MoveTargetIcon'
 
 type Props = {
   movingName: string
@@ -15,17 +14,6 @@ type Props = {
 }
 
 type Target = { id: string | null; name: string; depth: number; Icon: Icon }
-
-function MoveTargetIcon({ depth, Icon: TargetIcon }: Pick<Target, 'depth' | 'Icon'>) {
-  return (
-    <>
-      {Array.from({ length: Math.min(depth, MOVE_LIST_MAX_INDENT) }, (_, level) => (
-        <span key={level} className="w-3 shrink-0 dense:w-2" />
-      ))}
-      <IconBox Icon={TargetIcon} />
-    </>
-  )
-}
 
 export function MoveList({ movingName, folders, movingFolderId, currentParentId, onSelect, onCreate }: Props) {
   const targets: Target[] = [

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
-import type { ExportActions } from '@/pages/viewer/useExport'
+import type { ExportActions } from '@/pages/viewer/hooks/useExport'
 import { setScreenWidth } from '@/test/screenWidth'
 import type { Drawing } from '@/types/drawing'
 import type { Sheet } from '@/types/export'

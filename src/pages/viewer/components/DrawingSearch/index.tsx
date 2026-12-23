@@ -1,4 +1,4 @@
-import type { TextSearch } from '@/pages/viewer/useTextSearch'
+import type { TextSearch } from '@/pages/viewer/hooks/useTextSearch'
 import { SearchPanel } from '../SearchPanel'
 import { useDrawingSearch } from './useDrawingSearch'
 

@@ -2,7 +2,7 @@ import type { MouseEvent } from 'react'
 import { FolderIcon } from '@phosphor-icons/react'
 import { ListRow } from '@/components/common/ListRow'
 import type { Folder } from '@/types/folder'
-import type { LibraryActions } from '@/pages/library/useLibraryActions'
+import type { LibraryActions } from '@/pages/library/hooks/useLibraryActions'
 import { FolderMenu } from '../FolderMenu'
 import { RowIcon } from '../RowIcon'
 

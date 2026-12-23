@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { layoutState } from '@/engine/status'
 import { findTexts, type TextMatch } from '@/engine/textSearch'
 import { useEngineState } from '@/hooks/useEngineState'
-import type { TextSearch } from '@/pages/viewer/useTextSearch'
+import type { TextSearch } from '@/pages/viewer/hooks/useTextSearch'
 import type { SearchRow } from '../SearchPanel/useSearchPanel'
 
 const KIND_LABELS: Record<TextMatch['kind'], string> = {
