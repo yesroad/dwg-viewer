@@ -6,7 +6,7 @@ import { addMargin, intersectRegions, unionRegions } from '@/utils/region'
 import { createCanvas, toPng } from './canvas'
 import { getMarksRegion } from './markBounds'
 import { drawMarks } from './marks'
-import { getDrawingExtents, waitUntilDrawn } from './view'
+import { getDrawingExtents, relinkPatternZoom, waitUntilDrawn } from './view'
 
 const THUMBNAIL_RATIO = THUMBNAIL_WIDTH / THUMBNAIL_HEIGHT
 const THUMBNAIL_PADDING = 1.1
@@ -130,6 +130,7 @@ export async function captureMonochromeView(longSide: number, marks: MarkOptions
   const { readingModeEnabled } = curView
   await waitUntilDrawn()
   curView.setReadingMode(true)
+  relinkPatternZoom()
   const canvas = drawRegion(getVisibleDrawingRegion(marks !== null), longSide, LARGE_IMAGE_SETTINGS, marks)
   curView.setReadingMode(readingModeEnabled)
   return toPng(canvas)

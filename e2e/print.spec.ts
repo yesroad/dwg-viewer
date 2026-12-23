@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { countDashes, countDashesIn, showDashedLayerOnly } from './dashes.ts'
 import { openExportMenu } from './export.ts'
 import { openFullView } from './fullView.ts'
 import { getBox, openFixture, readInk, readInkRange, readPixels, readScreen } from './screen.ts'
@@ -81,6 +82,19 @@ test('도면만 보는 중에도 Ctrl+P로 인쇄한다', async ({ page }) => {
   await page.keyboard.press('Control+p')
   await expect.poll(() => page.evaluate(() => window.printCount)).toBe(1)
   expect((await readInk(page, await readPrintImage(page))).right).toBeGreaterThan(0.95)
+})
+
+test('화면에서 실선으로 뭉친 블록 안의 점선이 종이에는 점선으로 나오고, 인쇄한 뒤에 확대한 화면에서도 점선이다', async ({
+  page,
+}) => {
+  await openFixture(page, 'layers.dxf')
+  await showDashedLayerOnly(page, 'A-가구')
+  await page.keyboard.press('Control+p')
+  await expect.poll(() => page.evaluate(() => window.printCount)).toBe(1)
+  expect(await countDashesIn(page, await readPrintImage(page))).toBeGreaterThan(10)
+
+  await page.getByRole('button', { name: '전체 보기' }).click()
+  await expect.poll(() => countDashes(page)).toBeGreaterThan(10)
 })
 
 test('인쇄한 이미지는 화면을 다시 누를 때까지만 남아, 나중에 브라우저로 인쇄해도 앞의 도면이 나오지 않는다', async ({

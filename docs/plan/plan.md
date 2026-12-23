@@ -46,7 +46,7 @@
 | 1단계 `phase1-check` | PC에서 1단계 기능을 써 봄 |
 | 1단계 `deploy` | Vercel에 저장소 연결 |
 | 2단계 `export-pdf`, `export-sheets` | 저장한 PDF의 숫자 자간과 도곽별 결과 확인 |
-| 2단계 `phase2-check` | PC에서 2단계 기능을 써 보고, PDF를 프린터로 인쇄 |
+| 2단계 `phase2-check` | PC에서 2단계 기능을 써 봄 |
 | 3단계 | 선택 작업 가운데 진행할 것을 정함 |
 | 맨 마지막 `finish` | `AGENTS.md`의 불필요한 내용을 지우고 고친 뒤 `CLAUDE.md`와 함께 커밋. 그 전에는 두 파일을 커밋하지 않음 |
 

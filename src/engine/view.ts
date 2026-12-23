@@ -22,8 +22,8 @@ function listUniforms(): Record<string, unknown>[] {
   return list
 }
 
-// 엔진이 재질을 복사하면서 점선의 배율이 그 순간의 값으로 굳기 때문. 화면 배율을 따라 바뀌는 값으로 다시 잇지 않으면 확대해도 점선과 중심선이 실선으로 보이는 문제. 흑백도 재질을 복사하므로 흑백을 입힌 뒤에 부름
-function relinkLinetypeZoom() {
+// 엔진이 재질을 복사하면서 점선과 해치의 배율이 그 순간의 값으로 굳기 때문. 화면 배율을 따라 바뀌는 값으로 다시 잇지 않으면 확대해도 점선과 중심선이 실선으로 보이고, 크게 그린 그림에서 해치가 메워지는 문제. 흑백도 재질을 복사하므로 흑백을 입힌 뒤에 부름
+export function relinkPatternZoom(): void {
   for (const uniforms of listUniforms()) {
     if ('u_cameraZoom' in uniforms) uniforms.u_cameraZoom = AcTrLineMaterialManager.CameraZoomUniform
   }
@@ -58,7 +58,7 @@ export async function waitUntilDrawn(): Promise<void> {
   const isDrawn = await curView.waitUntilIdle(DRAW_TIMEOUT_MS)
   if (!isDrawn) throw new Error(`도면을 ${DRAW_TIMEOUT_MS / 60_000}분 안에 다 그리지 못했어요.`)
   reapplyReadingMode()
-  relinkLinetypeZoom()
+  relinkPatternZoom()
   publishBackground()
   // 도면을 열거나 배치를 바꿀 때마다 커서가 화살표로 돌아가는 문제. 점을 받는 중이면 엔진의 십자선을 그대로 둠
   if (!curView.editor.isActive) curView.setCursor(AcEdCorsorType.Grab)
