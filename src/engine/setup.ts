@@ -10,6 +10,7 @@ import { AcDbDatabaseConverterManager, AcDbFileType } from '@mlightcad/data-mode
 import { AcTrMTextRenderer } from '@mlightcad/three-renderer'
 import { MEDIA } from '@/constants/media'
 import { canFetch } from './canFetch'
+import { setupDimensionSnap } from './dimensionSnap'
 import { setupInput } from './input'
 import { setupMarkup } from './markup'
 import { setupMeasure } from './measure'
@@ -83,6 +84,7 @@ function createEngine(): AcApDocManager {
   setupStatus()
   setupTransparency()
   setupMeasure()
+  setupDimensionSnap()
   setupMarkup()
   redrawOnContextRestored()
   refitOnResize()

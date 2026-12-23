@@ -213,6 +213,7 @@ await docManager.curView.waitUntilIdle(600_000)
 - 손가락으로 쓰는 기기에서 처음에는 엔진이 "길게 누르면 십자선이 손가락 위에 뜸" 안내 창을 띄움(확인 버튼 `.ml-ui-touch-point-tutorial-ok`). 이 창을 닫아야 누르기가 점으로 들어감
 - 휴대폰에서 문서에 키 이벤트(Enter)를 보내는 것으로는 명령이 끝나지 않음. 확인 버튼으로 끝냄. PC는 Enter로 완료, Esc로 취소
 - 객체 스냅 설정: `AcApSettingManager.instance.apply({ osnapModes })`. 끝점, 중간점, 교차점을 켜고, 끄면 0
+- 치수선 끝: 엔진은 치수선 끝에 그린 점(도트)의 가장자리, 그 앞에서 잘린 치수선, 점의 테두리와 다른 선의 교차점에 붙음. 그대로 두면 치수의 끝을 눌러 재도 적힌 값과 달라, `AcDbDimension`의 `subGetOsnapPoints`와 `subGetIntersectCurves`를 감싸 점의 크기 안에 든 자리를 모두 치수선의 끝으로 모음(`src/engine/dimensionSnap.ts`)
 - 마크업 명령: `markupcloud`, `markuparrow`, `markuptext`, `markuprect`, `markupcircle`, `markuphighlight`. 시작할 때 `DYNMODE`를 0으로, 객체 스냅을 끔. 측정에서 켠 스냅이 남으면 점이 끝점으로 끌려감
 - 구름, 사각형, 원을 그린 뒤 지시선과 글을 더 받는 단계는 `setMarkupShapeCalloutEnabled(false)`로 끔. 첫 점에 붙는 키워드(설명선 끄기 등)는 `options.keywords.clear()`로 지움. 휴대폰 패널에 단추로 뜨기 때문
 - 원의 크기는 `editor.getDistance`, 휴대폰의 문자는 `editor.getString`으로 받음. 안내 문구는 `getPoint`와 함께 감싸서 바꿈. `getString`은 `useDefaultValue`를 끄지 않으면 안내 끝에 `<>`가 붙음
