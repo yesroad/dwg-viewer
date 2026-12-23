@@ -1155,7 +1155,7 @@
             "backup",
             "pdf-view"
           ],
-          "status": "doing",
+          "status": "done",
           "spec": [
             "docs/spec/architecture.md",
             "docs/plan/plan.md",
@@ -1178,13 +1178,13 @@
             {
               "id": "phase2-check-pc",
               "title": "PC와 에뮬레이터 확인",
-              "status": "doing",
+              "status": "done",
               "checks": [
                 "두 에뮬레이터에서 2단계 기능이 모두 됨",
                 "저장한 PDF와 앱의 인쇄가 A4 미리보기에서 잘리지 않고, 해치와 점선이 화면처럼 나옴",
                 "(수동) PC에서 2단계 기능을 써 봄"
               ],
-              "note": "두 에뮬레이터와 인쇄 미리보기 확인은 마침. 프린터가 없어 종이로는 확인하지 않음. PC에서 써 보는 확인이 남음"
+              "note": "프린터가 없어 종이로는 확인하지 않음. PC에서 써 보는 확인은 사용자가 결과를 따로 적지 않고 마무리하기로 정함. PC 크롬의 자동 검사는 모두 통과"
             },
             {
               "id": "phase2-check-deploy",
@@ -1221,46 +1221,12 @@
     },
     {
       "id": 3,
-      "title": "선택 기능과 정리",
+      "title": "연속 거리와 정리",
       "tasks": [
-        {
-          "id": "compare",
-          "title": "도면 비교",
-          "optional": true,
-          "dependsOn": [
-            "phase2-check"
-          ],
-          "status": "todo",
-          "spec": [
-            "docs/spec/features.md",
-            "docs/spec/engine.md"
-          ],
-          "steps": [
-            {
-              "id": "compare-trial",
-              "title": "시험",
-              "status": "todo",
-              "checks": [
-                "실제 도면 두 판으로 엔진의 비교 부품을 실행",
-                "통과 조건: 추가된 것과 삭제된 것이 맞게 표시됨",
-                "통과하지 못하면 여기서 끝내고 `docs/spec/features.md`에서 지움"
-              ]
-            },
-            {
-              "id": "compare-build",
-              "title": "통과하면 만들기",
-              "status": "todo",
-              "checks": [
-                "보고 있는 도면과 견줄 도면을 골라 겹쳐 보고, 추가된 것과 삭제된 것을 구분해 표시",
-                "화면과 확인 항목은 시험 결과를 보고 정해 이 세부 단계에 더한 뒤 시작"
-              ]
-            }
-          ]
-        },
         {
           "id": "measure-more",
           "title": "연속 거리",
-          "optional": true,
+          "optional": false,
           "dependsOn": [
             "phase2-check"
           ],
@@ -1282,36 +1248,12 @@
           ]
         },
         {
-          "id": "pdf-markup",
-          "title": "PDF 마크업과 측정",
-          "optional": true,
-          "dependsOn": [
-            "phase2-check"
-          ],
-          "status": "todo",
-          "spec": [
-            "docs/spec/features.md",
-            "docs/spec/screens.md",
-            "docs/spec/storage.md"
-          ],
-          "steps": [
-            {
-              "id": "pdf-markup-draw",
-              "title": "PDF 위의 마크업과 측정",
-              "status": "todo",
-              "checks": [
-                "PDF 열어 보기를 켠 상태에서 마크업을 남기고, 축척을 정해 거리와 면적을 잼",
-                "화면과 확인 항목은 시작할 때 정해 이 세부 단계에 더함"
-              ]
-            }
-          ]
-        },
-        {
           "id": "finish",
           "title": "마지막 확인과 지시 파일 정리",
           "optional": false,
           "dependsOn": [
-            "phase2-check"
+            "phase2-check",
+            "measure-more"
           ],
           "status": "todo",
           "spec": [
@@ -1325,7 +1267,7 @@
               "title": "3단계에서 만든 것 확인",
               "status": "todo",
               "checks": [
-                "진행한 선택 작업이 있으면 PC와 두 에뮬레이터에서 확인하고 다시 배포함. 없으면 이 세부 단계는 끝난 것으로 봄"
+                "연속 거리를 PC와 두 에뮬레이터에서 확인하고 다시 배포함"
               ]
             },
             {

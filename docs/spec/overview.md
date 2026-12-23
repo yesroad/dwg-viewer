@@ -18,7 +18,7 @@
 
 | 문서 | 내용 |
 |---|---|
-| `docs/spec/features.md` | 기능 목록과 단계, 선택 기능, 기기별 차이 |
+| `docs/spec/features.md` | 기능 목록과 단계, 기기별 차이 |
 | `docs/spec/screens.md` | 메뉴, 휴대폰과 PC의 배치, 화면별 규칙, 디자인 값, 문구 |
 | `docs/spec/mockup.html` | 화면 시안 |
 | `docs/spec/stack.md` | 스택, 버전, shadcn 설정, 색 이름, 폰트 |
