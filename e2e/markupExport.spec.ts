@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { chooseMarks, download, getMarkChoice, openExportMenu, saveImage, savePdf } from './export.ts'
-import { countMarkColors, drawMarks, drawMarkup, getSpot, writeText } from './markup.ts'
+import { countMarkColors, drawMarks, drawMarkup, findMarkEdges, getSpot, writeText } from './markup.ts'
+import { getCorners, getMeasureButton, pressAll, startMeasuring } from './measure.ts'
 import { openFixture, zoomIn } from './screen.ts'
 
 declare global {
@@ -29,30 +30,6 @@ async function readPrintImage(page: Page) {
     return canvas.toDataURL('image/png').split(',')[1]
   })
   return Buffer.from(base64, 'base64')
-}
-
-// 그림에서 마크업의 주황이 닿은 가장 바깥 자리와 그림의 크기
-function findMarkEdges(page: Page, png: Buffer) {
-  return page.evaluate(async (base64) => {
-    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob())
-    const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
-    context.drawImage(image, 0, 0)
-    const { data } = context.getImageData(0, 0, image.width, image.height)
-    const edges = { left: image.width, top: image.height, right: -1, bottom: -1 }
-    for (let i = 0; i < data.length; i += 4) {
-      if (data[i] > 200 && data[i + 1] > 80 && data[i + 1] < 160 && data[i + 2] < 80) {
-        const x = (i / 4) % image.width
-        const y = Math.floor(i / 4 / image.width)
-        Object.assign(edges, {
-          left: Math.min(edges.left, x),
-          top: Math.min(edges.top, y),
-          right: Math.max(edges.right, x),
-          bottom: Math.max(edges.bottom, y),
-        })
-      }
-    }
-    return { ...edges, width: image.width, height: image.height }
-  }, png.toString('base64'))
 }
 
 async function print(page: Page) {
@@ -137,4 +114,18 @@ test('도면 밖 빈 곳에 적은 마크업도 전체 범위와 인쇄에 들�
   expect(plain.width / plain.height).toBeGreaterThan((marked.width / marked.height) * 1.1)
   const plainPage = (await savePdf(page, '전체')).pageSizes[0]
   expect(plainPage[2] / plainPage[3]).toBeGreaterThan((markedPage[2] / markedPage[3]) * 1.1)
+})
+
+test('도면의 가장자리를 따라 잰 연속 거리도 구간 값과 합계가 그림 끝에서 잘리지 않는다', async ({ page }) => {
+  await openFixture(page, 'texts.dxf')
+  await startMeasuring(page, '연속 거리')
+  await pressAll(page, await getCorners(page))
+  await page.keyboard.press('Enter')
+  await expect(getMeasureButton(page)).toBeEnabled()
+
+  const saved = await findMarkEdges(page, (await saveImage(page, '전체')).content, 'blue')
+  expect(saved.left).toBeGreaterThan(0)
+  expect(saved.top).toBeGreaterThan(0)
+  expect(saved.right).toBeLessThan(saved.width - 1)
+  expect(saved.bottom).toBeLessThan(saved.height - 1)
 })

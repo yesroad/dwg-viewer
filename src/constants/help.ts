@@ -205,7 +205,7 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
       {
         Icon: CrosshairIcon,
         name: '점 찍기',
-        text: '거리는 두 점, 면적은 세 점 이상을 눌러요. 가까운 끝점이나 교차점에 정확히 붙어요.',
+        text: '거리는 두 점, 연속 거리는 꺾이는 곳마다, 면적은 세 점 이상을 눌러요. 가까운 끝점이나 교차점에 정확히 붙어요.',
       },
       {
         Icon: HandTapIcon,
@@ -216,8 +216,8 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
       {
         Icon: CheckIcon,
         name: '끝내기와 취소',
-        text: '거리는 두 점을 찍으면 끝나요. 면적은 아래에 뜨는 확인을 누르세요.',
-        pcText: '거리는 두 점을 찍으면 끝나요. 면적은 Enter로 끝내고, 취소는 Esc예요.',
+        text: '거리는 두 점을 찍으면 끝나요. 연속 거리와 면적은 아래에 뜨는 확인을 누르세요.',
+        pcText: '거리는 두 점을 찍으면 끝나요. 연속 거리와 면적은 Enter로 끝내고, 취소는 Esc예요.',
       },
       {
         Icon: RulerIcon,

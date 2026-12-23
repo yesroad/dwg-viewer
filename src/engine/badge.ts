@@ -27,6 +27,17 @@ export function getBadgeSize(text: string, fontSize: number): BadgeSize {
   return measureBadge(context, text, fontSize, 1)
 }
 
+// 글 상자의 왼쪽 위와 오른쪽 아래. scale은 화면의 1px이 차지하는 픽셀
+export function getBadgeCorners({ x, y }: Point, text: string, fontSize: number, scale: number): Point[] {
+  const { width, height } = getBadgeSize(text, fontSize)
+  const halfX = (width / 2) * scale
+  const halfY = (height / 2) * scale
+  return [
+    { x: x - halfX, y: y - halfY },
+    { x: x + halfX, y: y + halfY },
+  ]
+}
+
 export function drawBadge(
   context: CanvasRenderingContext2D,
   scale: number,

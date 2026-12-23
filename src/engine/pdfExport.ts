@@ -86,7 +86,7 @@ export async function renderPdf(
 export async function exportPdf(range: CaptureRange, title: string, marks: MarkOptions | null): Promise<Blob> {
   await waitUntilDrawn()
   // 배치는 엔진이 배치의 용지 설정대로만 그려, 범위와 상관없이 한 장 전체
-  const region = getCaptureRegion(getActiveSpace() === 'model' ? range : 'drawing', marks !== null)
+  const region = getCaptureRegion(getActiveSpace() === 'model' ? range : 'drawing', marks)
   const bytes = await renderPdf(toWorldBox(region), title, [region], marks)
   // 받은 배열의 타입이 공유 메모리까지 품고 있어 Blob이 받는 보통 배열로 복사
   return new Blob([bytes.slice()], { type: 'application/pdf' })

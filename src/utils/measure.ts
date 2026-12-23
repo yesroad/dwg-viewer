@@ -10,6 +10,15 @@ export function getDistance([from, to]: Point[]) {
   return { length: Math.hypot(deltaX, deltaY), deltaX, deltaY }
 }
 
+// 이어 찍은 점 사이의 길이를 차례로
+export function getSegmentLengths(points: Point[]): number[] {
+  return points.slice(1).map((to, i) => getDistance([points[i], to]).length)
+}
+
+export function getPathLength(points: Point[]): number {
+  return getSegmentLengths(points).reduce((sum, length) => sum + length, 0)
+}
+
 // 좌표를 첫 점에서 잰 값으로 바꿔 곱하는 것은, 측량 도면처럼 원점에서 먼 곳에서는 곱이 너무 커져 작은 자리가 잘리기 때문
 export function getArea(points: Point[]): number {
   const [origin] = points
@@ -45,8 +54,16 @@ export function isCrossing(points: Point[], next: Point): boolean {
 export function describeMeasurement({ kind, points, isOnPaper }: Measurement, unit: LengthUnit): string | null {
   const shownUnit = isOnPaper ? PAPER_UNIT : unit
   const prefix = isOnPaper ? '용지 ' : ''
-  if (kind === 'distance') return `${prefix}${formatLength(getDistance(points).length, shownUnit)} ${shownUnit}`
+  if (kind !== 'area') {
+    const name = points.length > 2 ? '합계 ' : ''
+    return `${prefix}${name}${formatLength(getPathLength(points), shownUnit)} ${shownUnit}`
+  }
   if (isCrossed(points)) return null
   const squareMeters = toSquareMeters(getArea(points), shownUnit)
   return `${prefix}${formatArea(squareMeters)} ㎡ (${formatArea(toPyeong(squareMeters))}평)`
+}
+
+// 구간마다의 길이. 단위는 합계에만 적으므로 숫자만
+export function describeSegments({ points, isOnPaper }: Measurement, unit: LengthUnit): string[] {
+  return getSegmentLengths(points).map((length) => formatLength(length, isOnPaper ? PAPER_UNIT : unit))
 }

@@ -83,32 +83,33 @@ function getDrawingRegion(): Region | undefined {
 }
 
 // 도면과, 넣기로 한 마크업과 측정을 모두 감싸는 범위. 도면 밖 빈 곳에 적은 메모가 잘리지 않게 함
-function getWholeRegion(hasMarks: boolean): Region | undefined {
+function getWholeRegion(marks: MarkOptions | null): Region | undefined {
   const drawing = getDrawingRegion()
-  if (!hasMarks) return drawing
-  const join = (marks?: Region) => (drawing && marks ? unionRegions(drawing, marks) : (drawing ?? marks))
+  if (!marks) return drawing
+  const { unit } = marks
+  const join = (marked?: Region) => (drawing && marked ? unionRegions(drawing, marked) : (drawing ?? marked))
   // 범위가 화면보다 넓으면 글 상자를 그 배수만큼 크게 그려, 먼저 잰 범위로 배수를 정함
-  const first = join(getMarksRegion(1))
+  const first = join(getMarksRegion(unit, 1))
   const { width, height } = getViewRegion()
-  return join(getMarksRegion(first ? Math.max(1, first.width / width, first.height / height) : 1))
+  return join(getMarksRegion(unit, first ? Math.max(1, first.width / width, first.height / height) : 1))
 }
 
 // 전체는 도면 둘레에 여백을 둔 범위. 빈 도면이면 보이는 범위 그대로
-export function getCaptureRegion(range: CaptureRange, hasMarks: boolean): Region {
-  const whole = range === 'drawing' ? getWholeRegion(hasMarks) : undefined
+export function getCaptureRegion(range: CaptureRange, marks: MarkOptions | null): Region {
+  const whole = range === 'drawing' ? getWholeRegion(marks) : undefined
   return whole ? addMargin(whole, IMAGE_MARGIN_RATIO) : getViewRegion()
 }
 
 // 보이는 범위 가운데 도면과 넣기로 한 마크업이 있는 부분. 둘 다 화면 밖에 있으면 보이는 범위 그대로
-function getVisibleDrawingRegion(hasMarks: boolean): Region {
+function getVisibleDrawingRegion(marks: MarkOptions | null): Region {
   const view = getViewRegion()
-  const whole = getWholeRegion(hasMarks)
+  const whole = getWholeRegion(marks)
   return (whole && intersectRegions(view, addMargin(whole, IMAGE_MARGIN_RATIO))) ?? view
 }
 
 export async function captureImage(range: CaptureRange, longSide: number, marks: MarkOptions | null): Promise<Blob> {
   await waitUntilDrawn()
-  return toPng(drawRegion(getCaptureRegion(range, marks !== null), longSide, LARGE_IMAGE_SETTINGS, marks))
+  return toPng(drawRegion(getCaptureRegion(range, marks), longSide, LARGE_IMAGE_SETTINGS, marks))
 }
 
 // 도곽 한 장처럼 정해진 범위를 여백 없이
@@ -131,7 +132,7 @@ export async function captureMonochromeView(longSide: number, marks: MarkOptions
   await waitUntilDrawn()
   curView.setReadingMode(true)
   relinkPatternZoom()
-  const canvas = drawRegion(getVisibleDrawingRegion(marks !== null), longSide, LARGE_IMAGE_SETTINGS, marks)
+  const canvas = drawRegion(getVisibleDrawingRegion(marks), longSide, LARGE_IMAGE_SETTINGS, marks)
   curView.setReadingMode(readingModeEnabled)
   return toPng(canvas)
 }

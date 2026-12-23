@@ -197,8 +197,11 @@ await docManager.curView.waitUntilIdle(600_000)
 
 ## 측정과 마크업
 
-- 명령 실행: `await docManager.executeCommandString('measuredistance' | 'measurearea' | 'markuprect' | 'markupcloud' ...)`. 점을 다 찍거나 취소하면 끝남. `sendStringToExecute`는 끝나는 때를 알려 주지 않음
-- 결과 좌표: 측정은 `listLayoutMeasurements(curView)`, 마크업은 `getMarkupStore().list()`. 측정이 생긴 것은 `subscribeMeasurements`가 알려 주지만 지운 것은 알려 주지 않음
+- 명령 실행: `await docManager.executeCommandString('measuredistance' | 'measurecontinuous' | 'measurearea' | 'markuprect' | 'markupcloud' ...)`. 점을 다 찍거나 취소하면 끝남. `sendStringToExecute`는 끝나는 때를 알려 주지 않음
+- 결과 좌표: 측정은 `listLayoutMeasurements(curView)`, 마크업은 `getMarkupStore().list()`. 측정이 생기고 없어진 것은 `subscribeMeasurements`가 알려 줌
+- 측정 지우기: `curView.htmlTransientManager.remove(id)`. 엔진의 `removeMeasurement`는 실행 취소로 되살리려고 그리던 판(화면만 한 캔버스)을 남기고 지운 것을 알려 주지도 않아, 잴 때마다 메모리가 쌓임. 앱에는 실행 취소가 없어 그 기록(`getMeasurementHistory().run`)도 남기지 않음
+- 연속 거리: 엔진은 구간마다 거리 하나씩 남기고 판도 하나씩 만듦. 구간이 많으면 휴대폰의 메모리를 많이 써서, 명령이 남기는 것을 막고(`AcApMeasureDistanceEntity`의 `commit`) 찍은 점을 모아 판 하나에 그림(`src/engine/measureRecord.ts`)
+- 연속 거리의 기록: 엔진의 거리 기록에 지나온 점(`geometry.points`)을 더한 모양. 엔진의 `placeMeasurementRecord`는 이 점을 몰라 되돌릴 때도 앱이 그림
 - 값 표시는 그 좌표로 직접 계산. 엔진의 라벨은 단위 없는 도면에서도 인치 기호가 붙어 `src/engine/engine.css`로 숨김
 - 몇 번째 점인지, 스냅까지 거친 커서가 어디인지, 취소했는지는 엔진이 점을 받을 때마다 부르는 `editor.getPoint`를 감싸서 앎
 - `getPoint`의 기준점(`useBasePoint`)은 끔. 직교 모드를 켠 채 저장한 도면에서는 다음 점이 기준점의 가로나 세로로만 움직여 비스듬한 거리가 틀리게 나옴

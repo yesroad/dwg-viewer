@@ -19,7 +19,7 @@ export function useMeasure(defaultUnit: LengthUnit) {
     title: `측정: ${MEASURE_LABEL[draft.kind]}`,
     guide: draft.guide,
     hasPanel: draft.hasPanel,
-    finish: draft.kind === 'area' ? { isEnabled: draft.canFinish, run: finishMeasuring } : null,
+    finish: draft.kind === 'distance' ? null : { isEnabled: draft.canFinish, run: finishMeasuring },
     cancel: cancelMeasuring,
   }
 

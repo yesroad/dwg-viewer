@@ -4,14 +4,12 @@ import {
   getGuide,
   getMeasureButton,
   getMeasured,
+  PANEL,
   press,
   startMeasuring,
   startMeasuringByTouch,
 } from './measure.ts'
 import { getBox, openFixture } from './screen.ts'
-
-// 엔진의 입력 패널에 있는 버튼
-const PANEL = '.ml-mobile-cmd'
 
 test.describe('휴대폰', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })

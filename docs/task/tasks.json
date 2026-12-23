@@ -1230,7 +1230,7 @@
           "dependsOn": [
             "phase2-check"
           ],
-          "status": "todo",
+          "status": "done",
           "spec": [
             "docs/spec/engine.md",
             "docs/spec/screens.md"
@@ -1239,7 +1239,7 @@
             {
               "id": "measure-more-kinds",
               "title": "꺾인 경로의 길이",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "꺾인 경로의 구간별 길이와 합계",
                 "두 에뮬레이터에서 꺾인 경로의 길이 합계가 나옴"

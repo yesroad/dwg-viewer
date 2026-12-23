@@ -11,6 +11,9 @@ export const CLICK_TOLERANCE_PX = 4
 export const WHEEL_ZOOM_SPEED = 5
 export const PINCH_ZOOM_SPEED = 1
 
+// 연속 거리를 재는 동안 보이는 구간 수. 휴대폰에서 두 줄을 넘지 않아 도면을 덜 가리는 값
+export const LIVE_SEGMENT_COUNT = 3
+
 // 폭이 높이의 몇 배부터 가로로 긴 도면으로 볼지. 정사각형에 가까우면 돌려도 커지지 않음
 export const WIDE_DRAWING_RATIO = 1.2
 

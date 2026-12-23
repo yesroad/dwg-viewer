@@ -61,6 +61,36 @@ export async function readMarkupCount(page: Page) {
   return count
 }
 
+// 그림에서 마크업의 주황이나 측정의 파랑이 닿은 가장 바깥 자리와 그림의 크기
+export function findMarkEdges(page: Page, png: Buffer, color: 'orange' | 'blue' = 'orange') {
+  return page.evaluate(
+    async ({ base64, isBlue }) => {
+      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob())
+      const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+      context.drawImage(image, 0, 0)
+      const { data } = context.getImageData(0, 0, image.width, image.height)
+      const edges = { left: image.width, top: image.height, right: -1, bottom: -1 }
+      for (let i = 0; i < data.length; i += 4) {
+        const [red, green, blue] = [data[i], data[i + 1], data[i + 2]]
+        const isOrangeDot = red > 200 && green > 80 && green < 160 && blue < 80
+        const isBlueDot = blue > 150 && blue > red * 1.5 && green < 200
+        if (isBlue ? isBlueDot : isOrangeDot) {
+          const x = (i / 4) % image.width
+          const y = Math.floor(i / 4 / image.width)
+          Object.assign(edges, {
+            left: Math.min(edges.left, x),
+            top: Math.min(edges.top, y),
+            right: Math.max(edges.right, x),
+            bottom: Math.max(edges.bottom, y),
+          })
+        }
+      }
+      return { ...edges, width: image.width, height: image.height }
+    },
+    { base64: png.toString('base64'), isBlue: color === 'blue' },
+  )
+}
+
 // 그림에서 마크업의 주황과 측정선의 파랑에 가까운 점의 수. 시험 도면에는 이 색이 없음
 export function countMarkColors(page: Page, png: Buffer) {
   return page.evaluate(async (base64) => {

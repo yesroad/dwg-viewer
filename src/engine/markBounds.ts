@@ -1,13 +1,9 @@
-import {
-  AcApDocManager,
-  getMarkupStore,
-  listLayoutMeasurements,
-  type AcApMarkupRecord,
-  type AcApMeasurementRecord,
-} from '@mlightcad/cad-simple-viewer'
+import { AcApDocManager, getMarkupStore, type AcApMarkupRecord } from '@mlightcad/cad-simple-viewer'
 import type { Point, Region } from '@/types/engine'
+import type { LengthUnit } from '@/types/measure'
 import { getPointsRegion, unionRegions } from '@/utils/region'
-import { BADGE_FONT_SIZE, getBadgeSize } from './badge'
+import { BADGE_FONT_SIZE, getBadgeCorners } from './badge'
+import { getMeasurementSpots } from './measureMarks'
 
 type ToScreen = (point: Point) => Point
 
@@ -28,31 +24,16 @@ function getMarkupPoints({ geometry, style, text }: AcApMarkupRecord, toScreen: 
     case 'line':
     case 'arrow':
       return [geometry.start, geometry.end].map(toScreen)
-    case 'text': {
-      const { x, y } = toScreen(geometry.position)
-      const { width, height } = getBadgeSize(text ?? '', style.fontSize ?? BADGE_FONT_SIZE)
-      const halfX = (width / 2) * growth
-      const halfY = (height / 2) * growth
-      return [
-        { x: x - halfX, y: y - halfY },
-        { x: x + halfX, y: y + halfY },
-      ]
-    }
+    case 'text':
+      return getBadgeCorners(toScreen(geometry.position), text ?? '', style.fontSize ?? BADGE_FONT_SIZE, growth)
     // 설명선, 도장, 기호는 앱에서 만들지 않음
     default:
       return []
   }
 }
 
-// 앱이 그리는 측정은 거리와 면적뿐
-function getMeasurementPoints({ geometry }: AcApMeasurementRecord): Point[] {
-  if (geometry.type === 'distance') return [geometry.start, geometry.end]
-  if (geometry.type === 'area') return geometry.points
-  return []
-}
-
-// 지금 배치의 마크업과 측정이 하나씩 화면에서 차지하는 범위. growth는 글 상자를 화면보다 크게 그리는 배수
-export function getMarkRegions(growth: number): Region[] {
+// 지금 배치의 마크업과 측정이 하나씩 화면에서 차지하는 범위. 측정값은 이 단위로 적고, growth는 글 상자를 화면보다 크게 그리는 배수
+export function getMarkRegions(unit: LengthUnit, growth: number): Region[] {
   const { curView } = AcApDocManager.instance
   const toScreen: ToScreen = (point) => curView.worldToScreen(point)
   const markups = getMarkupStore()
@@ -60,12 +41,12 @@ export function getMarkRegions(growth: number): Region[] {
     .filter(({ layoutId }) => layoutId === curView.activeLayoutBtrId)
   return [
     ...markups.map((record) => getMarkupPoints(record, toScreen, growth)),
-    ...listLayoutMeasurements(curView).map((record) => getMeasurementPoints(record).map(toScreen)),
+    getMeasurementSpots(toScreen, unit, growth),
   ].flatMap((points) => getPointsRegion(points) ?? [])
 }
 
 // 모두 감싸는 범위
-export function getMarksRegion(growth: number): Region | undefined {
-  const regions = getMarkRegions(growth)
+export function getMarksRegion(unit: LengthUnit, growth: number): Region | undefined {
+  const regions = getMarkRegions(unit, growth)
   return regions.length > 0 ? regions.reduce(unionRegions) : undefined
 }

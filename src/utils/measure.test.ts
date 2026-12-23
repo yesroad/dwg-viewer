@@ -1,5 +1,14 @@
 import { expect, test } from 'vitest'
-import { describeMeasurement, getArea, getDistance, isCrossed, isCrossing } from './measure'
+import {
+  describeMeasurement,
+  describeSegments,
+  getArea,
+  getDistance,
+  getPathLength,
+  getSegmentLengths,
+  isCrossed,
+  isCrossing,
+} from './measure'
 
 const toPoints = (...pairs: [number, number][]) => pairs.map(([x, y]) => ({ x, y }))
 
@@ -9,6 +18,17 @@ test.each([
   ['같은 점', toPoints([7, 7], [7, 7]), { length: 0, deltaX: 0, deltaY: 0 }],
 ])('거리: %s', (_, points, expected) => {
   expect(getDistance(points)).toEqual(expected)
+})
+
+test('연속 거리는 구간마다의 길이를 차례로 내고 모두 더함', () => {
+  const path = toPoints([0, 0], [4500, 0], [4500, 3000], [1500, 7000], [1500, 7000.5])
+  expect(getSegmentLengths(path)).toEqual([4500, 3000, 5000, 0.5])
+  expect(getPathLength(path)).toBe(12500.5)
+})
+
+test('점이 하나뿐이면 구간이 없고 길이는 0', () => {
+  expect(getSegmentLengths(toPoints([7, 7]))).toEqual([])
+  expect(getPathLength(toPoints([7, 7]))).toBe(0)
 })
 
 test.each([
@@ -51,6 +71,15 @@ test('거리에는 고른 단위를 붙이고, 배치의 뷰포트 밖에서 잰
   const points = toPoints([0, 0], [3000, 4000])
   expect(describeMeasurement({ kind: 'distance', points, isOnPaper: false }, 'cm')).toBe('5,000 cm')
   expect(describeMeasurement({ kind: 'distance', points, isOnPaper: true }, 'cm')).toBe('용지 5,000 mm')
+})
+
+test('연속 거리는 구간이 둘 이상일 때만 합계라고 적고, 구간에는 단위를 빼고 적음', () => {
+  const points = toPoints([0, 0], [4500, 0], [4500, 3000])
+  const path = { kind: 'path', points, isOnPaper: false } as const
+  expect(describeMeasurement(path, 'm')).toBe('합계 7,500 m')
+  expect(describeSegments(path, 'm')).toEqual(['4,500', '3,000'])
+  expect(describeMeasurement({ ...path, isOnPaper: true }, 'm')).toBe('용지 합계 7,500 mm')
+  expect(describeMeasurement({ ...path, points: points.slice(0, 2) }, 'm')).toBe('4,500 m')
 })
 
 test('면적은 ㎡와 평을 함께 적고, 둘레의 선이 엇갈리면 적지 않음', () => {

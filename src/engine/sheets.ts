@@ -55,7 +55,7 @@ export async function renderSheetsPdf(
   const { drawingUnitsToPdfPoints } = await import('@mlightcad/pdf-renderer')
   const frames = sheets.map(({ box }) => box)
   const box = getUnion(frames)
-  const marked = marks ? getMarkRegions(1) : []
+  const marked = marks ? getMarkRegions(marks.unit, 1) : []
   // 마크업 그림은 마크업이 있는 장에만. 장마다 긴 변 4,000px 그림을 만듦
   const markRegions = frames.map(toScreenRegion).filter((region) => marked.some((mark) => touchesRegion(region, mark)))
   const bytes = await renderPdf(box, title, markRegions, fitToSheet(marks))

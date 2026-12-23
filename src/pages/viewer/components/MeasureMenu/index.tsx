@@ -1,5 +1,5 @@
 import { useId, type ReactElement } from 'react'
-import { PolygonIcon, RulerIcon } from '@phosphor-icons/react'
+import { LineSegmentsIcon, PolygonIcon, RulerIcon } from '@phosphor-icons/react'
 import { Checkbox } from '@/components/common/Checkbox'
 import { IconBox } from '@/components/common/IconBox'
 import { ListRow } from '@/components/common/ListRow'
@@ -20,6 +20,7 @@ type Props = {
 
 const KINDS = [
   { kind: 'distance', description: '두 점 사이', Icon: RulerIcon },
+  { kind: 'path', description: '꺾인 경로를 따라. 구간별 길이와 합계', Icon: LineSegmentsIcon },
   { kind: 'area', description: '여러 점으로 둘러싼 곳. ㎡와 평', Icon: PolygonIcon },
 ] as const
 

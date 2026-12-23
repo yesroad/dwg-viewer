@@ -33,7 +33,7 @@
   display: none !important;
 }
 
-/* 엔진이 띄우는 것을 앱의 색으로. 안내 창은 제 색을 요소에 직접 적어서 !important가 필요. canvas-line은 measure.ts의 LINE_COLOR와 같은 값 */
+/* 엔진이 띄우는 것을 앱의 색으로. 안내 창은 제 색을 요소에 직접 적어서 !important가 필요. canvas-line은 measureRecord.ts의 LINE_COLOR와 같은 값 */
 .drawing-host,
 .drawing-host .ml-ui-dialog-backdrop {
   --ml-ui-bg: var(--background) !important;
