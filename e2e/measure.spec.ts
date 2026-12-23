@@ -11,7 +11,7 @@ import {
   press,
   startMeasuring,
 } from './measure.ts'
-import { hasMeasureLine, openFixture, waitForDrawing } from './screen.ts'
+import { getBox, hasMeasureLine, openFixture, waitForDrawing } from './screen.ts'
 
 test('M으로 열어 끝점 가까이를 누르면 끝점에 붙고, 값이 mm와 가로세로 차이로 보인다', async ({ page }) => {
   await openFixture(page, 'texts.dxf')
@@ -150,4 +150,17 @@ test('마지막 점과 첫 점을 이은 선이 엇갈리면 값 대신 이유�
   await press(page, third)
   await page.keyboard.press('Enter')
   await expect(getMeasured(page)).toHaveText('면적선이 엇갈려 잴 수 없어요')
+})
+
+test.describe('창이 좁은 PC', () => {
+  test.use({ viewport: { width: 520, height: 760 } })
+
+  test('손가락으로 쓰는 안내 없이 바로 잰다', async ({ page }) => {
+    await openFixture(page, 'basic.dxf')
+    const { x, y, width, height } = await getBox(page, 'canvas')
+    await startMeasuring(page, '거리')
+    await press(page, { x: x + width * 0.3, y: y + height * 0.4 })
+    await press(page, { x: x + width * 0.7, y: y + height * 0.4 })
+    await expect(getMeasured(page)).toBeVisible()
+  })
 })

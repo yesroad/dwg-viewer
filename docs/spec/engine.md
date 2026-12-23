@@ -210,7 +210,7 @@ await docManager.curView.waitUntilIdle(600_000)
 - 휴대폰(터치 기기)에서는 엔진이 입력 패널을 직접 띄움: `.ml-mobile-cmd`(지시문, X/Y), 취소 `.ml-mobile-cmd-cancel`, 확인 `.ml-mobile-cmd-confirm`. 이 패널을 그대로 쓰고 색과 모양만 `src/engine/engine.css`에서 맞춤(`--ml-ui-*` 변수). 명령 중에는 앱의 도구 막대를 숨김
 - 입력 패널은 화면 맨 아래에 고정되어 뜨고 높이가 약 170px(접으면 56px). 엔진은 도면 영역의 크기가 바뀌면 화면 가운데를 지키므로, 명령 중에 도면 영역의 높이를 바꾸면 도면이 움직임
 - 입력 패널의 도움말 버튼(`.ml-mobile-cmd-help`)은 `src/engine/engine.css`로 숨김. 누르면 바깥 주소의 문서를 불러옴
-- 처음에는 엔진이 "길게 누르면 십자선이 손가락 위에 뜸" 안내 창을 띄움(확인 버튼 `.ml-ui-touch-point-tutorial-ok`). 이 창을 닫아야 누르기가 점으로 들어감
+- 손가락으로 쓰는 기기에서 처음에는 엔진이 "길게 누르면 십자선이 손가락 위에 뜸" 안내 창을 띄움(확인 버튼 `.ml-ui-touch-point-tutorial-ok`). 이 창을 닫아야 누르기가 점으로 들어감
 - 휴대폰에서 문서에 키 이벤트(Enter)를 보내는 것으로는 명령이 끝나지 않음. 확인 버튼으로 끝냄. PC는 Enter로 완료, Esc로 취소
 - 객체 스냅 설정: `AcApSettingManager.instance.apply({ osnapModes })`. 끝점, 중간점, 교차점을 켜고, 끄면 0
 - 마크업 명령: `markupcloud`, `markuparrow`, `markuptext`, `markuprect`, `markupcircle`, `markuphighlight`. 시작할 때 `DYNMODE`를 0으로, 객체 스냅을 끔. 측정에서 켠 스냅이 남으면 점이 끝점으로 끌려감

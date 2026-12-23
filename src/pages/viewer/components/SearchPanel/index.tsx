@@ -47,7 +47,7 @@ export function SearchPanel<T>({
           </output>
           {progressText && <span className="tabular-nums">{progressText}</span>}
           {!progressText && totalCount > 0 && (
-            <span className="flex items-center gap-1 max-lg:hidden">
+            <span className="flex items-center gap-1 max-lg:hidden pointer-coarse:hidden">
               <Kbd>Enter</Kbd> 다음 결과
             </span>
           )}

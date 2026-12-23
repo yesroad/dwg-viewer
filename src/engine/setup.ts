@@ -8,6 +8,7 @@ import {
 } from '@mlightcad/cad-simple-viewer'
 import { AcDbDatabaseConverterManager, AcDbFileType } from '@mlightcad/data-model'
 import { AcTrMTextRenderer } from '@mlightcad/three-renderer'
+import { MEDIA } from '@/constants/media'
 import { canFetch } from './canFetch'
 import { setupInput } from './input'
 import { setupMarkup } from './markup'
@@ -57,6 +58,8 @@ function createEngine(): AcApDocManager {
       isShowEntityInfo: false,
       isShowStats: false,
       isShowLanguageSelector: false,
+      // 엔진은 창이 좁으면 PC도 휴대폰으로 보고, 손가락으로만 되는 방법을 알리는 문제
+      ...(!matchMedia(MEDIA.touch).matches && { hideTouchPointTutorial: true }),
     },
     { persist: false },
   )
