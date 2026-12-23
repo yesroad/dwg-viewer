@@ -13,6 +13,13 @@ import {
 const getLayout = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const getLayoutRow = (page: Page) => page.getByRole('group', { name: '모형/배치' })
 
+async function countWheelListeners(page: Page) {
+  const client = await page.context().newCDPSession(page)
+  const { result } = await client.send('Runtime.evaluate', { expression: 'document.querySelector("canvas")' })
+  const { listeners } = await client.send('DOMDebugger.getEventListeners', { objectId: result.objectId! })
+  return listeners.filter(({ type }) => type === 'wheel').length
+}
+
 // 전체 보기는 도면의 1.1배를 화면에 담음
 const FILLED = { left: expect.closeTo(0.045, 2), right: expect.closeTo(0.955, 2) }
 
@@ -60,6 +67,18 @@ test('처음 가는 배치도, 문자만 있는 배치도 문자까지 화면에
   await switchLayout(page, 'A-101 1층 평면도')
   await page.waitForTimeout(ENGINE_FIT_MS)
   expect(await readInkRange(page)).toMatchObject(FILLED)
+})
+
+// 화면을 움직이는 장치가 하나 남을 때마다 확대 한 번에 마크업과 측정선을 한 번씩 더 그림
+test('배경과 배치를 여러 번 바꿔도 휠을 듣는 장치가 늘지 않는다', async ({ page }) => {
+  await openFixture(page, 'layouts.dxf')
+  await switchLayout(page, '모형')
+  const before = await countWheelListeners(page)
+  await selectBackground(page, '흰색')
+  await selectBackground(page, '검정')
+  await switchLayout(page, 'A-201 정면도')
+  await switchLayout(page, '모형')
+  expect(await countWheelListeners(page)).toBe(before)
 })
 
 test('흰 배경에서는 흰색 문자가 검정으로, 흑백에서는 모든 선과 문자가 색 없이 보인다', async ({ page }) => {

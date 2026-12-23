@@ -79,6 +79,7 @@ await docManager.curView.waitUntilIdle(600_000)
 - 한 번에 처리하는 객체 수(`minimumChunkSize`)는 1,000. 기본값 10은 작은 도면도 잘게 나눠 매번 화면을 기다리므로 3~4배 느림
 - 제한 시간(`timeout`)은 10분. 기본값은 30초에 1MB마다 1초를 더한 것이라 느린 휴대폰에서 큰 도면이 실패함
 - 도면을 닫기 전과 다시 그리기 전에 화면에 있는 도형의 `geometry.dispose()`를 모두 부름. 글자 묶음을 하나 지울 때마다 three가 그려 둔 도형 전체를 훑고 엔진이 일부 도형을 지우지 않고 남기므로, 빼면 도면을 이어 열거나 배치를 오갈수록 느려짐
+- 엔진은 도면을 닫거나 다시 그릴 때 화면을 움직이는 장치(three의 `OrbitControls`)를 배치와 뷰포트마다 새로 붙이고 앞의 것을 떼지 않음. 남은 장치마다 `viewChanged`를 보내 마크업과 측정선을 겹쳐 그리므로, `curView`의 `resetScene`을 감싸 앞의 장치부터 `dispose()`함. 빼면 배경이나 배치를 바꿀수록 확대와 이동이 느려짐
 - `openDocument()`는 깨진 파일과 도면이 아닌 파일에도 빈 도면을 주고 `true`로 답함. 모형과 배치에 객체가 하나도 없으면 열기 실패로 처리
 - 그리기는 `openDocument()`가 끝난 뒤에도 이어짐. 시간을 재거나 캡처할 때는 `curView.waitUntilIdle()`로 기다림
 - 엔진의 마무리(빈 화면 점검, 화면 맞추기)가 끝난 뒤에 다시 그리기와 전체 보기를 함. 끝난 신호는 `docManager.events`의 `initialSceneReady`이고, 실패하면 `openFailed`, 닫으면 `openCancelled`가 대신 옴. 먼저 화면을 비우면 엔진이 빈 도면으로 알고 객체를 레이어보다 먼저 불러와, 그러데이션이 가끔 한 색으로 덮임

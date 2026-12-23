@@ -17,7 +17,7 @@ import { setupMeasure } from './measure'
 import { OpenError } from './openError'
 import { setupStatus } from './status'
 import { DwgConverter, setupTransparency } from './transparency'
-import { keepSizeWhenTurned, redrawOnContextRestored, refitOnResize } from './view'
+import { keepSizeWhenTurned, redrawOnContextRestored, refitOnResize, releaseControlsOnReset } from './view'
 import './engine.css'
 
 const PARSER_WORKER_URL = `/workers/${LIBREDWG_PARSER_WORKER_FILE}`
@@ -87,6 +87,7 @@ function createEngine(): AcApDocManager {
   setupDimensionSnap()
   setupMarkup()
   redrawOnContextRestored()
+  releaseControlsOnReset()
   refitOnResize()
   keepSizeWhenTurned()
   return AcApDocManager.instance

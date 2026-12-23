@@ -127,6 +127,18 @@ export function keepSizeWhenTurned(): void {
   }
 }
 
+// 엔진은 다시 그리거나 도면을 열 때 화면을 움직이는 장치를 새로 붙이면서 앞의 것을 떼지 않음. 남은 장치마다 화면이 움직였다고 알려, 배경이나 배치를 바꿀수록 마크업을 여러 번 겹쳐 그려 느려지는 문제
+export function releaseControlsOnReset(): void {
+  const { curView } = AcApDocManager.instance
+  const resetScene = curView['resetScene'].bind(curView)
+  curView['resetScene'] = () => {
+    curView['_layoutViewManager'].forEach((layoutView: typeof curView.activeLayoutView) => {
+      for (const view of [layoutView, ...layoutView.viewportViews]) view['_cameraControls'].dispose()
+    })
+    resetScene()
+  }
+}
+
 // 엔진은 다시 그리거나 도면을 열 때 측정과 마크업을 얹는 관리자를 새로 만들면서 지금 배치를 알려 주지 않음. 그대로 두면 되돌려 놓은 것이 모든 배치에 보이는 문제
 export function syncOverlayLayout(): void {
   const { curView } = AcApDocManager.instance
