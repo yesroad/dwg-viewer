@@ -1255,7 +1255,7 @@
             "phase2-check",
             "measure-more"
           ],
-          "status": "todo",
+          "status": "doing",
           "spec": [
             "AGENTS.md",
             "docs/plan/plan.md",
@@ -1265,7 +1265,7 @@
             {
               "id": "finish-check",
               "title": "3단계에서 만든 것 확인",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "연속 거리를 PC와 두 에뮬레이터에서 확인하고 다시 배포함"
               ]
