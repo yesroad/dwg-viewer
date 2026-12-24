@@ -56,9 +56,9 @@ src/
   queries/         저장된 자료의 읽기와 쓰기. {drawing,folder,setting,annotation}/{queries,mutations}.ts  library/mutations.ts(전체 삭제)  backup/mutations.ts  storageSpace/queries.ts  queryClient.ts
   hooks/           두 곳 이상에서 쓰는 훅: useEngineState.ts  useMediaQuery.ts  useHotkey.ts  useGoBack.ts(뒤로 버튼)
   utils/           React 없는 순수 함수. 테스트는 바로 옆에
-    searchText.ts(공백과 서식 코드를 지우고 맞춰 보기)  textView.ts(찾은 문자를 보여 줄 범위)  touchDrag.ts(손가락과 휠로 옮기고 확대한 만큼)  pageView.ts(PDF 쪽의 자리와 배율)  textLines.ts(PDF의 글자 조각을 줄로 묶기)  sheetFrame.ts  whiteBackground.ts  region.ts(여백 더하기, 겹치는 범위)  fileName.ts(경로에서 이름만, 저장할 이름)  measure.ts(거리와 면적)  unit.ts(단위 환산)
+    searchText.ts(공백과 서식 코드를 지우고 맞춰 보기)  textView.ts(찾은 문자를 보여 줄 범위)  touchDrag.ts(손가락과 휠로 옮기고 확대한 만큼)  pageView.ts(PDF 쪽의 자리와 배율)  textLines.ts(PDF의 글자 조각을 줄로 묶기)  sheetFrame.ts  sheetPages.ts(도곽마다의 PDF 쪽 크기와 자리)  region.ts(여백 더하기, 겹치는 범위)  fileName.ts(경로에서 이름만, 저장할 이름)  measure.ts(거리와 면적)  unit.ts(단위 환산)
     folderTree.ts(경로, 안의 개수, 옮길 수 있는 위치, 이름 검사)  contentHash.ts(도면의 ID가 되는 내용 해시)
-    drawingFile.ts(확장자와 머리글로 도면 판별)  searchName.ts(이름 검색)  format.ts(크기와 날짜 표시)  addResult.ts(여러 파일을 넣은 결과 문구)  dwgFormat.ts(형식 이름과 설명)  replacedFonts.ts(대체된 폰트 고르기)  helpItems.ts(지금 쓰는 기기에 해당하는 도움말만 고르기)
+    drawingFile.ts(확장자와 머리글로 도면 판별)  searchName.ts(이름 검색)  format.ts(크기와 날짜 표시)  addResult.ts(여러 파일을 넣은 결과 문구)  dwgFormat.ts(형식 이름과 설명)  replacedFonts.ts(대체된 폰트 고르기)  helpItems.ts(지금 쓰는 기기에 해당하는 도움말만 고르기)  inOrder.ts(하나씩 차례로 돌리기)
     backupFormat.ts(백업 형식 검사, 가져올 때 합치는 계획 세우기)  backupText.ts(미리보기 문구)
   constants/       routes.ts  fileFormat.ts(여는 파일의 형식. PDF 열어 보기를 켰는지)  media.ts(배치가 바뀌는 폭, 손가락으로 쓰는 화면)  shortcut.ts(Ctrl 자리에 적을 글쇠 이름)  background.ts(배경 이름)  measure.ts(측정 안내 문구)  markup.ts(마크업 이름과 안내 문구)  unit.ts  storage.ts  query.ts  limits.ts  fileOutput.ts(저장과 공유의 알림 문구)  help.ts(도움말 주제와 낱말 설명 문구)  dwgFormat.ts(형식과 AutoCAD 연도 표)  objectLabel.ts(객체 종류의 이름)  app.ts(소스 코드 주소)  licenses.ts(앱에 든 부품의 라이선스)  backup.ts(백업의 오류 문구)
   types/           drawing.ts  folder.ts  setting.ts  storage.ts  engine.ts  pdf.ts  measure.ts  markup.ts  annotation.ts  command.ts(점을 받는 동안의 안내)  export.ts(내보낼 때의 선택)  backup.ts(백업 파일의 모양과 미리보기)  help.ts  device.ts  env.d.ts(빌드할 때 넣는 값의 타입)
@@ -215,9 +215,9 @@ export function useCreateFolder() {
 |---|---|---|
 | 순수 함수 | 단위 테스트(Vitest). 문자 정규화, 거리와 면적, 단위 환산, 도곽 인식, 파일 이름, 폴더 트리(경로, 안의 개수, 옮길 수 있는 위치), 백업 형식과 합치는 계획 | 작업마다 |
 | 화면 조각 | Testing Library. 겹쳐 뜨는 부품의 열기와 닫기, 포커스 복귀 | 그 조각을 만들 때 |
-| 화면 흐름 | Playwright로 도면을 여는 자동 테스트. 열기 → 폴더로 이동 → 레이어 → 측정 → 저장. PDF 열어 보기를 켠 상태와 끈 상태에서 한 번씩 | 단계 끝 |
+| 화면 흐름 | Playwright로 도면을 여는 자동 테스트. 열기 → 폴더로 이동 → 레이어 → 측정 → 저장. PDF 열어 보기를 켠 상태와 끈 상태에서 한 번씩 | 화면 동작을 바꿀 때, 단계 끝 |
 | 화면 폭 | 360, 390, 가로 모드, 768, 1024, 1280, 1440, 1920px에서 넘침과 오류 확인 | 화면 작업마다 |
-| 엔진 회귀 | 한글 표시, PDF 숫자 자간, DXF 열기 | 엔진 버전을 올릴 때 |
+| 엔진 회귀 | `docs/spec/stack.md`의 버전 절에 적힌 확인 항목 | 엔진 버전을 올릴 때 |
 | 에뮬레이터 | 안드로이드 에뮬레이터의 크롬과 아이폰 시뮬레이터의 사파리에서 그 단계의 기능을 써 봄 | 단계 끝 |
 
 - 자동 테스트가 쓰는 도면은 직접 만든 작은 DXF(`src/test/fixtures/`). 저장소에 넣는 도면은 이것뿐
