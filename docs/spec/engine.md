@@ -1,6 +1,6 @@
 # 엔진
 
-엔진은 `@mlightcad/cad-simple-viewer`와 LibreDWG(WASM). 버전은 `docs/spec/stack.md`. 엔진의 자체 화면은 전부 끄고 앱 화면이 엔진 함수를 부름. 엔진에 기대는 코드는 `src/engine/`에만 둠.
+엔진은 `@mlightcad/cad-simple-viewer`와 LibreDWG(WASM). 버전은 `docs/spec/stack.md`. 엔진의 자체 화면은 전부 끄고 앱 화면이 엔진 함수를 부름. 엔진에 기대는 코드는 `src/engine/`에만 둠. 그 안의 prototype, 인스턴스 메서드 오버라이드는 엔진 버그의 workaround이거나 엔진 동작을 앱에 맞춘 것이라 불필요해 보여도 제거하지 않음.
 
 ## 엔진이 맡는 것
 
@@ -149,7 +149,7 @@ await docManager.curView.waitUntilIdle(600_000)
 | 레이어 켜기와 끄기 | `curDocument.layerStore.getLayerService()`의 `setLayerOn(name, on)`. 동결된 레이어를 켤 때는 `setLayerFrozen(name, false)`까지 → `curView.waitUntilIdle()` → 선 재질의 배율 잇기 |
 | 배치 목록 | `db.objects.layout.newIterator()` |
 | 배치 전환 | `acdbHostApplicationServices().layoutManager.setCurrentLayoutBtrId(id)` → 다시 그리기 → 전체 보기 |
-| 다시 그리기 | 측정 맡아 두기 → 도형의 `geometry.dispose()` → `curView.clearForRegen()` → `await curDocument.database.regen()` → `curView.waitUntilIdle()` → 선 재질의 배율 잇기 → 측정 되돌리기 |
+| 다시 그리기 | `redrawDrawing()`(`src/engine/view.ts`). 측정 맡아 두기 → 도형의 `geometry.dispose()` → `curView.clearForRegen()` → `await curDocument.database.regen()` → `curView.waitUntilIdle()` → 선 재질의 배율 잇기 → 측정 되돌리기 |
 | 전체 보기 | `curView.zoomTo(범위)`. 범위는 `curView.getDrawingExtents()`에 지금 배치에 있는 문자의 범위를 더한 값 |
 | 영역으로 이동 | `curView.zoomTo(new AcGeBox2d(...), margin)` |
 | 화면 좌표 | `curView.worldToScreen(p)` |

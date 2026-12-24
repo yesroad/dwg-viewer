@@ -96,7 +96,7 @@ samples/           시험 도면을 두는 자리. 저장소에 올리지 않음
 | 구분 | 규칙 |
 |---|---|
 | 의존 방향 | pages → components, hooks, queries → services, engine, pdf → utils, types. 거꾸로 참조하지 않음. `pdf/`는 `engine/`의 공용 함수를 가져다 쓰고, `engine/`은 `pdf/`를 모름 |
-| 페이지 경계 | `pages/` 아래의 영역 폴더끼리 서로 import하지 않음. `components/common/`은 `pages/`를 import하지 않음. `components/ui/`는 `pages/`와 `common/`을 import하지 않음. 린트의 금지 경로 규칙으로 강제 |
+| 페이지 경계 | `pages/` 아래의 영역 폴더끼리 서로 import하지 않음. `components/common/`은 `pages/`를 import하지 않음. `components/ui/`는 `pages/`와 `common/`을 import하지 않음. 린트의 금지 경로 규칙으로 강제. `../viewer`처럼 한 단계 상대 경로로 쓴 것은 린트가 잡지 못함 |
 | `ui/` 폴더 | shadcn 명령으로 추가한 파일만 둠. 클래스(모양)만 시안에 맞게 고치고 동작은 고치지 않음. 페이지는 `ui/`를 직접 쓰거나 `common/`의 조합을 씀 |
 | 두는 곳 | 화면 조각과 그 화면 전용 훅은 그 페이지 폴더에. 페이지를 지울 때 폴더 하나만 지우면 되게. 여러 페이지가 쓰는 화면 조각은 `components/common/`에, 로직은 최상위에 |
 | 공통화 | 화면 조각은 미리 공통으로 묶지 않음. 화면마다 달라질 여지가 있으면 중복을 둠. 다른 페이지에서도 필요해지면 그때 `common/`이나 최상위로 올림 |
@@ -221,7 +221,7 @@ export function useCreateFolder() {
 | 에뮬레이터 | 안드로이드 에뮬레이터의 크롬과 아이폰 시뮬레이터의 사파리에서 그 단계의 기능을 써 봄 | 단계 끝 |
 
 - 자동 테스트가 쓰는 도면은 직접 만든 작은 DXF(`src/test/fixtures/`). 저장소에 넣는 도면은 이것뿐
-- 실제 도면으로 하는 확인은 `samples/`의 도면으로 함. `samples/`가 비어 있으면 사용자에게 도면을 요청하고, 받지 못하면 그 확인을 건너뛴 뒤 세부 단계의 `note`에 적음
+- 실제 도면으로 하는 확인은 `samples/`의 도면으로 함. `samples/`가 비어 있으면 사용자에게 도면을 요청하고, 받지 못하면 그 확인을 건너뛰고 사용자에게 알림
 - 화면 흐름 테스트는 `e2e/`에 두고 설정은 `playwright.config.ts`. `pdfView*.spec.ts`는 PDF 열어 보기를 켠 상태에서만, `pdfViewOff.spec.ts`는 끈 상태에서만 돎. 시험용 PDF는 `e2e/pdfFile.ts`가 그때그때 만듦
 - 에뮬레이터로 볼 때는 `pnpm build` 뒤 `pnpm preview`로 띄운 `http://localhost:4173`을 엶. 안드로이드는 `adb reverse tcp:4173 tcp:4173`을 먼저 실행함
 - 안드로이드 에뮬레이터는 `-gpu swiftshader`로 켬. 다른 방식에서는 도면이 비거나 에뮬레이터가 꺼짐. 그래픽이 느리므로 시간은 재지 않음
@@ -349,12 +349,12 @@ CLAUDE.md
 |---|---|
 | `pnpm dev` | 워커 복사와 개발 서버 |
 | `pnpm build` | 워커 복사, 타입 검사, 빌드 |
-| `pnpm preview` | 빌드 결과 실행 |
+| `pnpm preview` | 빌드 결과 실행. 이전 빌드가 보이면 새 버전 알림의 "업데이트"를 누름 |
 | `pnpm lint` | oxlint |
 | `pnpm format` | prettier --write . |
 | `pnpm format:check` | prettier --check . |
 | `pnpm test` | Vitest. 한 파일은 `pnpm test <경로>` |
-| `pnpm test:e2e` | Playwright 화면 흐름 테스트. 빌드한 결과를 설치된 크롬으로 엶 |
+| `pnpm test:e2e` | Playwright 화면 흐름 테스트. 빌드한 결과를 4173 포트에 띄워 설치된 크롬으로 엶. `pnpm preview`를 종료하고 실행. 한 파일은 `pnpm test:e2e <파일 이름>` |
 | `pnpm copy:workers` | 엔진의 워커 둘과 wasm을 `public/workers/`에 복사. `dev`와 `build`가 먼저 부름 |
 
 `dev`, `build`, `test:e2e` 앞에 `PDF_VIEW=on`을 붙이면 PDF 열어 보기를 켠 상태로 돎(`PDF_VIEW=on pnpm test:e2e`).
