@@ -4,7 +4,7 @@ type License = { name: string; license: string }
 
 const PDF_VIEW_LICENSES: License[] = [
   { name: 'PDF.js(PDF 열기)', license: 'Apache-2.0' },
-  { name: 'Adobe CMap, Foxit 기호 폰트, JBIG2, OpenJPEG(PDF 자료)', license: 'BSD' },
+  { name: 'Adobe CMap, Foxit 기호 폰트, JBIG2, OpenJPEG(PDF 자료)', license: 'BSD, Apache-2.0' },
 ]
 
 // 앱에 들어 있는 부품. 개발할 때만 쓰는 부품까지 적은 표는 README

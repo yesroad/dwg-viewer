@@ -31,20 +31,13 @@ let connection: Promise<AppDb> | null = null
 
 function connect(): Promise<AppDb> {
   const opening = openDB<AppDbSchema>(DB_NAME, DB_VERSION, {
-    upgrade: async (db, oldVersion, _newVersion, tx) => {
-      if (oldVersion < 1) {
+    upgrade: (db, oldVersion) => {
+      if (oldVersion < 2) {
         db.createObjectStore('files', { keyPath: 'hash' }).createIndex('folderId', 'folderId')
+        db.createObjectStore('contents')
         db.createObjectStore('folders', { keyPath: 'id' })
         db.createObjectStore('annotations', { keyPath: 'hash' })
         db.createObjectStore('settings', { keyPath: 'name' })
-      }
-      const contents = db.createObjectStore('contents')
-      const files = tx.objectStore('files')
-      const drawings: (StoredDrawing & { file?: Blob })[] = await files.getAll()
-      for (const { file, ...drawing } of drawings) {
-        if (!file) continue
-        void contents.put(file, drawing.hash)
-        void files.put(drawing)
       }
     },
     // 다른 창이 새 구조로 올릴 때 이 창의 연결이 막지 않게 하는 처리
