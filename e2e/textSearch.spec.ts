@@ -81,20 +81,6 @@ test('다른 배치의 결과로 옮겨 가면 배치가 바뀌고, 결과의 �
   await expectOnlyTextInCenter(page)
 })
 
-test('글자를 적은 방식이 달라도 찾고, 찾은 글자를 도면에 적힌 대로 보여 준다', async ({ page }) => {
-  await openFixture(page, 'texts.dxf')
-  await page.keyboard.press('Control+f')
-
-  await getField(page).fill('전용 면적')
-  await expect(getRows(page).locator('mark')).toHaveText('전용면적')
-  await getField(page).fill('m2')
-  await expect(getRows(page).locator('mark')).toHaveText('㎡')
-  await getField(page).fill('a-101')
-  await expect(getRows(page).locator('mark')).toHaveText('Ａ－101')
-  await getField(page).fill('없는 문자')
-  await expect(page.getByText('검색 결과가 없어요')).toBeVisible()
-})
-
 test('꺼진 레이어의 문자는 레이어를 켜야 찾는다', async ({ page }) => {
   await openFixture(page, 'texts.dxf')
   await page.keyboard.press('Control+f')

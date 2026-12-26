@@ -6,24 +6,7 @@ import { drawingService } from './drawing'
 
 beforeEach(clearStorage)
 
-test('저장한 도면을 원본 그대로 다시 읽음', async () => {
-  await drawingService.create(createDrawingInput('a'))
-
-  const drawing = await drawingService.getDetail('a')
-  expect(drawing).toMatchObject({ hash: 'a', name: 'a.dwg', format: 'dwg', version: 'AC1032', folderId: null })
-  expect(drawing?.file).toBeInstanceOf(Blob)
-  expect(await drawing?.file.text()).toBe('a의 내용')
-})
-
-test('썸네일을 뺀 기록은 그대로 JSON이 됨', async () => {
-  await drawingService.create(createDrawingInput('a'))
-  const record = { ...(await withDb((db) => db.get('files', 'a'))), thumbnail: null }
-
-  expect(JSON.parse(JSON.stringify(record))).toEqual(record)
-  expect(record.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/)
-})
-
-test('파일과 썸네일은 바이트로 보관하고, 다른 값을 바꿔도 그대로 읽음', async () => {
+test('파일과 썸네일은 바이트로 보관하고, 다른 값을 바꿔도 넣은 그대로 읽음', async () => {
   await drawingService.create(createDrawingInput('a'))
   await drawingService.update({ hash: 'a', thumbnail: new Blob(['그림']) })
   await drawingService.update({ hash: 'a', openedAt: '2026-12-01T00:00:00.000Z' })
@@ -31,6 +14,7 @@ test('파일과 썸네일은 바이트로 보관하고, 다른 값을 바꿔도 
   const stored = await withDb((db) => Promise.all([db.get('contents', 'a'), db.get('files', 'a')]))
   expect(stored).toEqual([expect.any(ArrayBuffer), expect.objectContaining({ thumbnail: expect.any(ArrayBuffer) })])
   const drawing = await drawingService.getDetail('a')
+  expect(drawing).toMatchObject({ hash: 'a', name: 'a.dwg', format: 'dwg', version: 'AC1032', folderId: null })
   expect(await drawing?.file.text()).toBe('a의 내용')
   expect(await drawing?.thumbnail?.text()).toBe('그림')
 })

@@ -79,11 +79,12 @@ test('전체 삭제는 한 번 더 묻고, 도면과 폴더만 지우고 설정�
 
 test('앱 설치는 브라우저가 준 설치 창을 열고, 없으면 설치하는 순서를 알린다', async ({ page }) => {
   await page.goto('/settings')
-  await page.evaluate(() => {
+  const isBannerAllowed = await page.evaluate(() => {
     const event = new Event('beforeinstallprompt', { cancelable: true })
     const prompted = { prompt: () => document.body.setAttribute('data-install-prompt', 'opened') }
-    window.dispatchEvent(Object.assign(event, prompted))
+    return window.dispatchEvent(Object.assign(event, prompted))
   })
+  expect(isBannerAllowed).toBe(false)
   const installRow = getSettings(page).getByRole('button', { name: /^앱 설치/ })
   const guide = page.getByRole('dialog', { name: '앱 설치' })
   await installRow.click()

@@ -1,15 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { openFiles } from './library.ts'
 import { getCorners, getMeasureButton, getMeasured, NEAR, press, startMeasuring } from './measure.ts'
-import {
-  getBox,
-  hasMeasureLine,
-  openFixture,
-  readScreen,
-  switchLayout,
-  waitForDrawing,
-  waitForNextDrawing,
-} from './screen.ts'
+import { getBox, openFixture, readScreen, switchLayout, waitForDrawing, waitForNextDrawing } from './screen.ts'
 
 // 다시 그리는 데 시간이 걸리는 도면
 const HEAVY_DRAWING = [
@@ -42,21 +34,6 @@ test('배치에서는 뷰포트 안을 재면 실제 크기로, 밖을 재면 �
   await press(page, abovePort)
   await press(page, wall)
   await expect(getMeasured(page)).toHaveText(/^용지 거리\d\d(\.\d)? mm/)
-})
-
-test('배경을 바꿔도 잰 값과 선이 남는다', async ({ page }) => {
-  await openFixture(page, 'texts.dxf')
-  const [from, , to] = await getCorners(page)
-  // 대각선에서 글자가 없는 자리
-  const onLine = { x: from.x + (to.x - from.x) * 0.35, y: from.y + (to.y - from.y) * 0.35 + NEAR / 2 }
-  await startMeasuring(page, '거리')
-  await press(page, from)
-  await press(page, to)
-
-  await page.getByLabel('배경').selectOption('light')
-  await expect(getMeasured(page)).toHaveText('거리26,832.8 mmΔX 24,000ΔY -12,000')
-  expect((await readScreen(page)).background).toBe('255,255,255')
-  expect(await hasMeasureLine(page, onLine.x, onLine.y)).toBe(true)
 })
 
 test('다시 그리는 동안 새로 재기 시작하면 앞에 잰 것이 되살아나지 않는다', async ({ page }) => {

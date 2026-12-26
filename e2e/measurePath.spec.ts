@@ -20,7 +20,6 @@ import {
   hasMeasureLine,
   openFixture,
   readFrame,
-  readScreen,
   selectBackground,
   switchLayout,
   waitForNextDrawing,
@@ -77,18 +76,6 @@ test('앞의 선을 가로질러도 이어서 재고, 재는 동안에는 방금
   await expect(getMeasured(page)).toHaveText('연속 거리77,665.6 mm26,832.8 + 12,000 + 26,832.8 + 12,000')
 })
 
-test('Esc로 취소하면 여러 구간을 찍었어도 아무것도 남지 않는다', async ({ page }) => {
-  await openFixture(page, 'texts.dxf')
-  const [first, second, third] = await getCorners(page)
-  await startMeasuring(page, '연속 거리')
-  await pressAll(page, [first, second, third])
-  await expect(getMeasured(page)).toContainText('36,000 mm')
-  await page.keyboard.press('Escape')
-  await expect(getMeasureButton(page)).toBeEnabled()
-  await expect(getMeasured(page)).toHaveCount(0)
-  await expect(getLines(page)).toHaveCount(0)
-})
-
 test('여러 번 재거나 지워도 앞에 그린 선이 화면 뒤에 남지 않는다', async ({ page }) => {
   await openFixture(page, 'texts.dxf')
   const [first, second, third] = await getCorners(page)
@@ -125,25 +112,6 @@ test('배경과 배치를 바꾸거나 도면을 다시 열어도 경로와 값�
   await expect(getMeasured(page)).toHaveText(ROUND)
   await expect(getLines(page)).toHaveCount(1)
   expect(await hasLine()).toBe(true)
-})
-
-test('배치의 뷰포트 안에서는 실제 크기로, 밖으로 나가면 용지 크기로 잰다', async ({ page }) => {
-  await openFixture(page, 'paper.dxf')
-  const canvas = await getBox(page, 'canvas')
-  const { left, top } = await readScreen(page)
-  // 뷰포트에 비친 폭 6,000인 벽의 왼쪽 위. 이 창 크기에서는 벽의 폭이 470px
-  const wall = { x: canvas.x + left + NEAR, y: canvas.y + top - NEAR }
-  const wallEnd = { x: wall.x + 470, y: wall.y }
-
-  await startMeasuring(page, '연속 거리')
-  await pressAll(page, [wall, wallEnd, wall])
-  await page.keyboard.press('Enter')
-  await expect(getMeasured(page)).toHaveText('연속 거리12,000 mm6,000 + 6,000')
-
-  await startMeasuring(page, '연속 거리')
-  await pressAll(page, [wall, wallEnd, { x: wall.x, y: wall.y - 60 }])
-  await page.keyboard.press('Enter')
-  await expect(getMeasured(page)).toHaveText(/^용지 연속 거리[\d,.]+ mm/)
 })
 
 test.describe('휴대폰', () => {

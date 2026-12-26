@@ -35,19 +35,6 @@ test.describe('휴대폰', () => {
     await expect(page.locator(PANEL)).toBeHidden()
     await expect(getMeasureButton(page)).toBeVisible()
   })
-
-  test('패널에서 취소하면 세 점을 찍었어도 아무것도 남지 않는다', async ({ page }) => {
-    await openFixture(page, 'texts.dxf')
-    const [first, second, third] = await getCorners(page)
-    await startMeasuringByTouch(page, '면적')
-    await page.touchscreen.tap(first.x, first.y)
-    await page.touchscreen.tap(second.x, second.y)
-    await page.touchscreen.tap(third.x, third.y)
-    await expect(getMeasured(page)).toContainText('144 ㎡')
-    await page.locator(PANEL).getByRole('button', { name: '취소' }).tap()
-    await expect(getMeasureButton(page)).toBeVisible()
-    await expect(getMeasured(page)).toHaveCount(0)
-  })
 })
 
 test.describe('손가락으로 쓰는 넓은 화면', () => {

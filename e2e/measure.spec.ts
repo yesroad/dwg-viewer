@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
+import { getOpenButton } from './fullView.ts'
 import { openFiles } from './library.ts'
 import {
   getCorners,
@@ -52,10 +53,15 @@ test('면적은 Enter로 끝내고, 단위를 바꾸면 ㎡와 평을 다시 계
   await expect(getMeasured(page)).toHaveText('면적28,800 ㎡8,712평')
 })
 
-test('재는 중에 F나 M을 눌러도 이어서 잴 수 있고, Esc로 취소하면 아무것도 남지 않는다', async ({ page }) => {
+test('재는 중에는 도움말과 도면만 보기가 꺼지고, F나 M을 눌러도 이어서 재며, Esc로 취소하면 아무것도 남지 않는다', async ({
+  page,
+}) => {
   await openFixture(page, 'texts.dxf')
+  const helpButton = page.locator('main').getByRole('button', { name: '도움말' }).locator('visible=true')
   const [first, second, third] = await getCorners(page)
   await startMeasuring(page, '면적')
+  await expect(helpButton).toBeDisabled()
+  await expect(getOpenButton(page)).toBeDisabled()
   await press(page, first)
   await press(page, second)
   await page.keyboard.press('f')
@@ -66,6 +72,8 @@ test('재는 중에 F나 M을 눌러도 이어서 잴 수 있고, Esc로 취소�
 
   await page.keyboard.press('Escape')
   await expect(getMeasureButton(page)).toBeEnabled()
+  await expect(helpButton).toBeEnabled()
+  await expect(getOpenButton(page)).toBeEnabled()
   await expect(getMeasured(page)).toHaveCount(0)
   expect(await hasMeasureLine(page, (first.x + second.x) / 2, first.y + NEAR)).toBe(false)
 })

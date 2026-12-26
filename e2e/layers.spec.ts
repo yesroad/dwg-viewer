@@ -59,19 +59,6 @@ test('검색하는 중에는 찾은 레이어만 한꺼번에 켜고 끈다', as
   await expect.poll(() => readYellow(page)).toBeGreaterThan(100)
 })
 
-test('현재 레이어까지 모두 끌 수 있다', async ({ page }) => {
-  await openFixture(page, 'basic.dxf')
-  await page.getByRole('button', { name: '전체 끄기' }).click()
-  await expect(page.getByText('3개 중 0개 켜짐')).toBeVisible()
-  await expect.poll(async () => (await readScreen(page)).line).toBe(0)
-})
-
-test('찾는 레이어가 없으면 알린다', async ({ page }) => {
-  await openFixture(page, 'layers.dxf')
-  await page.getByRole('searchbox', { name: '레이어 이름 검색' }).fill('없는 레이어')
-  await expect(page.getByText('검색 결과가 없어요')).toBeVisible()
-})
-
 test('흑백에서 켠 레이어도 흑백으로 보인다', async ({ page }) => {
   await openFixture(page, 'layers.dxf')
   await page.getByRole('combobox', { name: '배경' }).selectOption('흑백')

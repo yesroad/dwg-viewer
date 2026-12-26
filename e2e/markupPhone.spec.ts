@@ -1,9 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { getGuide } from './measure.ts'
+import { getGuide, PANEL } from './measure.ts'
 import { openFixture } from './screen.ts'
-
-// 엔진의 입력 패널
-const PANEL = '.ml-mobile-cmd'
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 

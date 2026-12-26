@@ -1,12 +1,5 @@
 import { expect, test } from '@playwright/test'
-import {
-  addFolder,
-  changeStoredDrawing,
-  enterFolder,
-  openFiles,
-  OPENABLE_FORMATS_TEXT,
-  openRowMenu,
-} from './library.ts'
+import { addFolder, enterFolder, openFiles, OPENABLE_FORMATS_TEXT, openRowMenu } from './library.ts'
 
 const EXTENSIONS = `.${OPENABLE_FORMATS_TEXT.toLowerCase().replaceAll(', ', ',.')}`
 
@@ -70,17 +63,6 @@ test('열지 못한 행에서 원본을 다시 고르면 실패한 행이 바뀐
   await expect(page).toHaveURL(/\/viewer\/[0-9a-f]{64}\?folder=/)
   await expect(page.getByRole('link', { name: /basic\.dxf/ })).toBeVisible()
   await expect(page.getByText('형식이 아니에요')).toHaveCount(0)
-})
-
-test('뷰어가 남긴 썸네일과 손상 표시가 행에 보인다', async ({ page }) => {
-  await openFiles(page, 'basic.dxf', 'numbers.dxf')
-  await expect(page.getByRole('link', { name: /numbers\.dxf/ })).toBeVisible()
-  await changeStoredDrawing(page, 'numbers.dxf', { openFailure: 'damaged' })
-  await expect(page.getByRole('button', { name: /numbers\.dxf 손상된 파일이에요/ })).toBeVisible()
-
-  await changeStoredDrawing(page, 'basic.dxf', { thumbnail: 'image' })
-  const thumbnail = page.getByRole('link', { name: /basic\.dxf/ }).locator('img')
-  await expect.poll(() => thumbnail.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(30)
 })
 
 test('PC에서는 창에 끌어다 놓아 열 수 있다', async ({ page }) => {

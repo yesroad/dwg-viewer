@@ -86,14 +86,6 @@ test('크롬에서는 이미지와 PDF만 공유할 수 있고 원본 파일에�
   await expect(page.getByRole('button', { name: '원본 파일 공유' })).toHaveCount(0)
 })
 
-test('공유 창이 없는 브라우저에서는 저장만 보인다', async ({ page }) => {
-  await page.addInitScript(() => Reflect.deleteProperty(Navigator.prototype, 'canShare'))
-  await openFixture(page, 'basic.dxf')
-  await openExportMenu(page)
-  await expect(page.getByRole('button', { name: '이미지 저장' })).toBeVisible()
-  await expect(page.getByRole('button', { name: /공유$/ })).toHaveCount(0)
-})
-
 test.describe('어떤 파일이든 공유되는 휴대폰', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 

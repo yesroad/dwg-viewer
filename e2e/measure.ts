@@ -8,8 +8,8 @@ type Kind = '거리' | '연속 거리' | '면적'
 // 객체 스냅이 붙는 20px보다 짧은 거리
 export const NEAR = 8
 
-// 휴대폰에서 점을 받는 동안 뜨는 엔진의 입력 패널
-export const PANEL = '.ml-mobile-cmd'
+// 휴대폰에서 점을 받는 동안 뜨는 엔진의 입력 패널. 떠 있어도 높이가 0인 바깥 상자(.ml-mobile-cmd) 대신 안쪽 상자
+export const PANEL = '.ml-mobile-cmd-panel'
 
 export const getMeasureButton = (page: Page) => page.getByRole('button', { name: '측정', exact: true })
 export const getMeasureMenu = (page: Page) => page.getByRole('dialog', { name: '측정' })

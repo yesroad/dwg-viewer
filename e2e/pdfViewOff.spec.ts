@@ -1,7 +1,22 @@
-import { expect, test } from '@playwright/test'
-import { changeStoredDrawing, openFiles } from './library.ts'
+import { expect, test, type Page } from '@playwright/test'
+import { openFiles } from './library.ts'
 import { A4, createPdf } from './pdfFile.ts'
 import { openFixture } from './screen.ts'
+
+// PDF 열어 보기를 켠 동안 넣은 PDF가 남은 기기를 흉내 내려고 저장소에 직접 기록
+async function storeAsPdf(page: Page) {
+  await page.evaluate(async () => {
+    const opening = indexedDB.open('cad-util')
+    await new Promise((resolve) => opening.addEventListener('success', resolve))
+    const store = opening.result.transaction('files', 'readwrite').objectStore('files')
+    const reading = store.getAll()
+    await new Promise((resolve) => reading.addEventListener('success', resolve))
+    const writing = store.put({ ...reading.result[0], format: 'pdf' })
+    await new Promise((resolve) => writing.addEventListener('success', resolve))
+    opening.result.close()
+  })
+  await page.reload()
+}
 
 test('PDF를 고르면 열 수 없다고 알리고, 도움말에도 PDF 보기가 없다', async ({ page }) => {
   await page.goto('/')
@@ -23,7 +38,7 @@ test('오프라인 저장 목록에 PDF를 여는 부품이 없다', async ({ re
 
 test('켠 동안 넣은 PDF는 목록에 남고, 열면 열 수 없다고 알린다', async ({ page }) => {
   await openFixture(page, 'basic.dxf')
-  await changeStoredDrawing(page, 'basic.dxf', { format: 'pdf' })
+  await storeAsPdf(page)
   await expect(page.getByText('파일을 열 수 없어요')).toBeVisible()
   await expect(page.getByText('DWG나 DXF 형식의 내용이 아니에요.')).toBeVisible()
   await expect(page.getByRole('link', { name: /basic\.dxf/ })).toBeVisible()

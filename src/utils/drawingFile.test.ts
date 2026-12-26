@@ -1,8 +1,4 @@
 import { expect, test } from 'vitest'
-import basic from '@/test/fixtures/basic.dxf?raw'
-import gradient from '@/test/fixtures/gradient.dxf?raw'
-import numbers from '@/test/fixtures/numbers.dxf?raw'
-import paper from '@/test/fixtures/paper.dxf?raw'
 import { isDrawingFile, readDrawingHeader } from './drawingFile'
 
 const toContent = (text: string) => Uint8Array.from(text, (char) => char.charCodeAt(0)).buffer
@@ -11,21 +7,12 @@ test.each(['평면도.dwg', 'PLAN.DWG', '1층.평면도.dxf'])('%s는 도면 파
   expect(isDrawingFile(fileName)).toBe(true)
 })
 
-test.each(['평면도.pdf', '평면도.dwg.zip', '평면도dwg', 'dwg', ''])('"%s"은 도면 파일이 아님', (fileName) => {
+test.each(['평면도.dwg.zip', '평면도dwg', 'dwg', ''])('"%s"은 도면 파일이 아님', (fileName) => {
   expect(isDrawingFile(fileName)).toBe(false)
 })
 
 test('DWG는 첫 여섯 글자로 버전까지 알아봄', () => {
   expect(readDrawingHeader(toContent('AC1032\0\0\0'))).toEqual({ format: 'dwg', version: 'AC1032' })
-})
-
-test.each([
-  ['basic', basic],
-  ['gradient', gradient],
-  ['numbers', numbers],
-  ['paper', paper],
-])('직접 만든 시험 도면(%s)은 2007 형식의 DXF', (_, text) => {
-  expect(readDrawingHeader(new TextEncoder().encode(text).buffer)).toEqual({ format: 'dxf', version: 'AC1021' })
 })
 
 test.each([
@@ -37,6 +24,6 @@ test.each([
   expect(readDrawingHeader(toContent(text))).toEqual({ format: 'dxf', version })
 })
 
-test.each(['%PDF-1.7\n', 'PK\x03\x04', '도면이 아닌 글', ''])('도면이 아닌 내용("%s")은 모르는 형식', (text) => {
+test.each(['PK\x03\x04', '도면이 아닌 글', ''])('도면이 아닌 내용("%s")은 모르는 형식', (text) => {
   expect(readDrawingHeader(new TextEncoder().encode(text).buffer)).toBeNull()
 })

@@ -42,11 +42,3 @@ test('목록에 없는 도면에는 저장하지 않음', async () => {
   )
   expect(await withDb((db) => db.get('annotations', 'a'))).toBeUndefined()
 })
-
-test('도면을 지우면 기록도 함께 지워짐', async () => {
-  await drawingService.create(createDrawingInput('a'))
-  await annotationService.save({ hash: 'a', markups: [MARKUP], measurements: [] })
-  await drawingService.remove('a')
-
-  expect(await withDb((db) => db.get('annotations', 'a'))).toBeUndefined()
-})

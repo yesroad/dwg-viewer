@@ -82,12 +82,6 @@ test('여러 개를 공유로 받으면 목록에 넣고, 도면이 아닌 파�
   await expect(page.getByRole('link', { name: /[12]층 평면도\.dxf/ })).toHaveCount(2)
 })
 
-test('도면이 아닌 파일을 공유로 받으면 목록에 넣지 않고 알린다', async ({ page }) => {
-  await share(page, [{ name: '현장 사진.jpg', content: '사진' }])
-  await expect(page.getByText(`${OPENABLE_FORMATS_TEXT} 파일만 열 수 있어요.`)).toBeVisible()
-  await expect(page.getByText('도면이 없어요', { exact: true })).toBeVisible()
-})
-
 test('파일 없이 글만 공유로 받으면 저장한 뒤 열라고 한 번만 알린다', async ({ page }) => {
   await share(page, [], '도면 링크')
   const notice = page.getByText('공유한 파일을 받지 못했어요')

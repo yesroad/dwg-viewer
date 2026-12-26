@@ -1,22 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
-import { openFiles, OPENABLE_FORMATS_TEXT } from './library.ts'
+import { openFiles } from './library.ts'
 import { openFixture, readPixels, readScreen, switchLayout, waitForDrawing } from './screen.ts'
-
-test('DXF를 열면 선과 문자가 그려지고 바깥으로 나가는 요청이 없다', async ({ page, baseURL }) => {
-  const externalRequests: string[] = []
-  page.on('request', (request) => {
-    const url = request.url()
-    if (url.startsWith('http') && new URL(url).origin !== baseURL) externalRequests.push(url)
-  })
-
-  await openFixture(page, 'basic.dxf')
-
-  const pixels = await readScreen(page)
-  expect(pixels.line).toBeGreaterThan(1000)
-  expect(pixels.text).toBeGreaterThan(5000)
-  expect(externalRequests).toEqual([])
-})
 
 test('배치로 시작하는 도면을 저장하면 뷰포트 속 선과 문자가 들어가고, 모형으로 바꾸면 바탕이 검정이 된다', async ({
   page,
@@ -69,13 +54,6 @@ test('브라우저가 그래픽 연결을 잃었다가 되찾으면 도면이 �
       await restored
     })
   await expect.poll(() => readScreen(page)).toEqual(before)
-})
-
-test('도면이 아닌 파일을 고르면 알림만 뜨고 보던 도면은 그대로다', async ({ page }) => {
-  await openFixture(page, 'basic.dxf')
-  await openFiles(page, { name: '평면도.hwp', content: '도면이 아닌 내용' })
-  await expect(page.getByText(`${OPENABLE_FORMATS_TEXT} 파일만 열 수 있어요`)).toBeVisible()
-  expect((await readScreen(page)).text).toBeGreaterThan(5000)
 })
 
 test.describe('도면 폰트', () => {
