@@ -16,11 +16,13 @@ import {
   AcCmColor,
   AcDbOsnapMode,
   acdbOsnapModesToMask,
+  AcDbPlotPaperUnits,
   AcDbSystemVariables,
   AcDbSysVarManager,
 } from '@mlightcad/data-model'
 import { AcTrViewportView } from '@mlightcad/three-renderer'
 import { CROSSING_GUIDE, MEASURE_GUIDES, MEASURE_MIN_POINTS } from '@/constants/measure'
+import { MM_PER_INCH } from '@/constants/unit'
 import type { Point } from '@/types/engine'
 import type { MeasuredShape, Measurement, MeasureKind } from '@/types/measure'
 import { getDistance, isCrossing } from '@/utils/measure'
@@ -60,6 +62,14 @@ let session: Session | null = null
 // 다시 그리는 동안 맡아 둔 측정
 let kept: AcApMeasurementRecord[] = []
 
+// 종이 위의 자리를 mm로. 용지 크기가 0인 배치에 적힌 inch는 정하지 않았을 때의 값이라 제외
+function toPaperMillimeters(points: Point[]): Point[] {
+  const { curView, curDocument } = AcApDocManager.instance
+  const layout = curDocument.database.objects.layout.getBtrIdAt(curView.activeLayoutBtrId)
+  if (layout?.plotPaperUnits !== AcDbPlotPaperUnits.kInches || layout.plotPaperSize.x === 0) return points
+  return points.map(({ x, y }) => ({ x: x * MM_PER_INCH, y: y * MM_PER_INCH }))
+}
+
 // 배치의 좌표는 종이 위의 자리라, 그대로 재면 도면에 적힌 치수의 몇십 분의 1로 나옴. 뷰포트 하나 안에서 쟀으면 거기에 비친 모형의 좌표로 바꿈
 function toMeasurement({ kind, points }: MeasuredShape): Measurement {
   const { curView } = AcApDocManager.instance
@@ -71,7 +81,7 @@ function toMeasurement({ kind, points }: MeasuredShape): Measurement {
     })
     // 겹쳐 있으면 큰 뷰포트 위에 놓인 작은 쪽
     .toSorted((a, b) => a.viewport.width * a.viewport.height - b.viewport.width * b.viewport.height)
-  if (!viewport) return { kind, points, isOnPaper: true }
+  if (!viewport) return { kind, points: toPaperMillimeters(points), isOnPaper: true }
   return { kind, points: points.map((point) => viewport.paperPointToModel(point)), isOnPaper: false }
 }
 

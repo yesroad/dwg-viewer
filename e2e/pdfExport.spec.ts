@@ -1,11 +1,17 @@
+import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { chooseMarks, savePdf } from './export.ts'
+import { openFiles } from './library.ts'
 import { drawMarks, drawMarkup, getSpot } from './markup.ts'
 import { countPdfMarkColors } from './pdf.ts'
-import { getBox, openFixture, selectBackground, switchLayout, zoomIn } from './screen.ts'
+import { getBox, openFixture, selectBackground, switchLayout, waitForNextDrawing, zoomIn } from './screen.ts'
 
 // paper.dxf의 Layout1에 적힌 용지(pt)
 const A4_PORTRAIT = [0, 0, 595.2755905511812, 841.8897637795277]
+
+// paper.dxf의 Layout1에서 뷰포트의 아래쪽 테두리와, 뷰포트에 비친 벽의 아래쪽 선(용지의 mm). 뷰포트 밖을 잘라 내는 경로도 같은 자리를 지나, 긋는 명령(S)까지 확인
+const VIEWPORT_BORDER = '48.5 10 m 248.5 10 l\nS'
+const WALL = '68.5 16.667 m 228.5 16.667 l\nS'
 
 // 벽체 레이어의 색(빨강)으로 칠한 면. 글자는 세모로 나눠 f로, 면은 f*로 칠함
 const RED_AREA = /1 0 0 rg\s+(?:[-\d.]+ [-\d.]+ [ml]\s+)+h\s+f\*/
@@ -111,6 +117,21 @@ test('배치는 범위와 상관없이 그 배치의 용지 한 장으로 저장
   seen.imagePlacements[0].forEach((value, index) => {
     expect(value).toBeCloseTo(whole.imagePlacements[0][index], 1)
   })
+})
+
+test('뷰포트의 테두리는 화면처럼, 출력하는 레이어에 있을 때만 PDF에 그린다', async ({ page }) => {
+  await openFixture(page, 'paper.dxf')
+  expect((await savePdf(page, '전체')).text).toContain(VIEWPORT_BORDER)
+
+  // 뷰포트를 문자 레이어로 옮기고, 그 레이어는 출력하지 않게 바꾼 도면
+  const content = readFileSync('src/test/fixtures/paper.dxf', 'utf8')
+    .replace('\n문자\n 70\n0\n', '$&290\n0\n')
+    .replaceAll('\n  8\n0\n100\nAcDbViewport\n', '\n  8\n문자\n100\nAcDbViewport\n')
+  await openFiles(page, { name: '테두리 없음.dxf', content })
+  await waitForNextDrawing(page, '테두리 없음.dxf')
+  const { text } = await savePdf(page, '전체')
+  expect(text).toContain(WALL)
+  expect(text).not.toContain(VIEWPORT_BORDER)
 })
 
 test('레이어를 모두 꺼도 마크업은 PDF에 들어가고, 레이어 목록에는 새 레이어가 생기지 않는다', async ({ page }) => {

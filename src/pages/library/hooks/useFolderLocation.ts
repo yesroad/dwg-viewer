@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MouseEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, type MouseEvent } from 'react'
 import { useLocation, useMatch, useNavigate, useSearchParams } from 'react-router'
 import { FOLDER_PARAM, ROUTES } from '@/constants/routes'
 import type { Folder } from '@/types/folder'
@@ -46,7 +46,8 @@ export function useFolderLocation(folders: Folder[]) {
     void navigate({ pathname, search }, { replace: true })
   }
 
-  useEffect(() => {
+  // 새 목록이 보인 뒤에 옮기면, 그사이에 Tab을 눌러 간 자리에서 포커스를 도로 빼앗는 문제
+  useLayoutEffect(() => {
     scrollRef.current?.scrollTo(0, 0)
     if (!shouldMoveFocusRef.current) return
 

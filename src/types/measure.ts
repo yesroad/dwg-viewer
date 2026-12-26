@@ -8,7 +8,7 @@ export type LengthUnit = 'mm' | 'cm' | 'm' | 'inch'
 // 누른 자리 그대로의 좌표. 배치에서는 종이 위의 자리
 export type MeasuredShape = { kind: MeasureKind; points: Point[] }
 
-// 뷰포트 안에서 쟀으면 거기 비친 모형의 좌표로 바꾼 값
+// 뷰포트 안에서 쟀으면 거기 비친 모형의 좌표로, 밖에서 쟀으면 종이 위의 mm로 바꾼 값
 export type Measurement = MeasuredShape & {
   // 배치에서 뷰포트 밖을 쟀을 때. 실제 크기가 아니라 종이 위의 크기
   isOnPaper: boolean

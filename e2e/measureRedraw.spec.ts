@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { expect, test, type Page } from '@playwright/test'
 import { openFiles } from './library.ts'
 import { getCorners, getMeasureButton, getMeasured, NEAR, press, startMeasuring } from './measure.ts'
 import { getBox, openFixture, readScreen, switchLayout, waitForDrawing, waitForNextDrawing } from './screen.ts'
@@ -10,15 +11,19 @@ const HEAVY_DRAWING = [
   '0\nENDSEC\n0\nEOF\n',
 ].join('\n')
 
+// paper.dxf의 뷰포트에 비친 폭 6,000인 벽의 왼쪽 위와, 그 위쪽으로 뷰포트를 벗어난 자리. 이 창 크기에서는 벽의 폭이 470px
+async function getPaperSpots(page: Page) {
+  const canvas = await getBox(page, 'canvas')
+  const { left, top } = await readScreen(page)
+  const wall = { x: canvas.x + left + NEAR, y: canvas.y + top - NEAR }
+  return { wall, abovePort: { x: wall.x, y: wall.y - 60 } }
+}
+
 test('배치에서는 뷰포트 안을 재면 실제 크기로, 밖을 재면 용지 크기로 보이고, 잰 배치에서만 보인다', async ({
   page,
 }) => {
   await openFixture(page, 'paper.dxf')
-  const canvas = await getBox(page, 'canvas')
-  const { left, top } = await readScreen(page)
-  // 뷰포트에 비친 폭 6,000인 벽의 왼쪽 위. 이 창 크기에서는 벽의 폭이 470px
-  const wall = { x: canvas.x + left + NEAR, y: canvas.y + top - NEAR }
-  const abovePort = { x: wall.x, y: wall.y - 60 }
+  const { wall, abovePort } = await getPaperSpots(page)
 
   await startMeasuring(page, '거리')
   await press(page, wall)
@@ -34,6 +39,22 @@ test('배치에서는 뷰포트 안을 재면 실제 크기로, 밖을 재면 �
   await press(page, abovePort)
   await press(page, wall)
   await expect(getMeasured(page)).toHaveText(/^용지 거리\d\d(\.\d)? mm/)
+})
+
+test('용지를 inch로 정한 배치에서는 뷰포트 밖을 잰 크기를 mm로 바꿔 보인다', async ({ page }) => {
+  const content = readFileSync('src/test/fixtures/paper.dxf', 'utf8').replaceAll(
+    '\n 72\n1\n 73\n1\n',
+    '\n 72\n0\n 73\n1\n',
+  )
+  await page.goto('/')
+  await openFiles(page, { name: '인치 용지.dxf', content })
+  await waitForDrawing(page)
+  const { abovePort } = await getPaperSpots(page)
+  await startMeasuring(page, '거리')
+  await press(page, abovePort)
+  await press(page, { x: abovePort.x + 470, y: abovePort.y })
+  // 종이 위의 160 inch
+  await expect(getMeasured(page)).toHaveText(/^용지 거리4,0\d\d(\.\d)? mm/)
 })
 
 test('다시 그리는 동안 새로 재기 시작하면 앞에 잰 것이 되살아나지 않는다', async ({ page }) => {

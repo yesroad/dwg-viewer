@@ -208,7 +208,7 @@ await docManager.curView.waitUntilIdle(600_000)
 - 면적에서 앞의 선을 가로지르는 자리를 누르면 엔진은 그 점을 빼고 측정을 끝냄. 앱이 먼저 확인해서 점을 다시 받음
 - 엔진은 취소해도 점을 세 개 넘게 찍은 면적을 남김. 앱이 지움
 - 시스템 변수 `DYNMODE`를 0으로 둠. 커서 옆에 안내와 좌표 입력 칸을 띄우지 않는 값. 도면마다 따로 있어 잴 때마다 정함
-- 배치의 좌표는 종이 위의 자리. 점이 모두 한 뷰포트 안에 있으면 `viewport.paperPointToModel`로 모형의 좌표로 바꿔 계산. 뷰포트가 겹쳐 있으면 작은 쪽
+- 배치의 좌표는 종이 위의 자리. 점이 모두 한 뷰포트 안에 있으면 `viewport.paperPointToModel`로 모형의 좌표로 바꿔 계산. 뷰포트가 겹쳐 있으면 작은 쪽. 뷰포트 밖이면 용지 단위(`plotPaperUnits`)로 적힌 자리라, inch인 배치는 mm로 바꿔 계산. 용지 크기(`plotPaperSize`)가 0인 배치의 inch는 정하지 않았을 때의 값이라 mm로 봄
 - 엔진은 뷰포트 테두리에서 40px 안을 누르면 거기 비친 선에 붙지 않음. `AcTrViewportView`의 `isNearPaperBorder`를 늘 거짓으로 바꿔 씀
 - 엔진은 다시 그릴 때마다 측정을 지움. `collectMeasurementRecords`로 맡아 두었다가 다 그린 뒤 `placeMeasurementRecord`로 되돌림
 - 휴대폰(터치 기기)에서는 엔진이 입력 패널을 직접 띄움: `.ml-mobile-cmd`(지시문, X/Y), 취소 `.ml-mobile-cmd-cancel`, 확인 `.ml-mobile-cmd-confirm`. 이 패널을 그대로 쓰고 색과 모양만 `src/engine/engine.css`에서 맞춤(`--ml-ui-*` 변수). 명령 중에는 앱의 도구 막대를 숨김
@@ -249,6 +249,7 @@ await docManager.curView.waitUntilIdle(600_000)
 - 도곽별 PDF: 엔진에는 모형을 여러 쪽으로 내는 옵션이 없고, 범위를 한 장으로 좁혀도 범위 밖의 객체까지 모두 그려 넣음(8MB 도면에서 장마다 4초, 14MB). 고른 장을 모두 감싸는 범위를 한 번만 그린 뒤, `pdf-lib`으로 그 쪽을 그림(Form XObject)으로 넣고 장마다 한 쪽에 그 장 자리만 보이게 놓음(`src/services/export/sheetPdf.ts`). 그린 내용은 파일에 한 번만 들어감. 엔진은 범위를 쪽의 가로와 세로 각각 2% 안쪽에 같은 배율로 그리므로 그 값으로 자리를 셈(`src/utils/sheetPages.ts`). 도면 단위의 실제 크기는 `pdf-renderer`의 `drawingUnitsToPdfPoints(insunits)`. `pdf-lib`의 `embedPdf`가 원래 쪽을 쓰지 않는 채로 복사해 두므로 저장 전에 어디서도 가리키지 않는 객체를 지움. 마크업 그림은 마크업이나 측정이 하나라도 닿은 장에만 하나씩 넣음. 수평으로 잰 거리처럼 두께가 0인 것도 셈
 - 마크업과 측정: 엔진이 도면과 따로 화면 위의 판에 그려, 도면을 찍은 그림에는 들어가지 않음. 다 찍은 그림 위에 지금 배치의 것을 같은 모양으로 덧그림(`src/engine/marks.ts`). 구름은 엔진의 `markupCloudVertices`와 `tessellateMarkupCloud`로 물결을 만들고, 선 굵기와 글 상자는 화면보다 커진 배수만큼 키움. 범위가 화면보다 넓으면(확대해 보던 중의 전체) 그 범위를 화면에 맞춰 본 크기로 그림. 전체 범위에는 글 상자의 크기까지 셈(`src/engine/markBounds.ts`). 인쇄도 같음
 - PDF의 그림 자리: 그림 파일이 없는 자리와 OLE에는 엔진이 누르면 골라지도록 완전히 투명한 면을 깖. `pdf-renderer`는 완전 투명을 불투명으로 바꿔 칠하므로, 그대로 두면 그 자리가 색으로 꽉 차 아래 도면을 가림. 완전히 투명한 면은 그리지 않게 덮어씀(`src/engine/pdfRenderer.ts`). 화면처럼 테두리와 파일 이름만 남음
+- PDF의 뷰포트 테두리: 엔진은 출력하지 않는 레이어의 객체를 화면에도 PDF에도 그리지 않음(여는 옵션 `drawNoPlotLayers`의 기본값). 뷰포트의 테두리만은 `pdf-renderer`가 빠뜨린 것으로 보고 사각형을 직접 그려 넣어, 그대로 두면 화면에 없는 테두리가 PDF에 나옴. 빈 그림을 돌려주게 덮어씀(`src/engine/pdfRenderer.ts`)
 - PDF의 마크업과 측정: 엔진은 PDF에 도면 자료만 그림. 투명 바탕에 마크업과 측정만 그린 그림(`captureMarks`)을 `AcDbRasterImage`로 지금 배치에 잠깐 넣고, 다 만든 뒤 지움. 넣는 동안은 `context.suspend()`로 도면의 변경을 화면에 알리지 않아 화면에는 그려지지 않음. 레이어는 도면에 없는 이름(`마크업`, 있으면 `마크업 2`처럼 번호를 붙임). 도면의 레이어에 얹으면 그 레이어를 끈 채 저장할 때 함께 빠짐. 엔진은 넣는 객체의 레이어가 레이어 목록에 없으면 그 레이어를 만들므로, 레이어 이름은 넣은 뒤에 정함. 그림이라 흑백 PDF에서도 제 색
 
 ## 인쇄
