@@ -45,7 +45,7 @@
 - 저장소 라이선스는 GPL-3.0-or-later. DWG를 읽는 부품(LibreDWG)이 GPL-3.0
 - `LICENSE`: GPL-3.0 전문. GNU 사이트의 원문(`https://www.gnu.org/licenses/gpl-3.0.txt`)을 받아 그대로 넣음
 - `package.json`: `name`은 `dwg-viewer`, `license`는 `GPL-3.0-or-later`
-- README: 쓴 부품과 라이선스 표(`docs/spec/stack.md`의 버전 표가 바탕)
+- README: 저장소 라이선스만 적음. 부품별 라이선스는 `docs/spec/stack.md`의 버전 표
 - 폰트 둘(Pretendard, Noto Sans KR)의 OFL 1.1 전문을 폰트 파일과 함께 실음
 - 앱 설정 화면: 소스 코드 링크, 오픈소스 라이선스 목록(`constants/licenses.ts`), "DWG는 Autodesk의 파일 형식이며 이 앱은 Autodesk와 관계없음"
 - 라이선스 전문: 빌드할 때 앱에 든 부품의 전문을 `licenses.txt` 하나로 모으고(`vite.config.ts`의 `build.license`) 폰트 둘의 전문을 덧붙여 함께 올림. PDF 열어 보기를 켠 빌드는 PDF.js가 쓰는 자료(Adobe CMap, Foxit 폰트, JBIG2, OpenJPEG)의 전문도 덧붙임. 화면에서 링크하지 않음. 아이폰 홈 화면 앱은 같은 출처의 파일을 앱 창 안에서 열어 돌아올 버튼이 없음

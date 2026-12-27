@@ -7,7 +7,7 @@ const PDF_VIEW_LICENSES: License[] = [
   { name: 'Adobe CMap, Foxit 기호 폰트, JBIG2, OpenJPEG(PDF 자료)', license: 'BSD, Apache-2.0' },
 ]
 
-// 앱에 들어 있는 부품. 개발할 때만 쓰는 부품까지 적은 표는 README
+// 앱에 들어 있는 부품. 개발할 때만 쓰는 부품까지 적은 표는 docs/spec/stack.md
 export const LICENSES: readonly License[] = [
   { name: 'React, React Router', license: 'MIT' },
   { name: 'TanStack Query', license: 'MIT' },

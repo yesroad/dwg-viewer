@@ -37,7 +37,7 @@
               "status": "done",
               "checks": [
                 "`.gitignore`에 테스트 결과물(`playwright-report/`, `test-results/`, `coverage/`)을 더함",
-                "`README.md`: 무엇인지 두 줄, 실행 방법, 부품과 라이선스 표의 자리",
+                "`README.md`: 무엇인지 한 줄, 실행 방법",
                 "`.nvmrc`(Node 26)와 `package.json`(`name`은 `dwg-viewer`, `license`는 `GPL-3.0-or-later`, `packageManager`에 pnpm 버전 고정)"
               ]
             },
@@ -232,7 +232,7 @@
               "status": "done",
               "checks": [
                 "모든 경로에 `X-Robots-Tag: noindex, nofollow` 헤더, 페이지에 같은 메타 태그. `robots.txt`로 막지 않음",
-                "README에 부품과 라이선스 표",
+                "부품별 라이선스 표는 `docs/spec/stack.md`에, README에는 저장소 라이선스만",
                 "배포 주소가 저장소의 어떤 파일에도 없음"
               ]
             }
@@ -812,8 +812,7 @@
                 "화면 흐름 테스트(Playwright): 열기 → 폴더로 이동 → 레이어 → 측정 → 이미지와 원본 파일 저장",
                 "화면 폭 8가지(360, 390, 가로 모드, 768, 1024, 1280, 1440, 1920px)에서 넘침과 오류 없음",
                 "키보드만으로 주요 동작 가능. 포커스 표시, 아이콘 버튼의 이름, 상태 변화 알림",
-                "외부 주소 요청 0건",
-                "README에 \"코드를 나눈 기준과 이유\""
+                "외부 주소 요청 0건"
               ]
             },
             {
