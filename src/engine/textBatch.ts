@@ -10,7 +10,15 @@ type TextMesh = {
   boundingSphere: Sphere | null
   geometry: { boundingSphere: Sphere | null; computeBoundingSphere: () => void }
 }
-type Bucket = { matrices: ArrayLike<number>[] }
+type Bucket = {
+  geometry: { uuid: string }
+  material: { uuid: string }
+  layerName: string
+  ownerId: string
+  matrices: ArrayLike<number>[]
+  objectIds: string[]
+  sourceIds: (string | undefined)[]
+}
 type ClearPending = (this: AcTrMeshGlyphWorldBatch, objectId: string, sourceId?: string) => boolean
 type State = {
   // 아직 화면에 올리지 않은 문자의 객체와 그린 쪽
@@ -19,6 +27,9 @@ type State = {
   // 화면에 올린 문자 묶음과 그 안에서 가장 큰 문자 높이(도면 단위)
   texts: { mesh: TextMesh; height: number }[]
 }
+
+// 엔진이 글자를 나눠 묶는 칸의 한 변(도면 단위)
+const CELL_SIZE = 4096
 
 // 엔진이 도면을 열 때마다 문자 묶음을 새로 만들기 때문에 묶음마다 따로 두는 값
 const states = new WeakMap<AcTrMeshGlyphWorldBatch, State>()
@@ -35,8 +46,51 @@ function getState(batch: AcTrMeshGlyphWorldBatch): State {
 }
 
 // 문자 하나의 자리와 크기를 담은 4x4 행렬에서 세로 축의 길이가 문자 높이
-function getHeight({ matrices }: Bucket): number {
-  return matrices.reduce((height, matrix) => Math.max(height, Math.hypot(matrix[4], matrix[5], matrix[6])), 0)
+function getHeight(matrix: ArrayLike<number>): number {
+  return Math.hypot(matrix[4], matrix[5], matrix[6])
+}
+
+function getMaxHeight({ matrices }: Bucket): number {
+  return matrices.reduce((height, matrix) => Math.max(height, getHeight(matrix)), 0)
+}
+
+// 엔진은 같은 글자도 칸마다 따로 묶는데, mm로 그린 도면에서는 칸이 문자 몇 개 크기라 묶음이 글자 수의 3분의 1에 이름. 글자가 35만 자인 도면은 묶음이 10만 개가 되고, 묶음마다 딸린 값만으로 메모리 수백 MB를 써 휴대폰에서 탭이 꺼지는 문제. 화면에 올리기 직전에 칸을 문자 높이에 맞춰 넓혀 묶음을 합침.
+// 칸을 문자 높이의 4096배까지만 넓히는 것은, 묶음 안의 글자 자리가 32비트 실수라 칸이 넓을수록 크게 확대했을 때 글자가 어긋나기 때문
+function mergeCells(buckets: Map<string, Bucket>) {
+  const merged = new Map<string, Bucket>()
+  for (const [key, bucket] of buckets) {
+    const { geometry, material, layerName, ownerId, matrices, objectIds, sourceIds } = bucket
+    if (matrices.length === 0) {
+      merged.set(key, bucket)
+      continue
+    }
+    const height = matrices.reduce((minimum, matrix) => Math.min(minimum, getHeight(matrix)), Infinity)
+    const size = CELL_SIZE * 2 ** Math.max(0, Math.floor(Math.log2(height)))
+    const [first] = matrices
+    const cell = [
+      geometry.uuid,
+      material.uuid,
+      layerName,
+      ownerId,
+      size,
+      Math.floor(first[12] / size),
+      Math.floor(first[13] / size),
+    ]
+    const mergedKey = cell.join('\0')
+    const found = merged.get(mergedKey)
+    if (!found) {
+      merged.set(mergedKey, bucket)
+      continue
+    }
+    // 수만 개를 한꺼번에 펼쳐 넣으면 인자 수 한도를 넘을 수 있어 하나씩 옮김
+    matrices.forEach((matrix, index) => {
+      found.matrices.push(matrix)
+      found.objectIds.push(objectIds[index])
+      found.sourceIds.push(sourceIds[index])
+    })
+  }
+  buckets.clear()
+  merged.forEach((bucket, key) => buckets.set(key, bucket))
 }
 
 // 엔진은 문자를 하나 붙일 때마다 같은 문자의 앞선 것을 지우려고, 아직 화면에 올리지 않은 문자 전체를 훑음. 다 그릴 때까지 올리지 않고 쌓아 두므로 문자가 많을수록 제곱으로 느려져, 치수가 수만 개인 도면은 몇 분이 지나도 열리지 않는 문제. 쌓아 둔 적이 없는 문자는 훑지 않고 넘김
@@ -80,8 +134,9 @@ function trackOnFlush() {
     const state = getState(this)
     const meshes: Set<TextMesh> = this['_liveMeshes']
     const buckets: Map<string, Bucket> = this['_buckets']
+    mergeCells(buckets)
     // 화면에 올리면서 엔진이 숨긴 문자의 크기를 0으로 바꾸므로, 올리기 전의 값으로 잼
-    const heights = [...buckets.values()].filter(({ matrices }) => matrices.length > 0).map(getHeight)
+    const heights = [...buckets.values()].filter(({ matrices }) => matrices.length > 0).map(getMaxHeight)
     const count = meshes.size
     const root = flush.apply(this, args)
     state.objects.clear()
