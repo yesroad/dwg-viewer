@@ -65,7 +65,7 @@ await AcApFontUtil.ensureDrawingFontLoaded('noto-sans-kr')
 ```ts
 await docManager.closeDocument()
 const isOpened = await docManager.openDocument(`drawing.${format}`, content, {
-  mode: AcEdOpenMode.Review, progressiveRendering: true, minimumChunkSize: 1000, timeout: 600_000,
+  mode: AcEdOpenMode.Review, progressiveRendering: false, minimumChunkSize: 1000, timeout: 600_000,
 })
 await docManager.curView.waitUntilIdle(600_000)
 ```
@@ -78,6 +78,10 @@ await docManager.curView.waitUntilIdle(600_000)
 - 엔진에는 파일 이름 대신 `drawing.dwg`, `drawing.dxf`를 넘김. 엔진이 확장자로 읽는 방법을 고르는데, 사용자의 파일은 확장자와 내용이 다를 수 있음
 - 한 번에 처리하는 객체 수(`minimumChunkSize`)는 1,000. 기본값 10은 작은 도면도 잘게 나눠 매번 화면을 기다리므로 3~4배 느림
 - 제한 시간(`timeout`)은 10분. 기본값은 30초에 1MB마다 1초를 더한 것이라 느린 휴대폰에서 큰 도면이 실패함
+- 그리는 도중의 화면 갱신(`progressiveRendering`)은 끔. 켜면 엔진이 그리는 동안 도면 전체의 범위를 거듭 다시 재서 화면을 맞추는데, 객체가 수십만 개인 도면은 그리는 시간의 85%가 여기에 들어 10분 안에 열리지 않음. 다 그릴 때까지 진행 화면이 도면을 가리므로 도중의 그림은 쓰이지 않음
+- 엔진은 문자를 하나 그릴 때마다 같은 문자의 앞선 글자를 지우려고, 아직 화면에 올리지 않은 글자 전체를 훑음(`AcTrMeshGlyphWorldBatch`의 `clearPending`). 글자는 다 그린 뒤에 한꺼번에 올리므로 훑는 양이 문자 수의 제곱으로 늚. `enqueue`, `clearPending`, `flush`를 감싸, 쌓아 둔 적이 없는 문자는 훑지 않고 넘김(`src/engine/textBatch.ts`). 빼면 문자와 치수가 10만 개인 99MB 도면을 여는 시간이 38초에서 191초로 늚
+- 엔진은 글자를 자리와 모양별 묶음(`InstancedMesh`)으로 그리고, 묶음은 화면 밖에 있어도 그리게 해 둠(`frustumCulled`가 꺼짐). 묶음을 화면에 올릴 때 엔진이 잰 상자(`boundingBox`)로 범위(`boundingSphere`)를 채우고 `frustumCulled`를 켬. 범위를 three가 재게 두면 엔진이 크기를 0으로 바꿔 숨겨 둔 문자가 빠짐. 또 `AcTrRenderer`의 `render`를 감싸, 그릴 때마다 화면에서 1px(`MIN_TEXT_PIXELS`)보다 작은 문자의 묶음을 숨김. 문자 높이는 묶음에 든 글자 행렬의 세로 축 길이, 화면의 px 수는 여기에 카메라 배율(`camera.zoom`)을 곱한 값. 배치의 뷰포트도 같은 `render`를 거치므로 뷰포트마다 그 배율로 정해짐. 빼면 글자 묶음이 10만 개인 도면에서 화면을 끌 때 한 장에 0.2초가 걸림
+- 이미지 저장, 인쇄, 목록의 미리보기를 그리는 동안에는 작은 문자도 모두 그림(`drawEveryText`). 빼면 문자가 촘촘한 곳이 그림에서 비어 보임. 조각 밖의 묶음은 이때도 거름
 - 도면을 닫기 전과 다시 그리기 전에 화면에 있는 도형의 `geometry.dispose()`를 모두 부름. 글자 묶음을 하나 지울 때마다 three가 그려 둔 도형 전체를 훑고 엔진이 일부 도형을 지우지 않고 남기므로, 빼면 도면을 이어 열거나 배치를 오갈수록 느려짐
 - 엔진은 도면을 닫거나 다시 그릴 때 화면을 움직이는 장치(three의 `OrbitControls`)를 배치와 뷰포트마다 새로 붙이고 앞의 것을 떼지 않음. 남은 장치마다 `viewChanged`를 보내 마크업과 측정선을 겹쳐 그리므로, `curView`의 `resetScene`을 감싸 앞의 장치부터 `dispose()`함. 빼면 배경이나 배치를 바꿀수록 확대와 이동이 느려짐
 - `openDocument()`는 깨진 파일과 도면이 아닌 파일에도 빈 도면을 주고 `true`로 답함. 모형과 배치에 객체가 하나도 없으면 열기 실패로 처리
@@ -286,4 +290,5 @@ PC에서의 값.
 | 항목 | 값 | 쓰는 곳 |
 |---|---|---|
 | 메모리 | 8MB 도면(객체 14.6만 개)에서 약 760MB | 큰 도면을 열기 전에 경고하는 이유 |
+| 글자 묶음 | 99MB 도면(글자 35만 자)에서 10만 개. 모두 그리면 한 장에 10만 번을 그림 | 화면 밖의 문자와 작은 문자를 거르는 이유 |
 | 빌드 크기 | wasm 7.5MB, 뷰어 5.4MB, PDF 부품 1.2MB, 워커 1.6MB | 오프라인 캐시의 파일 크기 한도 |

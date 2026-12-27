@@ -8,6 +8,9 @@ export const LARGE_DRAWING_BYTES = 8 * 1024 * 1024
 // 엔진이 한 번에 처리하는 객체 수. 기본값(10)이면 작은 도면도 100번에 나눠 처리하면서 매번 화면을 기다려 몇 배 느려짐
 export const OPEN_CHUNK_SIZE = 1000
 
+// 화면에서 이보다 작은 문자는 그리지 않음. 점 하나보다 작아 알아볼 수 없는데, 문자가 많은 도면에서는 화면을 움직일 때마다 그리는 일의 대부분을 차지하는 크기
+export const MIN_TEXT_PIXELS = 1
+
 export const CLICK_TOLERANCE_PX = 4
 export const WHEEL_ZOOM_SPEED = 5
 export const PINCH_ZOOM_SPEED = 1

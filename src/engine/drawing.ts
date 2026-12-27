@@ -114,7 +114,8 @@ export async function openDrawing({
   const isOpened = await engine
     .openDocument(`drawing.${format}`, content, {
       mode: AcEdOpenMode.Review,
-      progressiveRendering: true,
+      // 켜면 엔진이 그리는 동안 도면 전체의 범위를 거듭 다시 재서 화면을 맞추는데, 큰 도면은 이 일만으로 10분을 넘김. 다 그릴 때까지 진행 화면으로 가려 두므로 도중의 그림도 쓰이지 않음
+      progressiveRendering: false,
       minimumChunkSize: OPEN_CHUNK_SIZE,
       timeout: DRAW_TIMEOUT_MS,
     })

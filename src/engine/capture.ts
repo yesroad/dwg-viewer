@@ -6,6 +6,7 @@ import { addMargin, intersectRegions, unionRegions } from '@/utils/region'
 import { createCanvas, toPng } from './canvas'
 import { getMarksRegion } from './markBounds'
 import { drawMarks } from './marks'
+import { drawEveryText } from './textBatch'
 import { getDrawingExtents, relinkPatternZoom, waitUntilDrawn } from './view'
 
 const THUMBNAIL_RATIO = THUMBNAIL_WIDTH / THUMBNAIL_HEIGHT
@@ -39,6 +40,8 @@ function drawRegion(
     bottom: bottom * growth,
   })
 
+  // 화면에서는 점보다 작아 빼는 문자도 그림에는 모두 넣음. 빼면 문자가 촘촘한 곳이 그림에서 비어 보임
+  drawEveryText(true)
   for (let y = 0; y < canvas.height; y += screen.height) {
     for (let x = 0; x < canvas.width; x += screen.width) {
       internalCamera.setViewOffset(
@@ -53,6 +56,7 @@ function drawRegion(
       context.drawImage(screen, x, y)
     }
   }
+  drawEveryText(false)
   Object.assign(internalCamera, { zoom, left, right, top, bottom })
   internalCamera.clearViewOffset()
   curView.isDirty = true

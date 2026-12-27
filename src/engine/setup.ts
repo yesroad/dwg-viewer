@@ -16,6 +16,7 @@ import { setupMarkup } from './markup'
 import { setupMeasure } from './measure'
 import { OpenError } from './openError'
 import { setupStatus } from './status'
+import { setupTextBatch } from './textBatch'
 import { DwgConverter, setupTransparency } from './transparency'
 import { keepSizeWhenTurned, redrawOnContextRestored, refitOnResize, releaseControlsOnReset } from './view'
 import './engine.css'
@@ -83,6 +84,7 @@ function createEngine(): AcApDocManager {
   setupInput(host)
   setupStatus()
   setupTransparency()
+  setupTextBatch()
   setupMeasure()
   setupDimensionSnap()
   setupMarkup()
