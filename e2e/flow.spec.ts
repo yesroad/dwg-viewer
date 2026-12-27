@@ -5,7 +5,7 @@ import { addFolder, enterFolder, openFiles, openRowMenu } from './library.ts'
 import { getCorners, getMeasured, press, startMeasuring } from './measure.ts'
 import { readInk, readScreen, waitForDrawing } from './screen.ts'
 
-// 알림이 저절로 닫히는 4초보다 넉넉한 시간
+// 알림이 저절로 닫히는 시간보다 넉넉한 시간
 const TOAST_GONE_MS = 10_000
 
 test('도면을 열어 폴더로 옮기고, 레이어를 끄고, 거리를 잰 뒤 이미지와 원본 파일을 저장하는 동안 바깥으로 나가는 요청이 없다', async ({

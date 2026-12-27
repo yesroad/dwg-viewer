@@ -1,5 +1,6 @@
 export const DRAW_TIMEOUT_MS = 600_000
-export const TOAST_TIMEOUT_MS = 4000
+// 알림이 저절로 닫히는 시간. 눌러야 하는 버튼이 있는 알림만 부르는 쪽에서 0(닫히지 않음)으로 둠
+export const TOAST_TIMEOUT_MS = 1000
 
 // 넘으면 열기 전에 알림. 휴대폰에서 메모리가 모자라 화면이 꺼질 수 있는 크기
 export const LARGE_DRAWING_BYTES = 8 * 1024 * 1024

@@ -126,6 +126,12 @@
     word-break: keep-all;
   }
 
+  /* 화면을 끝에서 더 끌면 안드로이드가 당겨서 새로 고치는 동작 방지. 크롬 133은 body의 값만 듣고, 표준은 html의 값을 쓰므로 둘 다 */
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+
   body {
     @apply bg-background text-base text-foreground antialiased;
     /* 아이폰 사파리에서 시트의 어두운 바탕이 화면 전체를 덮는 조건 */
