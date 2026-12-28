@@ -25,3 +25,15 @@ test('다시 읽어도 바뀌지 않은 도면은 같은 객체이고 바뀐 도
   expect(find(after, 'b')).toBe(find(before, 'b'))
   expect(find(after, 'a')).toMatchObject({ openFailure: 'damaged' })
 })
+
+test('보고 있는 도면을 다시 읽을 때 원본 파일은 읽어 둔 것을 그대로 씀', async () => {
+  const client = createQueryClient()
+  await drawingService.create(createDrawingInput('a'))
+  const before = await client.fetchQuery(drawingQueries.getDetail('a'))
+
+  await drawingService.update({ hash: 'a', openFailure: 'damaged' })
+  const after = await client.fetchQuery({ ...drawingQueries.getDetail('a'), staleTime: 0 })
+
+  expect(after).toMatchObject({ openFailure: 'damaged' })
+  expect(after?.file).toBe(before?.file)
+})

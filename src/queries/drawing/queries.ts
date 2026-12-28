@@ -2,7 +2,7 @@ import { queryOptions, useQueryClient, useSuspenseQuery } from '@tanstack/react-
 import { getOriginalFile } from '@/services/files'
 import { drawingService } from '@/services/storage/drawing'
 import { StorageError } from '@/services/storageError'
-import type { Drawing } from '@/types/drawing'
+import type { Drawing, DrawingDetail } from '@/types/drawing'
 
 export const DRAWING_QUERY_KEY = {
   LIST: 'getDrawingList',
@@ -28,7 +28,9 @@ export const drawingQueries = {
   getDetail: (hash: string) =>
     queryOptions({
       queryKey: [DRAWING_QUERY_KEY.DETAIL, hash],
-      queryFn: () => drawingService.getDetail(hash),
+      // 해시가 같으면 내용도 같음. 다른 앱에 다녀올 때마다 다시 읽는 조회라, 100MB 도면의 원본까지 통째로 다시 올리는 것 방지
+      queryFn: ({ client, queryKey }) =>
+        drawingService.getDetail(hash, client.getQueryData<DrawingDetail>(queryKey)?.file),
     }),
 }
 

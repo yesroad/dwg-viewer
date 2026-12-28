@@ -27,14 +27,15 @@ export const drawingService = {
       return drawings.toSorted((a, b) => b.openedAt.localeCompare(a.openedAt)).map(toDrawing)
     }),
 
-  getDetail: (hash: string): Promise<DrawingDetail | null> =>
+  // 읽어 둔 원본(knownFile)을 넘기면 내용은 다시 읽지 않음
+  getDetail: (hash: string, knownFile?: Blob): Promise<DrawingDetail | null> =>
     withDb(async (db) => {
       const tx = db.transaction(['files', 'contents'])
       const [drawing, content] = await Promise.all([
         tx.objectStore('files').get(hash),
-        tx.objectStore('contents').get(hash),
+        knownFile ?? tx.objectStore('contents').get(hash),
       ])
-      return drawing && content ? { ...toDrawing(drawing), file: new Blob([content]) } : null
+      return drawing && content ? { ...toDrawing(drawing), file: knownFile ?? new Blob([content]) } : null
     }),
 
   // 내용이 같은 도면이 이미 있으면 새로 만들지 않고 있던 것을 돌려줌
