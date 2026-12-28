@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import { openFiles } from './library.ts'
-import { openFixture, readPixels, readScreen, switchLayout, waitForDrawing } from './screen.ts'
+import { openFixture, readPixels, readScreen, switchLayout, waitForDrawing, waitForNextDrawing } from './screen.ts'
 
 test('배치로 시작하는 도면을 저장하면 뷰포트 속 선과 문자가 들어가고, 모형으로 바꾸면 바탕이 검정이 된다', async ({
   page,
@@ -86,5 +86,36 @@ test.describe('도면 폰트', () => {
     await page.getByRole('button', { name: '다시 열기' }).click()
     await waitForDrawing(page)
     expect((await readScreen(page)).text).toBeGreaterThan(5000)
+  })
+})
+
+test.describe('읽는 중에 떠난 도면', () => {
+  // 서비스 워커가 대신 받은 요청은 붙잡아 둘 수 없기 때문
+  test.use({ serviceWorkers: 'block' })
+
+  test('다른 도면을 연달아 눌러도 마지막 도면이 열리고, 그다음 도면도 열린다', async ({ page }) => {
+    // 파서를 붙잡아 첫 도면을 읽는 중으로 둠
+    const parserUrl = '**/libredwg-parser-worker.js'
+    let release = () => {}
+    const isReleased = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    await page.route(parserUrl, async (route) => {
+      await isReleased
+      await route.continue()
+    })
+    await page.goto('/')
+    const parserRequest = page.waitForRequest(parserUrl)
+    await openFiles(page, { name: '큰 도면.dwg', content: 'AC1032 읽는 데 오래 걸리는 도면' })
+    await parserRequest
+
+    for (const name of ['basic.dxf', 'layers.dxf']) {
+      await openFiles(page, name)
+      await expect(page.getByRole('heading', { name })).toBeVisible()
+    }
+    release()
+    await waitForNextDrawing(page, 'layers.dxf')
+    await openFiles(page, 'numbers.dxf')
+    await waitForNextDrawing(page, 'numbers.dxf')
   })
 })

@@ -35,6 +35,9 @@ type OpenOptions = {
 // 앞 도면을 닫는 일. 끝나기 전에 다음 도면을 열면 엔진이 새 도면까지 함께 지우는 문제
 let closing: Promise<unknown> = Promise.resolve()
 
+// 앞 도면을 읽는 일. 여는 중에 떠나도 엔진은 끝까지 읽고, 그사이에 넘긴 열기는 중단해도 대기 줄에서 빼지 않음. 앞 도면을 다 읽은 뒤에 넘기지 않으면, 떠난 도면이 뒤늦게 열려 그다음 도면부터 로딩에서 멈추는 문제
+let reading: Promise<unknown> = Promise.resolve()
+
 function hasObject(database: AcDbDatabase): boolean {
   return [...database.tables.blockTable.newIterator()].some(
     (block) => (block.isModelSapce || block.isPaperSapce) && block.newIterator().count > 0,
@@ -99,6 +102,7 @@ export async function openDrawing({
   signal,
 }: OpenOptions): Promise<void> {
   const engine = await startEngine(container)
+  await reading
   await closing
   signal.throwIfAborted()
   signal.addEventListener('abort', closeDrawing, { once: true })
@@ -111,15 +115,15 @@ export async function openDrawing({
   const settled = waitUntilSettled(curDocument)
   const stopListening = listenProgress(database, format, signal)
   // 엔진이 확장자를 보고 읽는 방법을 고르는데, 사용자의 파일 이름은 내용과 다를 수 있어 쓰지 않음
-  const isOpened = await engine
-    .openDocument(`drawing.${format}`, content, {
-      mode: AcEdOpenMode.Review,
-      // 켜면 엔진이 그리는 동안 도면 전체의 범위를 거듭 다시 재서 화면을 맞추는데, 큰 도면은 이 일만으로 10분을 넘김. 다 그릴 때까지 진행 화면으로 가려 두므로 도중의 그림도 쓰이지 않음
-      progressiveRendering: false,
-      minimumChunkSize: OPEN_CHUNK_SIZE,
-      timeout: DRAW_TIMEOUT_MS,
-    })
-    .finally(stopListening)
+  const opening = engine.openDocument(`drawing.${format}`, content, {
+    mode: AcEdOpenMode.Review,
+    // 켜면 엔진이 그리는 동안 도면 전체의 범위를 거듭 다시 재서 화면을 맞추는데, 큰 도면은 이 일만으로 10분을 넘김. 다 그릴 때까지 진행 화면으로 가려 두므로 도중의 그림도 쓰이지 않음
+    progressiveRendering: false,
+    minimumChunkSize: OPEN_CHUNK_SIZE,
+    timeout: DRAW_TIMEOUT_MS,
+  })
+  reading = Promise.allSettled([opening])
+  const isOpened = await opening.finally(stopListening)
   signal.throwIfAborted()
   if (!isOpened) {
     // DXF는 워커 없이 읽으므로 연결과 관계없음
