@@ -14,6 +14,7 @@ import { setupDimensionSnap } from './dimensionSnap'
 import { setupInput } from './input'
 import { setupMarkup } from './markup'
 import { setupMeasure } from './measure'
+import { setupMemory } from './memory'
 import { OpenError } from './openError'
 import { setupStatus } from './status'
 import { setupTextBatch } from './textBatch'
@@ -69,6 +70,8 @@ function createEngine(): AcApDocManager {
     AcDbFileType.DWG,
     new DwgConverter({ convertByEntityType: false, useWorker: true, parserWorkerUrl: PARSER_WORKER_URL }),
   )
+  // 엔진이 만들어지면서 생기는 배치에도 적용되게 먼저 부름
+  setupMemory()
   AcApDocManager.createInstance({
     container: host,
     autoResize: true,

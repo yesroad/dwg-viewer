@@ -1,5 +1,6 @@
 import { AcCmTransparency, type AcDbDatabase, AcDbEntity } from '@mlightcad/data-model'
 import { AcDbLibreDwgConverter } from '@mlightcad/libredwg-converter'
+import { dropUndrawnDimensionPoints } from './memory'
 
 // DWG 파서가 파일에서 읽어 낸 자료. 파서의 타입은 가져올 수 없어 변환기의 인자에서 얻음
 type Model = Parameters<AcDbLibreDwgConverter['processBlockTables']>[0]
@@ -22,6 +23,7 @@ export class DwgConverter extends AcDbLibreDwgConverter {
 
   // 엔진은 블록을 도면 자료로 바꾼 뒤에도 파서가 읽어 낸 원본을 변환이 모두 끝날 때까지 들고 있음. 블록이 수만 개인 도면은 이 원본만 수백 MB라, 이어서 모형 공간을 바꾸는 동안 메모리가 가장 많이 쌓임. 모형 공간의 객체는 이 뒤에 바꾸므로 남김
   protected override processBlockTables(model: Model, db: AcDbDatabase) {
+    dropUndrawnDimensionPoints(model.tables.BLOCK_RECORD.entries, db)
     super.processBlockTables(model, db)
     for (const record of model.tables.BLOCK_RECORD.entries) {
       if (!db.tables.blockTable.getAt(record.name)?.isModelSapce) record.entities = []

@@ -1,13 +1,15 @@
 import { AcApDocManager } from '@mlightcad/cad-simple-viewer'
+import { getDroppedPointCounts } from './memory'
 import { layerList } from './status'
 import { waitUntilDrawn } from './view'
 
 let objectCounts = new Map<string, number>()
 
-// 블록 정의 속까지 세는 것은 블록에만 쓰인 레이어가 0개로 나와 빈 레이어로 보이기 때문
+// 블록 정의 속까지 세는 것은 블록에만 쓰인 레이어가 0개로 나와 빈 레이어로 보이기 때문. 메모리를 줄이려고 도면 자료에서 뺀 점도 같은 이유로 더함
 function countObjects(): Map<string, number> {
-  const counts = new Map<string, number>()
-  for (const block of AcApDocManager.instance.curDocument.database.tables.blockTable.newIterator()) {
+  const { database } = AcApDocManager.instance.curDocument
+  const counts = new Map(getDroppedPointCounts(database))
+  for (const block of database.tables.blockTable.newIterator()) {
     for (const { layer } of block.newIterator()) counts.set(layer, (counts.get(layer) ?? 0) + 1)
   }
   return counts
