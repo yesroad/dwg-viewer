@@ -22,7 +22,13 @@ import { OpenError } from './openError'
 import { setupStatus } from './status'
 import { setupTextBatch } from './textBatch'
 import { setupTransparency } from './transparency'
-import { keepSizeWhenTurned, redrawOnContextRestored, refitOnResize, releaseControlsOnReset } from './view'
+import {
+  keepSizeWhenTurned,
+  redrawOnContextRestored,
+  refitOnResize,
+  releaseControlsOnReset,
+  skipPausedPaints,
+} from './view'
 import './engine.css'
 
 const PARSER_WORKER_URL = `/workers/${LIBREDWG_PARSER_WORKER_FILE}`
@@ -93,6 +99,7 @@ function createEngine(): AcApDocManager {
   setupStatus()
   setupTransparency()
   setupTextBatch()
+  skipPausedPaints()
   setupMeasure()
   setupDimensionSnap()
   setupMarkup()

@@ -80,7 +80,7 @@ export function ViewerShell({
               role="toolbar"
               aria-label="도면 도구"
               className={cn(
-                'grid min-h-14 shrink-0 auto-cols-fr grid-flow-col border-t pb-[env(safe-area-inset-bottom)] lg:hidden sideways:w-18 sideways:grid-flow-row sideways:auto-rows-fr sideways:border-t-0 sideways:border-l sideways:pb-0',
+                'box-content grid min-h-15 shrink-0 auto-cols-fr grid-flow-col border-t pb-[env(safe-area-inset-bottom)] lg:hidden sideways:box-border sideways:w-18 sideways:grid-flow-row sideways:auto-rows-fr sideways:border-t-0 sideways:border-l sideways:pb-0',
                 bars.isToolsHidden && 'invisible',
               )}
             >

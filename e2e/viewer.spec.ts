@@ -147,6 +147,24 @@ test.describe('휴대폰', () => {
   })
 })
 
+test.describe('도면을 여는 휴대폰', () => {
+  // 서비스 워커가 대신 받은 요청은 늦출 수 없기 때문
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' })
+
+  test('다 연 뒤에도 도면 영역의 크기가 그대로라 도면을 두 번 그리지 않는다', async ({ page }) => {
+    await page.route('**/noto-sans-kr.woff', async (route) => {
+      await page.waitForTimeout(1000)
+      await route.continue()
+    })
+    await page.goto('/')
+    await openFiles(page, 'basic.dxf')
+    await expect(page.getByRole('progressbar', { name: '도면 읽기' })).toBeVisible()
+    const opening = await getBox(page, '[role="toolbar"]')
+    await waitForDrawing(page)
+    expect(await getBox(page, '[role="toolbar"]')).toEqual(opening)
+  })
+})
+
 test.describe('화면 배율이 정수가 아닌 휴대폰', () => {
   test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true })
 

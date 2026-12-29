@@ -1,6 +1,6 @@
 import { AcApDocManager, AcEdCorsorType, acgiIsLightBackground } from '@mlightcad/cad-simple-viewer'
 import { AcGeBox2d } from '@mlightcad/data-model'
-import { AcTrLineMaterialManager } from '@mlightcad/three-renderer'
+import { AcTrLineMaterialManager, AcTrRenderer } from '@mlightcad/three-renderer'
 import { DRAW_TIMEOUT_MS, WIDE_DRAWING_RATIO } from '@/constants/limits'
 import { keepMarkups, restoreMarkups } from './markup'
 import { keepMeasurement, restoreMeasurement } from './measure'
@@ -63,6 +63,25 @@ export async function waitUntilDrawn(): Promise<void> {
   if (!curView.editor.isActive) curView.setCursor(AcEdCorsorType.Grab)
   // 처리가 끝난 객체가 화면에 나오는 다음 프레임까지 대기
   await new Promise(requestAnimationFrame)
+}
+
+let isPaintingPaused = false
+
+// 엔진은 도면을 읽는 동안에도 4초마다, 다 읽은 뒤에도 몇 번 더 전체를 그림. 진행 화면에 가려 보이지 않는데도, 큰 도면을 GPU가 느린 휴대폰에서 열면 이 일에 시간의 절반을 쓰는 문제
+export function skipPausedPaints(): void {
+  const { render } = AcTrRenderer.prototype
+  AcTrRenderer.prototype.render = function (scene, camera) {
+    return !isPaintingPaused && render.call(this, scene, camera)
+  }
+}
+
+export function pausePainting(): void {
+  isPaintingPaused = true
+}
+
+export function resumePainting(): void {
+  isPaintingPaused = false
+  AcApDocManager.instance.curView.isDirty = true
 }
 
 // 다른 앱에 다녀오거나 메모리가 모자랄 때 휴대폰의 브라우저가 그래픽 연결을 끊었다가 다시 잇기 때문. 엔진에 알리지 않으면 도면이 사라진 채로 남고, 움직여도 바탕색이 풀려 있는 문제

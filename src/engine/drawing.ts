@@ -19,7 +19,15 @@ import { cancelMeasuring, clearMeasurement } from './measure'
 import { OpenError } from './openError'
 import { canLoadParser, startEngine } from './setup'
 import { openProgress, resetStatus, trackAnnotation, unknownObjectCount } from './status'
-import { fitDrawing, hasGradientHatch, redrawDrawing, releaseGeometries, waitUntilDrawn } from './view'
+import {
+  fitDrawing,
+  hasGradientHatch,
+  pausePainting,
+  redrawDrawing,
+  releaseGeometries,
+  resumePainting,
+  waitUntilDrawn,
+} from './view'
 
 type OpenOptions = {
   container: HTMLElement
@@ -113,6 +121,8 @@ export async function openDrawing({
   database.insunits = AcDbUnitsValue.Undefined
   applyBackgrounds(backgrounds)
   const settled = waitUntilSettled(curDocument)
+  // 여는 데 실패하거나 도중에 떠나면 다음 도면을 다 열 때까지 그대로 둠. 그사이에 보이는 도면이 없음
+  pausePainting()
   const stopListening = listenProgress(database, format, signal)
   // 엔진이 확장자를 보고 읽는 방법을 고르는데, 사용자의 파일 이름은 내용과 다를 수 있어 쓰지 않음
   const opening = engine.openDocument(`drawing.${format}`, content, {
@@ -147,4 +157,5 @@ export async function openDrawing({
   fitDrawing()
   restoreAnnotation(annotation)
   trackAnnotation(true)
+  resumePainting()
 }
