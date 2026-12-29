@@ -20,6 +20,13 @@ type Options = {
   onOpenFailure: (drawing: Drawing) => void
 }
 
+type OpenOptions = {
+  // 다시 열기로 고른 파일이 대신할 도면
+  replaced?: Drawing
+  // 안드로이드 앱이 다른 앱에서 받은 파일인지
+  isLaunched?: boolean
+}
+
 const UNSUPPORTED_MESSAGE = {
   title: '파일을 열 수 없어요',
   description: `${OPENABLE_FORMATS_TEXT} 파일만 열 수 있어요.`,
@@ -48,7 +55,7 @@ export function useOpenFiles({ drawings, folders, folderId, onOpenFailure }: Opt
     for (const file of files) yield addFile(file, targetId)
   }
 
-  const openOne = async (file: File, targetId: string | null, replaced?: Drawing) => {
+  const openOne = async (file: File, targetId: string | null, { replaced, isLaunched }: OpenOptions) => {
     const drawing = await addFile(file, targetId)
     if (drawing.openFailure === 'unsupported') {
       onOpenFailure(drawing)
@@ -63,7 +70,8 @@ export function useOpenFiles({ drawings, folders, folderId, onOpenFailure }: Opt
       }
     }
     const { to, state } = toDrawingLink(drawing.hash, folderId)
-    void navigate(to, { state })
+    // 다른 앱에서 누른 도면은 뒤로 가면 목록이 아니라 그 앱으로 돌아가게 함
+    void navigate(to, isLaunched ? { replace: true } : { state })
   }
 
   const addAll = async (files: File[], targetId: string | null) => {
@@ -82,14 +90,14 @@ export function useOpenFiles({ drawings, folders, folderId, onOpenFailure }: Opt
     toast.add({ type: opened.length === 0 ? 'error' : undefined, ...result })
   }
 
-  const openFiles = async (files: File[], targetId: string | null, replaced?: Drawing) => {
+  const openFiles = async (files: File[], targetId: string | null, options: OpenOptions = {}) => {
     if (!files.some((file) => isDrawingFile(file.name))) {
       toast.add({ type: 'error', ...UNSUPPORTED_MESSAGE })
       return
     }
     setIsAdding(true)
     try {
-      if (files.length === 1) await openOne(files[0], targetId, replaced)
+      if (files.length === 1) await openOne(files[0], targetId, options)
       else await addAll(files, targetId)
     } catch (error) {
       const message = error instanceof StorageError ? STORAGE_ERROR_MESSAGE[error.reason] : UNREADABLE_MESSAGE

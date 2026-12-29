@@ -20,6 +20,7 @@
 | PDF 쪽 나누기 | `pdf-lib` | 도곽별 PDF에서 한 번 그린 도면을 장마다 한 쪽으로 |
 | PDF 보기 | PDF.js(`pdfjs-dist`) | PDF 열어 보기. 설정값을 켠 빌드에만 들어감 |
 | PWA | `vite-plugin-pwa` | 오프라인 캐시, 설치 정보 |
+| 안드로이드 앱 | Bubblewrap(`@bubblewrap/cli`) | 배포한 주소를 크롬으로 여는 앱(TWA)의 APK 만들기. `docs/spec/deploy.md` |
 | 테스트 | Vitest, Testing Library, jsdom, `fake-indexeddb`, Playwright | 순수 함수 단위 테스트, 화면 조각 테스트(jsdom이 브라우저를 대신함), 저장소 테스트(`fake-indexeddb`가 IndexedDB를 대신함), 도면을 여는 화면 흐름 테스트 |
 | 린트 | oxlint, Prettier | 폴더 경계 규칙을 린트로 강제 |
 | 패키지 관리 | pnpm | |
@@ -122,6 +123,7 @@
 - 정확히 고정하는 것은 엔진 부품뿐. 그 밖의 부품은 잠금 파일로 맞춤
 - TypeScript 7은 `baseUrl` 옵션이 없음. `@/` 별칭은 `paths`만 적음
 - Playwright는 브라우저를 따로 받지 않고 컴퓨터에 설치된 크롬으로 돌림
+- `@bubblewrap/cli`는 1.28.1(Apache-2.0). `package.json`에 넣지 않고 `scripts/buildAndroidApp.ts`가 `npx`로 부름. 올리면 스크립트가 고치는 자리와 받은 파일이 열리는지 다시 확인
 - 서비스 워커를 켜는 코드가 찾는 `workbox-window`는 `vite-plugin-pwa`와 함께 설치되는 것. `package.json`에 넣지 않고 `pnpm-workspace.yaml`의 `publicHoistPattern`으로 맨 위에서 보이게 함
 - 새 부품을 넣을 때는 라이선스가 GPL-3.0과 함께 쓸 수 있는지 확인하고 위 표에 더함. 앱에 들어가는 부품이면 설정의 라이선스 목록(`constants/licenses.ts`)에도 더함
 

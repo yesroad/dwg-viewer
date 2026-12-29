@@ -79,6 +79,7 @@ for (const { name, userAgent, navigatorValues, received, install, others } of PH
       await help.getByRole('button', { name: '닫기' }).tap()
       await expect(help).toHaveCount(0)
 
+      await expect(getSettings(page)).not.toContainText(others)
       await getSettings(page)
         .getByRole('button', { name: /^홈 화면에 추가/ })
         .tap()

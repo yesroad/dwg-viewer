@@ -88,6 +88,12 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
         isInstalled: true,
       },
       {
+        Icon: FileIcon,
+        name: '내 파일에서 열기',
+        text: '안드로이드 앱을 쓰면 내 파일에서 도면을 눌러 바로 열 수 있어요.',
+        devices: ['android'],
+      },
+      {
         Icon: ShareNetworkIcon,
         name: '다른 앱에서 받은 도면',
         text: '파일 앱에 저장한 뒤 파일 열기로 열어요.',

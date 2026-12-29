@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test'
+import { devices, expect, test } from '@playwright/test'
+import { readAppId } from './androidApp.ts'
 import { addFolder, enterFolder, getFolderRow, openFiles } from './library.ts'
 import { getMeasureButton, getMeasureMenu } from './measure.ts'
 import { openFixture, readScreen, waitForDrawing } from './screen.ts'
@@ -93,6 +94,35 @@ test('앱 설치는 브라우저가 준 설치 창을 열고, 없으면 설치�
 
   await installRow.click()
   await expect(guide.getByRole('listitem').first()).toHaveText('크롬이나 엣지로 여세요.')
+})
+
+test.describe('안드로이드', () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    userAgent: devices['Pixel 7'].userAgent,
+  })
+
+  test('내 파일에서 도면을 눌러 여는 앱의 설치 순서를 알리고, 그 앱으로 열면 알리지 않는다', async ({ page }) => {
+    const appRow = getSettings(page).getByRole('button', { name: /^안드로이드 앱 설치/ })
+    await page.goto('/settings')
+    await appRow.tap()
+    await expect(page.getByRole('dialog', { name: '안드로이드 앱 설치' }).getByRole('listitem')).toHaveCount(4)
+
+    // 안드로이드 앱이 연 화면에서 크롬이 알려 주는 값. 새로 고치면 지워짐
+    await page.addInitScript(
+      (referrer) => {
+        const [{ type }] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
+        if (type === 'navigate') Object.defineProperty(document, 'referrer', { value: referrer })
+      },
+      `android-app://${await readAppId()}/`,
+    )
+    await page.goto('/settings')
+    await page.reload()
+    await expect(getSettings(page).getByRole('button', { name: '오픈소스 라이선스' })).toBeVisible()
+    await expect(appRow).toHaveCount(0)
+  })
 })
 
 test('설정에는 라이선스 목록이 있고, 빌드에는 앱에 든 부품과 그 안에 묶인 부품, 폰트의 전문이 함께 실린다', async ({

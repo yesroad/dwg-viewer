@@ -1,9 +1,7 @@
-import { ListRow } from '@/components/common/ListRow'
-import { RowCaret } from '@/components/common/RowCaret'
-import { Sheet } from '@/components/common/Sheet'
+import { openInstallPrompt } from '@/services/appInstall'
 import { getDevice } from '@/services/device'
 import type { Device } from '@/types/device'
-import { useInstallRow } from './useInstallRow'
+import { GuideRow } from '../GuideRow'
 
 const GUIDES: Record<Device, { title: string; steps: string[] }> = {
   ios: {
@@ -24,24 +22,13 @@ const GUIDES: Record<Device, { title: string; steps: string[] }> = {
   },
 }
 
+// 브라우저가 설치 창을 줄 수 있으면 바로 띄우고, 없으면 추가하는 순서를 알림
 export function InstallRow() {
-  const { isGuideOpen, handleOpenChange } = useInstallRow()
-
-  const { title, steps } = GUIDES[getDevice()]
-
   return (
-    <Sheet
-      title={title}
-      wideAs="window"
-      isOpen={isGuideOpen}
-      onOpenChange={handleOpenChange}
-      trigger={<ListRow label={title} description="앱처럼 열고, 인터넷이 없어도 써요" trailing={<RowCaret />} />}
-    >
-      <ol className="list-decimal space-y-2 py-2 pr-gutter pl-[calc(var(--spacing-gutter)+1.25em)] dense:py-3">
-        {steps.map((step) => (
-          <li key={step}>{step}</li>
-        ))}
-      </ol>
-    </Sheet>
+    <GuideRow
+      {...GUIDES[getDevice()]}
+      description="앱처럼 열고, 인터넷이 없어도 써요"
+      runDirectly={openInstallPrompt}
+    />
   )
 }

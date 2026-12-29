@@ -1,0 +1,49 @@
+        <activity
+            android:name=".OpenFileActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <!-- DWG와 DXF의 MIME 형식은 파일 앱마다 달라, 도면일 수 있는 묶음을 모두 받음. 연락처와 폴더가 걸리지 않게 */*로 적지 않음 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/*" />
+                <data android:mimeType="binary/*" />
+                <data android:mimeType="drawing/*" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="model/*" />
+                <data android:mimeType="octet/*" />
+                <data android:mimeType="text/*" />
+                <data android:mimeType="unknown/*" />
+            </intent-filter>
+            <!-- 삼성의 내 파일이 MIME 형식을 비워서 보내는 경우 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:host="media" />
+                <data android:host="com.sec.android.app.myfiles.FileProvider" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <!-- MIME 형식이 아예 없는 경우 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:host="media" />
+                <data android:host="com.sec.android.app.myfiles.FileProvider" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/*" />
+                <data android:mimeType="binary/*" />
+                <data android:mimeType="drawing/*" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="model/*" />
+                <data android:mimeType="octet/*" />
+                <data android:mimeType="unknown/*" />
+            </intent-filter>
+        </activity>

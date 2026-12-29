@@ -21,7 +21,7 @@
 
 - 방식: 저장소를 Vercel에 연결해 둠. `main`에 푸시하면 Vercel이 그 커밋을 빌드해 바로 배포함. 올라가는 것은 정적 파일뿐
 - 시점: 푸시할 때마다. 푸시는 작업이 끝나고 확인을 마친 뒤에만 함
-- 건너뛰는 때: 마지막으로 배포한 커밋 뒤로 `docs/`, `e2e/`, 맨 위의 `*.md`만 바뀌었으면 배포하지 않음(`vercel.json`의 `ignoreCommand`). 설정에 나오는 빌드 날짜가 앱 파일에 들어 있어, 배포하면 앱이 그대로여도 새 버전 알림이 뜨기 때문
+- 건너뛰는 때: 마지막으로 배포한 커밋 뒤로 `docs/`, `e2e/`, `android/`, 맨 위의 `*.md`만 바뀌었으면 배포하지 않음(`vercel.json`의 `ignoreCommand`). 설정에 나오는 빌드 날짜가 앱 파일에 들어 있어, 배포하면 앱이 그대로여도 새 버전 알림이 뜨기 때문
 - 확인: 배포한 주소를 PC와 에뮬레이터에서 봄(작업 `device-check`, `phase2-check`)
 - 푸시한 뒤: 배포가 끝났는지, 배포한 앱이 방금 푸시한 커밋의 것인지 확인함
 - 설정은 맨 위의 `vercel.json`. 화면 주소는 모두 `index.html`로 답하고, `assets/`, `workers/`, `cad-data/`에 없는 파일은 404로 답함. 화면으로 답하면 서비스 워커가 그 내용을 파일로 잘못 캐시함
@@ -29,9 +29,27 @@
 - 주소를 바꾸지 않음. 저장한 도면과 설치한 앱은 주소마다 따로라서 바꾸면 도면을 다시 넣어야 함
 - 모든 경로에 `X-Robots-Tag: noindex, nofollow` 헤더를 붙이고 페이지에도 같은 메타 태그를 넣음
 - `robots.txt`로 막지 않음. 막으면 검색 로봇이 noindex를 읽지 못함
-- 배포 주소를 저장소의 어떤 파일에도 적지 않음(README, 문서, 설정, 커밋 메시지)
+- 배포 주소를 저장소의 어떤 파일에도 적지 않음(README, 문서, 설정, 커밋 메시지). 안드로이드 앱에는 만들 때 넣음
 - `.vercel/`은 무시 목록에 넣음
 - 교차 출처 격리 헤더는 필요 없음
+
+## 안드로이드 앱
+
+배포한 주소를 크롬으로 여는 앱(TWA). 화면과 기능은 웹 그대로이고, 파일 앱에서 누르거나 공유한 파일을 받는 액티비티만 더함. 스토어에 올리지 않고 설치 파일(APK)로 설치함.
+
+- 만들기: `node scripts/buildAndroidApp.ts`. 맥에서만 됨. 결과는 `dist-android/dwg-viewer.apk`
+- 만들 때 넣는 환경 변수: `ANDROID_APP_HOST`(배포한 주소의 호스트. 아이콘을 여기서 받음), `ANDROID_KEYSTORE`(서명 키 파일), `ANDROID_KEYSTORE_PASSWORD`
+- 도구: `npx @bubblewrap/cli@1.28.1 doctor`를 한 번 실행해 JDK 17과 Android SDK를 `~/.bubblewrap`에 받음. 나머지는 만들 때 받음
+- 서명 키: `keytool`로 만든 PKCS12 파일, 별칭은 `dwg-viewer`. 저장소 밖에 두고 비밀번호와 함께 백업함. 잃으면 설치한 앱을 업데이트할 수 없음
+- 다시 만드는 때: `android/`나 만드는 스크립트를 바꿨을 때. 웹만 바뀌면 만들지 않아도 앱에 새 버전이 나옴. 새로 줄 때마다 `android/twa-manifest.json`의 `appVersionCode`를 1 올림
+- 패키지 이름: `app.drawingviewer.twa`. 바꾸면 다른 앱으로 설치됨. 웹은 `document.referrer`에 적힌 이 이름으로 안드로이드 앱이 연 화면인지 구분함
+- 주소와 앱의 연결: `public/.well-known/assetlinks.json`에 패키지 이름과 서명 키의 지문을 적어 함께 배포함. 크롬이 맞는지 확인한 뒤에야 주소창을 빼고 받은 파일을 전달함. 배포한 다음에 앱을 설치하고, 처음 한 번은 인터넷이 될 때 엶. 키가 바뀌면 지문을 함께 고침
+- 받은 파일: `android/OpenFileActivity.java`가 받아 크롬에 넘기고, 크롬은 `/?opened`를 연 뒤 `launchQueue`로 전달함. 파일은 서버로 나가지 않고 인터넷이 없어도 열림
+- Bubblewrap의 `shareTarget`, `fileHandlers`는 쓰지 않음. `shareTarget`은 서비스 워커가 아직 없을 때 도면을 배포한 주소로 올려 보냄. `fileHandlers`는 MIME 형식이 비어 있는 파일을 받지 못함
+- 바꾸면 안 되는 설정(`android/twa-manifest.json`, 만드는 스크립트)
+  - `enableSiteSettingsShortcut`: `false`면 앱이 열자마자 꺼짐
+  - `launchHandlerClientMode`: `focus-existing`이 아니면 아이콘으로 돌아올 때 보던 도면이 닫힘
+  - 여는 브라우저를 크롬으로 고정: 받은 파일이 화면까지 전달되는 것을 확인한 브라우저는 크롬뿐
 
 ## PDF 열어 보기 켜기와 끄기
 
@@ -57,4 +75,5 @@
 - 시험 도면과 사용자의 도면. 두는 자리는 무시 목록의 `samples/`
 - 엔진의 폰트 저장소에 있는 폰트 파일(romans.shx, arial.woff 등)
 - 배포 주소, 계정 이름, `.vercel/`
-- 빌드 결과(`dist/`), 테스트 결과물
+- 안드로이드 앱의 서명 키와 비밀번호
+- 빌드 결과(`dist/`, `dist-android/`), 테스트 결과물

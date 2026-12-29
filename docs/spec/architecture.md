@@ -12,7 +12,7 @@ src/
     library/       도면 목록과 폴더
       index.tsx(LibraryPage)  address.ts(주소 만들기)
       hooks/{useLibraryPage,useLibraryList(탭, 검색, 보일 행),useLibraryActions(행 메뉴의 동작),useLibraryDialog(창 열고 닫기),useFolderLocation(주소의 폴더 위치),
-             useFilePicker(파일 고르기),useFileDrop(끌어다 놓기),useSharedFiles(공유로 받은 파일 열기),useOpenFiles(파일을 읽어 넣기),useRowMenu,useRemoveDrawingAction}.ts
+             useFilePicker(파일 고르기),useFileDrop(끌어다 놓기),useSharedFiles(공유로 받은 파일 열기),useLaunchedFiles(안드로이드 앱으로 받은 파일 열기),useOpenFiles(파일을 읽어 넣기),useRowMenu,useRemoveDrawingAction}.ts
       components/{LibraryList,FileRow,FolderRow,FolderPath,FileMenu,FolderMenu,MoveList,LibraryDialogs(이름, 삭제, 실패 안내 창)}/
     viewer/        뷰어
       index.tsx(ViewerPage)  panels.ts(레이어, 정보, 검색 패널의 이름)  exportOutput.ts(만든 파일의 저장과 공유)
@@ -30,7 +30,7 @@ src/
     settings/      설정과 백업
       index.tsx(SettingsPage)
       components/{SettingsContent(저장된 자료를 읽어 구역을 놓음),StorageSection,BackupRows(백업 내보내기와 가져오기),ImportBackupDialog(가져오기 전의 미리보기),ClearLibraryDialog(전체 삭제 확인),UnitSection,ShortcutSection,
-                  AppSection,InstallRow(홈 화면에 추가, 앱 설치),LicenseRow,LinkRow(새 탭으로 여는 행),SectionTitle}/
+                  AppSection,InstallRow(홈 화면에 추가, 앱 설치),AndroidAppRow(안드로이드 앱 설치),GuideRow(순서를 알리는 행),LicenseRow,LinkRow(새 탭으로 여는 행),SectionTitle}/
     not-found/     없는 주소의 안내
   components/      여러 페이지가 쓰는 것만
     ui/            shadcn으로 추가한 겹침 부품과 버튼. 모양만 시안에 맞게 고침
@@ -53,8 +53,8 @@ src/
     storage/         db.ts(IndexedDB 연결과 구조 버전)  drawing.ts  folder.ts  annotation.ts  setting.ts  library.ts(전체 삭제)  backup.ts(모든 기록 읽기, 합쳐 넣기)
     export/          zip.ts(여러 파일을 ZIP 하나로. Blob을 돌려줌)  sheetPdf.ts(한 번에 그린 PDF를 도곽마다 한 쪽으로)
     backup/          exportBackup.ts  importBackup.ts(검사, 미리보기, 넣기)  zipEntries.ts(ZIP의 목차로 파일마다의 자리 찾기)  backupError.ts. 쓸 때만 불러옴
-    files.ts  share.ts  sharedFiles.ts(공유로 받은 파일 꺼내기)  print.ts  storageError.ts  storageSpace.ts(저장 유지 요청, 더 저장할 수 있는 크기)
-    appUpdate.ts(서비스 워커 켜기, 새 버전 알림)  appInstall.ts(홈 화면에 추가)  device.ts(아이폰, 안드로이드, PC 구분)
+    files.ts  share.ts  sharedFiles.ts(공유로 받은 파일 꺼내기)  launchedFiles.ts(안드로이드 앱으로 받은 파일 꺼내기)  print.ts  storageError.ts  storageSpace.ts(저장 유지 요청, 더 저장할 수 있는 크기)
+    appUpdate.ts(서비스 워커 켜기, 새 버전 알림)  appInstall.ts(홈 화면에 추가, 설치한 앱인지)  device.ts(아이폰, 안드로이드, PC 구분)
   queries/         저장된 자료의 읽기와 쓰기. {drawing,folder,setting,annotation}/{queries,mutations}.ts  library/mutations.ts(전체 삭제)  backup/mutations.ts  storageSpace/queries.ts  queryClient.ts
   hooks/           두 곳 이상에서 쓰는 훅: useEngineState.ts  useMediaQuery.ts  useHotkey.ts  useGoBack.ts(뒤로 버튼)
   utils/           React 없는 순수 함수. 테스트는 바로 옆에
@@ -62,7 +62,7 @@ src/
     folderTree.ts(경로, 안의 개수, 옮길 수 있는 위치, 이름 검사)  contentHash.ts(도면의 ID가 되는 내용 해시)
     drawingFile.ts(확장자와 머리글로 도면 판별)  searchName.ts(이름 검색)  format.ts(크기와 날짜 표시)  addResult.ts(여러 파일을 넣은 결과 문구)  dwgFormat.ts(형식 이름과 설명)  replacedFonts.ts(대체된 폰트 고르기)  helpItems.ts(지금 쓰는 기기에 해당하는 도움말만 고르기)  inOrder.ts(하나씩 차례로 돌리기)  runInSlices.ts(긴 계산을 나눠 하며 화면에 차례 넘기기)
     backupFormat.ts(백업 형식 검사, 가져올 때 합치는 계획 세우기)  backupText.ts(미리보기 문구)
-  constants/       routes.ts  fileFormat.ts(여는 파일의 형식. PDF 열어 보기를 켰는지)  media.ts(배치가 바뀌는 폭, 손가락으로 쓰는 화면)  shortcut.ts(Ctrl 자리에 적을 글쇠 이름)  background.ts(배경 이름)  measure.ts(측정 안내 문구)  markup.ts(마크업 이름과 안내 문구)  unit.ts  storage.ts  query.ts  limits.ts  fileOutput.ts(저장과 공유의 알림 문구)  help.ts(도움말 주제와 낱말 설명 문구)  dwgFormat.ts(형식과 AutoCAD 연도 표)  objectLabel.ts(객체 종류의 이름)  app.ts(소스 코드 주소)  licenses.ts(앱에 든 부품의 라이선스)  backup.ts(백업의 오류 문구)
+  constants/       routes.ts  fileFormat.ts(여는 파일의 형식. PDF 열어 보기를 켰는지)  media.ts(배치가 바뀌는 폭, 손가락으로 쓰는 화면)  shortcut.ts(Ctrl 자리에 적을 글쇠 이름)  background.ts(배경 이름)  measure.ts(측정 안내 문구)  markup.ts(마크업 이름과 안내 문구)  unit.ts  storage.ts  query.ts  limits.ts  fileOutput.ts(저장과 공유의 알림 문구)  help.ts(도움말 주제와 낱말 설명 문구)  dwgFormat.ts(형식과 AutoCAD 연도 표)  objectLabel.ts(객체 종류의 이름)  app.ts(소스 코드 주소, 안드로이드 앱의 패키지 이름)  licenses.ts(앱에 든 부품의 라이선스)  backup.ts(백업의 오류 문구)
   types/           drawing.ts  folder.ts  setting.ts  storage.ts  engine.ts  pdf.ts  measure.ts  markup.ts  annotation.ts  command.ts(점을 받는 동안의 안내)  export.ts(내보낼 때의 선택)  backup.ts(백업 파일의 모양과 미리보기)  help.ts  device.ts  env.d.ts(빌드할 때 넣는 값의 타입)
   providers/       queryProvider.tsx
   test/            setup.ts  screenWidth.ts(테스트에서 화면 폭 바꾸기)  storage.ts(메모리에서 도는 저장소와 시험 자료)  dwg.ts(테스트에서 2000 형식의 작은 DWG 만들기)  fixtures/(직접 만든 작은 DXF)
@@ -71,8 +71,10 @@ public/
   workers/         엔진의 워커 둘과 wasm. 스크립트로 복사
   favicon.svg  apple-touch-icon.png  icon-*.png    앱 아이콘
   shareTarget.js   공유로 받은 파일을 앱이 열릴 때까지 맡아 두는 서비스 워커 코드
+  .well-known/assetlinks.json  안드로이드 앱의 패키지 이름과 서명 키의 지문
+android/           안드로이드 앱(APK)에만 있는 것: twa-manifest.json(Bubblewrap 설정)  OpenFileActivity.java, OpenFileActivity.xml(파일을 받는 액티비티와 인텐트 필터)
 e2e/               Playwright 화면 흐름 테스트. 설정은 맨 위의 playwright.config.ts
-scripts/           한 번씩 돌리는 스크립트: 도면 폰트 만들기, 워커와 wasm 복사
+scripts/           한 번씩 돌리는 스크립트: 도면 폰트 만들기, 워커와 wasm 복사, 안드로이드 앱 만들기
 vercel.json        배포 설정: 검색 차단 헤더, 화면 주소 규칙
 components.json    shadcn 설정(프로젝트 맨 위). 기반 부품 Base UI, 아이콘 Phosphor, ui 경로
 pnpm-workspace.yaml  함께 설치되는 엔진 부품의 버전 고정
@@ -89,9 +91,10 @@ samples/           시험 도면을 두는 자리. 저장소에 올리지 않음
 | `/viewer/<도면 ID>` | 뷰어. 도면 ID는 파일 내용의 해시. 폴더 위치(`?folder=`)를 그대로 가지고 있어 돌아오면 같은 폴더가 보임 |
 | `/settings` | 설정. 폴더 위치(`?folder=`)는 뷰어와 같음 |
 | `/share` | 화면 없음. 다른 앱이 공유로 보낸 파일이 들어오는 주소이고, 서비스 워커가 받아 도면 목록(`/?shared`)을 엶. `shared`는 파일을 꺼내면서 바로 지움 |
+| `/?opened` | 도면 목록. 안드로이드 앱이 받은 파일을 열 때의 주소. 크롬은 주소가 그대로인 화면에만 파일을 전달하므로 `opened`는 받은 뒤에 지움 |
 | 그 밖 | 페이지를 찾을 수 없다는 안내와 도면 목록으로 가는 버튼 |
 
-- 주소 문자열은 `constants/routes.ts`에만 적음. 서비스 워커에 들어가는 `public/shareTarget.js`는 import를 쓸 수 없어 같은 값을 다시 적음
+- 주소 문자열은 `constants/routes.ts`에만 적음. 서비스 워커에 들어가는 `public/shareTarget.js`는 import를 쓸 수 없어 같은 값을 다시 적음. 안드로이드 앱에 넣는 주소는 `scripts/buildAndroidApp.ts`에 적음
 
 ## 규칙
 
@@ -358,5 +361,6 @@ CLAUDE.md
 | `pnpm test` | Vitest. 한 파일은 `pnpm test <경로>` |
 | `pnpm test:e2e` | Playwright 화면 흐름 테스트. 빌드한 결과를 4173 포트에 띄워 설치된 크롬으로 엶. `pnpm preview`를 종료하고 실행. 한 파일은 `pnpm test:e2e <파일 이름>` |
 | `pnpm copy:workers` | 엔진의 워커 둘과 wasm을 `public/workers/`에 복사. `dev`와 `build`가 먼저 부름 |
+| `node scripts/buildAndroidApp.ts` | 안드로이드 앱의 설치 파일(APK) 만들기. 준비할 것은 `docs/spec/deploy.md` |
 
 `dev`, `build`, `test:e2e` 앞에 `PDF_VIEW=on`을 붙이면 PDF 열어 보기를 켠 상태로 돎(`PDF_VIEW=on pnpm test:e2e`).

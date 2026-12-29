@@ -6,6 +6,7 @@ import type { Folder } from '@/types/folder'
 import { useFileDrop } from './useFileDrop'
 import { useFilePicker } from './useFilePicker'
 import { useFolderLocation } from './useFolderLocation'
+import { useLaunchedFiles } from './useLaunchedFiles'
 import { useLibraryActions } from './useLibraryActions'
 import { useLibraryDialog } from './useLibraryDialog'
 import { useLibraryList } from './useLibraryList'
@@ -29,11 +30,12 @@ export function useLibraryPage() {
   const targetFolderId = tab === 'folder' ? folderId : null
 
   const picker = useFilePicker(
-    (files, replaced) => void openFiles(files, replaced ? replaced.folderId : targetFolderId, replaced),
+    (files, replaced) => void openFiles(files, replaced ? replaced.folderId : targetFolderId, { replaced }),
   )
   const { pickFiles } = picker
   const isDragging = useFileDrop((files) => void openFiles(files, targetFolderId))
   useSharedFiles((files) => void openFiles(files, null))
+  useLaunchedFiles((files) => void openFiles(files, null, { isLaunched: true }))
 
   const handleEnterFolder = (id: string, event: MouseEvent) => {
     setQuery('')

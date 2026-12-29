@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.drawingviewer.twa",
+      "sha256_cert_fingerprints": [
+        "F1:42:CF:BF:A4:33:E6:AB:29:B6:0D:E3:F5:93:1B:23:8D:31:3B:30:80:8A:17:F7:5E:82:03:89:C6:25:76:19"
+      ]
+    }
+  }
+]

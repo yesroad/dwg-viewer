@@ -18,6 +18,7 @@
 - 테스트 한 파일: `pnpm test <경로>`
 - E2E: `pnpm test:e2e`, `PDF_VIEW=on pnpm test:e2e`(PDF 열어 보기를 켠 상태)
 - 빌드: `pnpm build`
+- 안드로이드 앱: `node scripts/buildAndroidApp.ts`(`docs/spec/deploy.md`)
 
 ## 작업 흐름
 - 순서: 해당 문서만 읽기 → 구현 → 문서 수정 → 검사 → 커밋 → 푸시 → 배포된 앱 확인
@@ -47,5 +48,5 @@
 - 단위: 작업 하나에 하나, 한 일이 많을 때만 의미 단위로 나눔
 - 제외: AI 표기(Co-Authored-By 등), 이모지, 긴 줄표, 가운뎃점, 참고한 서비스 이름
 - 스테이징: 파일 경로 지정, `git add -A` 금지
-- 푸시: 작업 끝에 한 번, `main` 푸시는 곧 배포(`docs/`, `e2e/`, 루트 `*.md`만 바뀌면 제외)
+- 푸시: 작업 끝에 한 번, `main` 푸시는 곧 배포(`docs/`, `e2e/`, `android/`, 루트 `*.md`만 바뀌면 제외)
 - 배포 확인: 주소는 GitHub 저장소의 Website 칸
