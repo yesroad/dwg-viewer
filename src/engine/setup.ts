@@ -11,6 +11,7 @@ import { AcTrMTextRenderer } from '@mlightcad/three-renderer'
 import { MEDIA } from '@/constants/media'
 import { canFetch } from './canFetch'
 import { setupClippedBlocks } from './clippedBlocks'
+import { setupCurvedLeaders } from './curvedLeaders'
 import { setupDimensionSnap } from './dimensionSnap'
 import { setupRedraw } from './drawLayouts'
 import { DwgConverter } from './dwgConverter'
@@ -84,6 +85,7 @@ function createEngine(): AcApDocManager {
   // 엔진이 만들어지면서 생기는 배치에도 적용되게 먼저 부름
   setupMemory()
   setupLazyEntities()
+  setupCurvedLeaders()
   setupTextLayers()
   setupClippedBlocks()
   setupRedraw()

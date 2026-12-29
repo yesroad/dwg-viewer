@@ -35,6 +35,13 @@ test('블록의 투명도를 따르는 화살촉도 화면에 칠한다', async 
   expect((await readScreen(page)).line).toBeGreaterThan(5000)
 })
 
+// arrows.dxf에서 문자 레이어에 있는 것은 점이 셋인 곡선 지시선 하나
+test('점이 셋인 곡선 지시선도 화면에 그린다', async ({ page }) => {
+  await openFixture(page, 'arrows.dxf')
+
+  expect((await readScreen(page)).text).toBeGreaterThan(100)
+})
+
 test('브라우저가 그래픽 연결을 잃었다가 되찾으면 도면이 그대로 다시 나온다', async ({ page }) => {
   await openFixture(page, 'paper.dxf')
   const before = await readScreen(page)
