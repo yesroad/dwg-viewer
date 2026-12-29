@@ -1411,10 +1411,11 @@
             {
               "id": "android-app-deployed",
               "title": "배포한 주소로 여는 APK 확인",
-              "status": "todo",
+              "status": "done",
               "checks": [
                 "배포한 주소의 `/.well-known/assetlinks.json`이 JSON으로 답함",
-                "배포한 주소로 만든 APK를 에뮬레이터에 설치해 열면 주소창이 없음"
+                "배포한 주소로 만든 APK를 에뮬레이터에 설치해 열면 주소창이 없고, 크롬에 저장한 도면이 그대로 보임",
+                "파일 앱에서 99MB 도면을 눌러 열 수 있고, 비행기 모드에서도 도면이 열림"
               ]
             },
             {
