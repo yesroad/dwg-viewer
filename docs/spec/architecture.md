@@ -53,7 +53,7 @@ src/
     storage/         db.ts(IndexedDB 연결과 구조 버전)  drawing.ts  folder.ts  annotation.ts  setting.ts  library.ts(전체 삭제)  backup.ts(모든 기록 읽기, 합쳐 넣기)
     export/          zip.ts(여러 파일을 ZIP 하나로. Blob을 돌려줌)  sheetPdf.ts(한 번에 그린 PDF를 도곽마다 한 쪽으로)
     backup/          exportBackup.ts  importBackup.ts(검사, 미리보기, 넣기)  zipEntries.ts(ZIP의 목차로 파일마다의 자리 찾기)  backupError.ts. 쓸 때만 불러옴
-    files.ts  share.ts  sharedFiles.ts(공유로 받은 파일 꺼내기)  launchedFiles.ts(안드로이드 앱으로 받은 파일 꺼내기)  print.ts  storageError.ts  storageSpace.ts(저장 유지 요청, 더 저장할 수 있는 크기)
+    files.ts  share.ts  sharedFiles.ts(공유로 받은 파일 꺼내기)  launchedFiles.ts(안드로이드 앱으로 받은 파일 꺼내기, 이름 찾기)  print.ts  storageError.ts  storageSpace.ts(저장 유지 요청, 더 저장할 수 있는 크기)
     appUpdate.ts(서비스 워커 켜기, 새 버전 알림)  appInstall.ts(홈 화면에 추가, 설치한 앱인지)  device.ts(아이폰, 안드로이드, PC 구분)
   queries/         저장된 자료의 읽기와 쓰기. {drawing,folder,setting,annotation}/{queries,mutations}.ts  library/mutations.ts(전체 삭제)  backup/mutations.ts  storageSpace/queries.ts  queryClient.ts
   hooks/           두 곳 이상에서 쓰는 훅: useEngineState.ts  useMediaQuery.ts  useHotkey.ts  useGoBack.ts(뒤로 버튼)

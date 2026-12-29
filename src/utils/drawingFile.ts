@@ -4,7 +4,7 @@ import type { DrawingFormat } from '@/types/drawing'
 export type DrawingHeader = { format: DrawingFormat; version: string | null }
 
 // DXF의 버전은 앞쪽 HEADER 구역에 있음. 긴 주석이 앞에 붙은 파일까지 넉넉히 잡은 길이
-const HEADER_BYTES = 65_536
+export const HEADER_BYTES = 65_536
 
 const DWG_MARK = /^AC\d{4}/
 const BINARY_DXF_MARK = 'AutoCAD Binary DXF\r\n\x1a\0'
