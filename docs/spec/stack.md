@@ -67,6 +67,7 @@
 - 새 버전의 캐드로 저장한 DWG의 치수 화살촉과 반투명한 해치
 - 지나는 점으로 그린 스플라인이 있는 DWG에서 곡선이 빠지거나 끝과 처음이 이어지지 않는지. 파서가 적는 값을 `src/engine/correctEntity.ts`가 바꿔 넘기므로, 파서나 변환기가 고쳐지면 두 번 바꾸게 됨(반투명한 해치도 같음)
 - 저장한 이미지에 든 뷰포트 속 내용
+- 잘라 보기를 한 블록과, 치수의 레이어를 껐을 때의 치수 문자. `src/engine/clippedBlocks.ts`가 `AcDbBlockReference`의 `attachSpatialClip`, `AcTrBatchedGroup`의 `cloneEntityAsPlainShell`, `AcTrGlyphEntity`의 `attachRendered`에, `src/engine/textLayers.ts`가 `AcTrGlyphEntity`의 `asyncDraw`, `_entityTraits`, `_colorSettings`와 `AcTrMTextColorUtil`에 기댐
 - 8MB 도면에서 배치를 여러 번 오가거나 이어서 다른 도면을 열 때 시간이 늘지 않는지
 - 도곽별 PDF의 쪽마다 그 장이 꼭 맞게 들어가는지. 엔진이 PDF 둘레에 두는 2% 여백에 기댐
 - 문자가 수십만 자인 큰 도면(99MB)이 1분 안에 열리고 화면을 끌 때 한 장에 그리는 묶음이 수천 개 안쪽인지, 저장한 이미지와 화면에서 문자가 빠지지 않는지

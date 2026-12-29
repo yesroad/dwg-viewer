@@ -39,6 +39,18 @@ test('꺼진 채 열린 레이어와 동결된 레이어도 켜면 보인다', a
   await expect.poll(() => readYellow(page)).toBeGreaterThan(frozenOnly + 100)
 })
 
+// 문자 레이어에 치수와 파일이 없는 그림이 있는 도면. 치수의 문자는 0 레이어에 있음
+test('치수 문자와 빠진 그림의 이름은 치수와 그림의 레이어 색으로 보이고, 그 레이어를 끄면 함께 사라진다', async ({
+  page,
+}) => {
+  await openFixture(page, 'dimension.dxf')
+  expect(await readYellow(page)).toBeGreaterThan(100)
+  expect((await readScreen(page)).white).toBe(0)
+
+  await getCheckbox(page, '문자').uncheck()
+  await expect.poll(() => readYellow(page)).toBe(0)
+})
+
 test('검색하는 중에는 찾은 레이어만 한꺼번에 켜고 끈다', async ({ page }) => {
   await openFixture(page, 'layers.dxf')
   const searchField = page.getByRole('searchbox', { name: '레이어 이름 검색' })

@@ -1,6 +1,7 @@
 import { AcTrMeshGlyphWorldBatch, AcTrMTextRenderer, AcTrRenderer } from '@mlightcad/three-renderer'
 import { MIN_TEXT_PIXELS } from '@/constants/limits'
 import type { Box as FlatBox } from '@/types/engine'
+import { dropClipped } from './clippedBlocks'
 import { addGlyphs, type GlyphGroup, type Material, MATRIX_SIZE } from './glyphGroups'
 
 // 엔진에 딸려 온 three의 타입은 가져올 수 없어, 쓰는 값만 적은 모양
@@ -79,9 +80,10 @@ function gatherGlyphs() {
     if (!geometry.boundingBox) geometry.computeBoundingBox()
     // 상자가 빈 글자는 공백
     if (visible === false || geometry.boundingBox.isEmpty()) return
-    addGlyphs(getState(this).waiting, matrices, { geometry, material, layerName, ownerId }, objectId)
+    const shown = dropClipped(matrices, geometry.boundingBox)
+    addGlyphs(getState(this).waiting, shown, { geometry, material, layerName, ownerId }, objectId)
     // 이 수가 0이면 엔진이 글자를 올린 뒤에 화면을 다시 그리지 않음
-    this['_placementCount'] += matrices.length
+    this['_placementCount'] += shown.length
   }
 }
 
