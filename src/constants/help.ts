@@ -90,7 +90,7 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
       {
         Icon: FileIcon,
         name: '내 파일에서 열기',
-        text: '안드로이드 앱을 쓰면 내 파일에서 도면을 눌러 바로 열 수 있어요.',
+        text: '안드로이드 앱을 쓰면 내 파일에서 도면을 눌러 바로 열 수 있어요. 설치 파일은 설정에서 받아요.',
         devices: ['android'],
       },
       {

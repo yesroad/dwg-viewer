@@ -104,11 +104,13 @@ test.describe('안드로이드', () => {
     userAgent: devices['Pixel 7'].userAgent,
   })
 
-  test('내 파일에서 도면을 눌러 여는 앱의 설치 순서를 알리고, 그 앱으로 열면 알리지 않는다', async ({ page }) => {
+  test('내 파일에서 도면을 눌러 여는 앱의 설치 파일과 순서를 주고, 그 앱으로 열면 보이지 않는다', async ({ page }) => {
     const appRow = getSettings(page).getByRole('button', { name: /^안드로이드 앱 설치/ })
     await page.goto('/settings')
     await appRow.tap()
-    await expect(page.getByRole('dialog', { name: '안드로이드 앱 설치' }).getByRole('listitem')).toHaveCount(4)
+    const guide = page.getByRole('dialog', { name: '안드로이드 앱 설치' })
+    await expect(guide.getByRole('listitem')).toHaveCount(4)
+    await expect(guide.getByRole('link', { name: '설치 파일 받기' })).toHaveAttribute('href', /\.apk$/)
 
     // 안드로이드 앱이 연 화면에서 크롬이 알려 주는 값. 새로 고치면 지워짐
     await page.addInitScript(

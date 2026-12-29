@@ -35,13 +35,14 @@
 
 ## 안드로이드 앱
 
-배포한 주소를 크롬으로 여는 앱(TWA). 화면과 기능은 웹 그대로이고, 파일 앱에서 누르거나 공유한 파일을 받는 액티비티만 더함. 스토어에 올리지 않고 설치 파일(APK)로 설치함.
+배포한 주소를 크롬으로 여는 앱(TWA). 화면과 기능은 웹 그대로이고, 파일 앱에서 누르거나 공유한 파일을 받는 액티비티만 더함. 스토어에 올리지 않고 GitHub 릴리스에 올린 설치 파일(APK)로 설치함.
 
 - 만들기: `node scripts/buildAndroidApp.ts`. 맥에서만 됨. 결과는 `dist-android/dwg-viewer.apk`
 - 만들 때 넣는 환경 변수: `ANDROID_APP_HOST`(배포한 주소의 호스트. 아이콘을 여기서 받음), `ANDROID_KEYSTORE`(서명 키 파일), `ANDROID_KEYSTORE_PASSWORD`
 - 도구: `npx @bubblewrap/cli@1.28.1 doctor`를 한 번 실행해 JDK 17과 Android SDK를 `~/.bubblewrap`에 받음. 나머지는 만들 때 받음
 - 서명 키: `keytool`로 만든 PKCS12 파일, 별칭은 `dwg-viewer`. 저장소 밖에 두고 비밀번호와 함께 백업함. 잃으면 설치한 앱을 업데이트할 수 없음
 - 다시 만드는 때: `android/`나 만드는 스크립트를 바꿨을 때. 웹만 바뀌면 만들지 않아도 앱에 새 버전이 나옴. 새로 줄 때마다 `android/twa-manifest.json`의 `appVersionCode`를 1 올림
+- 올리기: `gh release create android-v<appVersionCode> dist-android/dwg-viewer.apk`. 설정의 "설치 파일 받기"가 마지막 릴리스에서 이 이름의 파일을 받으므로, 파일 이름을 바꾸거나 APK가 없는 릴리스를 나중에 만들면 받지 못함. 릴리스의 글에도 배포 주소를 적지 않음
 - 패키지 이름: `app.drawingviewer.twa`. 바꾸면 다른 앱으로 설치됨. 웹은 `document.referrer`에 적힌 이 이름으로 안드로이드 앱이 연 화면인지 구분함
 - 주소와 앱의 연결: `public/.well-known/assetlinks.json`에 패키지 이름과 서명 키의 지문을 적어 함께 배포함. 크롬이 맞는지 확인한 뒤에야 주소창을 빼고 받은 파일을 전달함. 배포한 다음에 앱을 설치하고, 처음 한 번은 인터넷이 될 때 엶. 키가 바뀌면 지문을 함께 고침
 - 받은 파일: `android/OpenFileActivity.java`가 받아 크롬에 넘기고, 크롬은 `/?opened`를 연 뒤 `launchQueue`로 전달함. 파일은 서버로 나가지 않고 인터넷이 없어도 열림
