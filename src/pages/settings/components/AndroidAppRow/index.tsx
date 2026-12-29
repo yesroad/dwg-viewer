@@ -14,7 +14,8 @@ const STEPS = [
 export function AndroidAppRow() {
   return (
     <GuideRow title="안드로이드 앱 설치" description="내 파일에서 도면을 누르면 바로 열려요" steps={STEPS}>
-      <a href={ANDROID_APP_URL} target="_blank" rel="noreferrer" className={cn(buttonVariants(), 'mx-gutter my-2')}>
+      {/* 새 탭으로 열면 안드로이드 크롬에 빈 탭이 남음 */}
+      <a href={ANDROID_APP_URL} rel="noreferrer" className={cn(buttonVariants(), 'mx-gutter my-2')}>
         <DownloadSimpleIcon />
         설치 파일 받기
       </a>
