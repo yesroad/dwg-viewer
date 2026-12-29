@@ -21,10 +21,13 @@ import { useWork } from '@/pages/viewer/hooks/useWork'
 export function useDrawingViewer(drawing: DrawingDetail) {
   const { data: settings } = useGetSettings()
   const { mutate: updateSetting } = useUpdateSetting()
-  const { containerRef, state } = useOpenDrawing(drawing, settings.backgrounds)
+  const { progressText, runWork } = useWork()
+  const { containerRef, state } = useOpenDrawing(drawing, {
+    backgrounds: settings.backgrounds,
+    isWorking: progressText !== null,
+  })
   const measure = useMeasure(settings.lengthUnit)
   const markup = useMarkup()
-  const { progressText, runWork } = useWork()
   const exportActions = useExport(drawing, runWork, {
     hasMarks: markup.count > 0 || measure.shown !== null,
     unit: measure.unit,

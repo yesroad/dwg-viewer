@@ -74,6 +74,7 @@
 - 문자가 수십만 자인 큰 도면(99MB)이 1분 안에 열리고 화면을 끌 때 한 장에 그리는 묶음이 수천 개 안쪽인지, 저장한 이미지와 화면에서 문자가 빠지지 않는지
 - 글자 묶음: `src/engine/textBatch.ts`가 `AcTrMeshGlyphWorldBatch`의 `enqueue`가 받는 값, `flush`가 묶음(`_buckets`)마다 차례로 하나씩 만드는 것(`_liveMeshes`), `_placementCount`, `_originalMaterials`, `syncCompareMaterials`와 `AcTrRenderer`의 `render`에 기댐. 글자마다의 자리(`_slotsByObjectId`, `_worldPickBoxByObjectId`)를 비우므로, 이 값을 읽는 곳(`removeBySourceId`, `removeByObjectId`, `setVisibleByObjectId`, `queryObjectIdsIntersectingBox`)이 이 앱에서 불리지 않는지
 - 여는 동안 그리지 않아도 `initialSceneReady`가 오는지. `src/engine/view.ts`가 `AcTrRenderer`의 `render`를 건너뛰고, 엔진은 그린 횟수(`sceneRenderCount`)가 느는지를 보고 알림
+- 큰 도면을 보다가 목록에 다녀왔을 때 빈 화면 없이 바로 보이는지, 이어서 다른 큰 도면을 열 때 앞 도면의 메모리가 비워지는지. `src/engine/view.ts`가 `AcTrRenderer`의 `clear`, `clearDepth`와 `AcTrView2d`의 `onWindowResize`에, `src/engine/drawing.ts`가 three의 `renderLists`와 `AcDbDatabase`의 `clear`에 기댐
 - 큰 도면을 연 뒤의 JS 힙이 늘지 않았는지(99MB에서 0.17GB). `src/engine/memory.ts`가 `AcTrScene`의 `addEmptyLayout`, `AcTrLayout`의 `rememberEntityBox3d`와 `_spatialIndex`, `AcTrView2d`의 `hasEntity`와 `_claimedConvertObjectIds`에 기댐
 - 엔진이 xdata를 읽는 앱 이름, 3D 상자를 읽는 곳(`forEachVisibleEntityBox3d`, `getEntityBox3d`), 배치의 색인에서 부르는 함수(`_spatialIndex`)가 늘지 않았는지. 앱이 빼거나 바꾼 값
 - 끝점, 중간점, 교차점 스냅이 엔진을 올리기 전과 같은 자리에 붙는지. 색인이 누른 자리에서 가까운 것만 돌려주므로(`src/engine/pickBox.ts`), 엔진이 가장 가까운 점 말고 다른 것까지 쓰게 되면 어긋남

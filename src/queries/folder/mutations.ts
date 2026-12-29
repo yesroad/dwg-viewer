@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ANNOTATION_QUERY_KEY, forgetAnnotations } from '@/queries/annotation/queries'
-import { DRAWING_QUERY_KEY } from '@/queries/drawing/queries'
+import { DRAWING_QUERY_KEY, forgetDrawing } from '@/queries/drawing/queries'
 import { folderService } from '@/services/storage/folder'
 import { FOLDER_QUERY_KEY } from './queries'
 
@@ -31,6 +31,7 @@ export function useRemoveFolder() {
 
   return useMutation({
     mutationFn: folderService.remove,
+    onSuccess: (hashes) => hashes.forEach((hash) => forgetDrawing(queryClient, hash)),
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: [FOLDER_QUERY_KEY.LIST] })
       void queryClient.invalidateQueries({ queryKey: [DRAWING_QUERY_KEY.LIST] })

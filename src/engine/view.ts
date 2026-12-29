@@ -66,22 +66,48 @@ export async function waitUntilDrawn(): Promise<void> {
 }
 
 let isPaintingPaused = false
+let paintingFrame = 0
 
 // 엔진은 도면을 읽는 동안에도 4초마다, 다 읽은 뒤에도 몇 번 더 전체를 그림. 진행 화면에 가려 보이지 않는데도, 큰 도면을 GPU가 느린 휴대폰에서 열면 이 일에 시간의 절반을 쓰는 문제
 export function skipPausedPaints(): void {
-  const { render } = AcTrRenderer.prototype
+  const { render, clear, clearDepth } = AcTrRenderer.prototype
   AcTrRenderer.prototype.render = function (scene, camera) {
     return !isPaintingPaused && render.call(this, scene, camera)
+  }
+  // 엔진은 그리기 전에 화면부터 지움. 남겨 둔 도면의 그림까지 지워지는 것 방지
+  AcTrRenderer.prototype.clear = function () {
+    if (!isPaintingPaused) clear.call(this)
+  }
+  AcTrRenderer.prototype.clearDepth = function () {
+    if (!isPaintingPaused) clearDepth.call(this)
   }
 }
 
 export function pausePainting(): void {
+  cancelAnimationFrame(paintingFrame)
   isPaintingPaused = true
 }
 
 export function resumePainting(): void {
   isPaintingPaused = false
   AcApDocManager.instance.curView.isDirty = true
+}
+
+// 남아 있던 그림이 먼저 보이도록 한 프레임 뒤에 다시 그림. 바로 그리면 큰 도면은 다 그릴 때까지 화면이 비어 있음
+export function resumePaintingAfterFrame(): void {
+  paintingFrame = requestAnimationFrame(resumePainting)
+}
+
+// 엔진은 도면 영역이 화면에 다시 붙기만 해도 크기가 바뀐 것으로 보고 전체를 한 번 더 그리고, 화면에서 떼어 두면 크기가 없다고 보고 그림을 지우기 때문
+export function skipNeedlessResize(): void {
+  const { curView } = AcApDocManager.instance
+  const resize = curView['onWindowResize'].bind(curView)
+  curView['onWindowResize'] = () => {
+    const { clientWidth, clientHeight } = curView.container
+    const isDetached = clientWidth === 0
+    const isSame = clientWidth === curView.width && clientHeight === curView.height
+    if (!isDetached && !isSame) resize()
+  }
 }
 
 // 다른 앱에 다녀오거나 메모리가 모자랄 때 휴대폰의 브라우저가 그래픽 연결을 끊었다가 다시 잇기 때문. 엔진에 알리지 않으면 도면이 사라진 채로 남고, 움직여도 바탕색이 풀려 있는 문제

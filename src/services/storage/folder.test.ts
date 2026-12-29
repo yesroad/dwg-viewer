@@ -32,7 +32,7 @@ test('폴더를 지우면 안의 폴더와 도면, 그 도면의 기록이 한 �
   await Promise.all(['in-plan', 'in-cafe'].map((hash) => addAnnotation(hash)))
 
   const startTransaction = vi.spyOn(IDBDatabase.prototype, 'transaction')
-  await folderService.remove(office.id)
+  expect(await folderService.remove(office.id)).toEqual(['in-office', 'in-plan'])
   expect(startTransaction).toHaveBeenCalledTimes(1)
 
   expect((await folderService.getList()).map((folder) => folder.name)).toEqual(['카페'])

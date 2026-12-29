@@ -6,18 +6,21 @@ import {
   type AcDbParsingTaskStats,
   type AcDbProgressdEventArgs,
 } from '@mlightcad/data-model'
-import { DRAW_TIMEOUT_MS, OPEN_CHUNK_SIZE } from '@/constants/limits'
+import { DRAW_TIMEOUT_MS, LARGE_DRAWING_BYTES, OPEN_CHUNK_SIZE } from '@/constants/limits'
+import { getDevice } from '@/services/device'
 import type { Annotation } from '@/types/annotation'
 import type { DrawingFormat } from '@/types/drawing'
 import type { SpaceBackgrounds } from '@/types/engine'
 import { restoreAnnotation } from './annotation'
 import { applyBackgrounds } from './background'
+import { collectGarbage } from './collectGarbage'
 import { startLayers } from './layer'
 import { startLayouts } from './layout'
+import { dropLazyEntities } from './lazyEntities'
 import { cancelMarkup } from './markup'
 import { cancelMeasuring, clearMeasurement } from './measure'
 import { OpenError } from './openError'
-import { canLoadParser, startEngine } from './setup'
+import { canLoadParser, moveEngine, startEngine } from './setup'
 import { openProgress, resetStatus, trackAnnotation, unknownObjectCount } from './status'
 import {
   fitDrawing,
@@ -26,6 +29,7 @@ import {
   redrawDrawing,
   releaseGeometries,
   resumePainting,
+  resumePaintingAfterFrame,
   waitUntilDrawn,
 } from './view'
 
@@ -43,6 +47,9 @@ type OpenOptions = {
 // 앞 도면을 닫는 일. 끝나기 전에 다음 도면을 열면 엔진이 새 도면까지 함께 지우는 문제
 let closing: Promise<unknown> = Promise.resolve()
 
+// 다 연 도면을 남겨 두고 화면을 떠났는지
+let isPaused = false
+
 // 앞 도면을 읽는 일. 여는 중에 떠나도 엔진은 끝까지 읽고, 그사이에 넘긴 열기는 중단해도 대기 줄에서 빼지 않음. 앞 도면을 다 읽은 뒤에 넘기지 않으면, 떠난 도면이 뒤늦게 열려 그다음 도면부터 로딩에서 멈추는 문제
 let reading: Promise<unknown> = Promise.resolve()
 
@@ -52,16 +59,33 @@ function hasObject(database: AcDbDatabase): boolean {
   )
 }
 
-function closeDrawing() {
+function stopWorking() {
   // 아래에서 명령을 끝내고 측정을 지우는 것이 저장된 기록을 덮지 않게 먼저 끔
   trackAnnotation(false)
   cancelMeasuring()
   cancelMarkup()
   clearMeasurement()
+}
+
+function closeDrawing() {
+  const { curView, curDocument } = AcApDocManager.instance
+  stopWorking()
   resetStatus()
   releaseGeometries()
-  AcApDocManager.instance.curView.setReadingMode(false)
+  curView.setReadingMode(false)
   closing = AcApDocManager.instance.closeDocument()
+  // 떠나지 않고 닫은 도면은 PDF로 저장하는 일 등이 아직 쓰고 있을 수 있음
+  if (isPaused) closing = closing.then(() => dropReferences(curDocument.database))
+  isPaused = false
+}
+
+// 닫은 뒤에도 다음 도면을 다 열 때까지 남는 참조를 끊음. 끊지 않으면 큰 도면 두 개가 함께 메모리에 있어 휴대폰에서 탭이 꺼짐
+function dropReferences(database: AcDbDatabase) {
+  // three는 마지막에 그린 도형을 다음에 그릴 때까지 들고 있는데, 여는 동안에는 그리지 않음
+  AcApDocManager.instance.curView.renderer.internalRenderer.renderLists.dispose()
+  // 엔진의 변환기와 진행 표시는 도면 자료를 다음 도면을 읽을 때까지 들고 있음
+  dropLazyEntities(database)
+  database['clear']()
 }
 
 function hasParsingStats(data: unknown): data is AcDbParsingTaskStats {
@@ -112,6 +136,8 @@ export async function openDrawing({
   const engine = await startEngine(container)
   await reading
   await closing
+  // 사파리는 앞 도면을 닫아도 바로 치우지 않음
+  if (getDevice() === 'ios' && content.byteLength >= LARGE_DRAWING_BYTES) await collectGarbage()
   signal.throwIfAborted()
   signal.addEventListener('abort', closeDrawing, { once: true })
 
@@ -158,4 +184,22 @@ export async function openDrawing({
   restoreAnnotation(annotation)
   trackAnnotation(true)
   resumePainting()
+}
+
+// 화면을 떠나도 닫지 않고 남겨 둠. 배치, 배율, 레이어, 배경이 그대로 남고, 보이지 않는 동안에는 그리지 않음
+export function pauseDrawing(): void {
+  stopWorking()
+  // 다음에 다른 도면을 열 때 이 도면의 진행률이 잠깐 보이는 것 방지
+  openProgress.set(0)
+  pausePainting()
+  isPaused = true
+}
+
+// 남겨 둔 도면을 새 화면에서 이어서 보여 줌
+export function resumeDrawing(container: HTMLElement, annotation: Annotation): void {
+  isPaused = false
+  moveEngine(container)
+  restoreAnnotation(annotation)
+  trackAnnotation(true)
+  resumePaintingAfterFrame()
 }

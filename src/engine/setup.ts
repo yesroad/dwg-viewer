@@ -30,6 +30,7 @@ import {
   redrawOnContextRestored,
   refitOnResize,
   releaseControlsOnReset,
+  skipNeedlessResize,
   skipPausedPaints,
 } from './view'
 import './engine.css'
@@ -106,6 +107,7 @@ function createEngine(): AcApDocManager {
   setupTransparency()
   setupTextBatch()
   skipPausedPaints()
+  skipNeedlessResize()
   setupMeasure()
   setupDimensionSnap()
   setupMarkup()
@@ -137,6 +139,12 @@ export async function startEngine(container: HTMLElement): Promise<AcApDocManage
   })
   await loadingFont
   return engine
+}
+
+// 도면을 연 채로 자리만 새 화면으로 옮김. 엔진은 크기가 바뀐 것을 다음 프레임에야 알아, 마크업과 측정을 놓기 전에 먼저 알림
+export function moveEngine(container: HTMLElement): void {
+  container.append(host)
+  AcApDocManager.instance.curView['onWindowResize']()
 }
 
 // 엔진은 DWG 읽기 워커를 못 받은 것과 읽다가 멈춘 것을 같은 오류로 알리기 때문에, 실패한 뒤에 직접 받아 보고 구분

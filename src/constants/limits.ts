@@ -5,6 +5,9 @@ export const TOAST_TIMEOUT_MS = 1000
 // 넘으면 열기 전에 알림. 휴대폰에서 메모리가 모자라 화면이 꺼질 수 있는 크기
 export const LARGE_DRAWING_BYTES = 8 * 1024 * 1024
 
+// 뷰어를 떠나도 닫지 않고 남겨 두는 도면의 크기. 남겨 둔 동안 탭이 파일 크기의 8배쯤 되는 메모리를 계속 쓰기 때문에 두는 한도
+export const KEPT_DRAWING_MAX_BYTES = 150 * 1024 * 1024
+
 // 엔진이 한 번에 처리하는 객체 수. 기본값(10)이면 작은 도면도 100번에 나눠 처리하면서 매번 화면을 기다려 몇 배 느려짐
 export const OPEN_CHUNK_SIZE = 1000
 

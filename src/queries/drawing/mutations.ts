@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { annotationQueries, forgetAnnotations } from '@/queries/annotation/queries'
 import { drawingService } from '@/services/storage/drawing'
 import { requestPersistentStorage } from '@/services/storageSpace'
-import { DRAWING_QUERY_KEY, drawingQueries } from './queries'
+import { DRAWING_QUERY_KEY, drawingQueries, forgetDrawing } from './queries'
 
 export function useCreateDrawing() {
   const queryClient = useQueryClient()
@@ -42,7 +42,7 @@ export function useRemoveDrawing() {
   return useMutation({
     mutationFn: drawingService.remove,
     onSuccess: (_, hash) => {
-      queryClient.setQueryData(drawingQueries.getDetail(hash).queryKey, null)
+      forgetDrawing(queryClient, hash)
       forgetAnnotations(queryClient, annotationQueries.getDetail(hash).queryKey)
     },
     onSettled: () => {

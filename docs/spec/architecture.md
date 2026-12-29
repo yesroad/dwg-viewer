@@ -16,7 +16,7 @@ src/
       components/{LibraryList,FileRow,FolderRow,FolderPath,FileMenu,FolderMenu,MoveList,LibraryDialogs(이름, 삭제, 실패 안내 창)}/
     viewer/        뷰어
       index.tsx(ViewerPage)  panels.ts(레이어, 정보, 검색 패널의 이름)  exportOutput.ts(만든 파일의 저장과 공유)
-      hooks/{useOpenDrawing(열기, 썸네일과 요약 저장),useWork(도면을 다시 그리는 일을 하나씩),useMeasure,useMarkup,useExport(이미지, PDF, 원본 파일의 저장과 공유, 인쇄),
+      hooks/{useOpenDrawing(열기, 떠날 때 남겨 두기, 썸네일과 요약 저장),useWork(도면을 다시 그리는 일을 하나씩),useMeasure,useMarkup,useExport(이미지, PDF, 원본 파일의 저장과 공유, 인쇄),
              useTextSearch(검색어와 지금 결과),usePanels(폭에 따라 패널, 서랍, 시트로 열기),useFullView(도면만 보기)}.ts
       components/{SavedDrawing(열기 전의 안내),DrawingViewer(엔진이 든 묶음. 도면을 열 때 받음),ViewerShell(막대의 자리),
                   DrawingStage(도면과 그 위의 버튼. 돌려 보기),FullViewButton(도면만 보기),FullViewTools(도면만 볼 때의 버튼),FitButton(전체 보기),
@@ -41,7 +41,7 @@ src/
                    StateMessage/(빈 화면과 오류 문구) StorageBoundary/(저장된 자료를 읽는 동안과 읽지 못했을 때)
                    Help/(도움말 창) HelpButton/(위 막대의 ?) TermTip/(낱말 설명 ⓘ)
   engine/          엔진 초기화, 조작 함수, 상태 구독, 도면 자료 읽기(레이어, 문자, 블록, 선). React를 import하지 않음
-    setup.ts(초기화)  drawing.ts(열기와 닫기)  transparency.ts(투명도를 바로 읽기)  clippedBlocks.ts(잘라 보기를 한 블록)  curvedLeaders.ts(점이 적은 곡선 지시선)  textLayers.ts(블록 안 문자의 레이어)  textBatch.ts(글자 묶음 올리기와 거르기)  glyphGroups.ts(같은 글자끼리 묶기)  memory.ts(쓰이지 않는 값을 만들지 않기)  pickIndex.ts(누른 자리로 객체 찾기)  pickBox.ts(그때 쓰는 상자 계산)  rowIndex.ts(이름으로 줄 찾기)  numberRows.ts(숫자를 한 줄씩 적는 표)  openError.ts(열기 실패의 이유)  summary.ts(목록에 남길 요약)  info.ts(도면 정보)  engine.css(엔진 화면 숨기기)
+    setup.ts(초기화)  drawing.ts(열기, 남겨 두기, 닫기)  transparency.ts(투명도를 바로 읽기)  clippedBlocks.ts(잘라 보기를 한 블록)  curvedLeaders.ts(점이 적은 곡선 지시선)  textLayers.ts(블록 안 문자의 레이어)  textBatch.ts(글자 묶음 올리기와 거르기)  glyphGroups.ts(같은 글자끼리 묶기)  memory.ts(쓰이지 않는 값을 만들지 않기)  collectGarbage.ts(사파리가 버린 메모리를 먼저 치우게 하기)  pickIndex.ts(누른 자리로 객체 찾기)  pickBox.ts(그때 쓰는 상자 계산)  rowIndex.ts(이름으로 줄 찾기)  numberRows.ts(숫자를 한 줄씩 적는 표)  openError.ts(열기 실패의 이유)  summary.ts(목록에 남길 요약)  info.ts(도면 정보)  engine.css(엔진 화면 숨기기)
     dwgConverter.ts(DWG를 도면 자료로 바꾸기)  correctEntity.ts(파서가 적은 값 고치기)  lazyEntities.ts(원본에서 객체를 그때그때 만들기)  drawLayouts.ts(배치의 객체를 조금씩 그리기)
     dwg/(2000 형식의 DWG를 직접 읽기. 뷰어에 기대지 않음): splitDrawing.ts(파일을 둘로 나누기)  fileLayout.ts(파일의 구역 읽기와 쓰기)  objectMap.ts(객체의 위치표)  objectHeader.ts(객체마다 앞에 붙는 값)  blockChain.ts(블록 안의 순서)  entityDecoder.ts(객체 하나 읽기)  entityFields.ts  curveFields.ts  annotationFields.ts  oleFields.ts(종류마다 다른 값)  packEntities.ts(직접 읽을 객체 모으기)  packedEntities.ts(모은 객체 꺼내기, 문자 찾기)  bitReader.ts(비트 단위로 읽기)  lowerBound.ts(차례로 놓인 값에서 찾기)  model.ts(파서가 읽은 자료의 타입)
     view.ts(다시 그리기, 전체 보기)  layout.ts(배치)  layer.ts(레이어 목록, 켜기와 끄기)  textSearch.ts(문자 찾기와 이동)  searchedDatabase.ts(찾는 문자가 든 객체만 고르기)  background.ts(배경)  input.ts(끌기, 확대, 글쇠)  measure.ts(측정 명령과 잰 값)  measureRecord.ts(측정 기록 읽기, 연속 거리 그리기)  dimensionSnap.ts(치수선 끝에 붙기)  capture.ts(이미지)  canvas.ts(캔버스 만들기, 비우기, PNG로 바꾸기)  pdfExport.ts(PDF)  pdfRenderer.ts(저장할 때 불러오는 PDF 부품)  sheets.ts(도곽 찾기, 장별 이미지와 PDF)  marks.ts(내보내는 그림에 마크업과 측정 덧그리기)  measureMarks.ts(그 그림의 측정선과 잰 값)  painter.ts(선과 화살촉)  badge.ts(글 상자)  markBounds.ts(마크업과 측정의 범위)
@@ -53,7 +53,7 @@ src/
     storage/         db.ts(IndexedDB 연결과 구조 버전)  drawing.ts  folder.ts  annotation.ts  setting.ts  library.ts(전체 삭제)  backup.ts(모든 기록 읽기, 합쳐 넣기)
     export/          zip.ts(여러 파일을 ZIP 하나로. Blob을 돌려줌)  sheetPdf.ts(한 번에 그린 PDF를 도곽마다 한 쪽으로)
     backup/          exportBackup.ts  importBackup.ts(검사, 미리보기, 넣기)  zipEntries.ts(ZIP의 목차로 파일마다의 자리 찾기)  backupError.ts. 쓸 때만 불러옴
-    files.ts  share.ts  sharedFiles.ts(공유로 받은 파일 꺼내기)  launchedFiles.ts(안드로이드 앱으로 받은 파일 꺼내기, 이름 찾기)  print.ts  storageError.ts  storageSpace.ts(저장 유지 요청, 더 저장할 수 있는 크기)
+    files.ts  share.ts  sharedFiles.ts(공유로 받은 파일 꺼내기)  launchedFiles.ts(안드로이드 앱으로 받은 파일 꺼내기, 이름 찾기)  keptDrawing.ts(뷰어를 떠나도 남겨 둔 도면 넘겨받기, 닫기)  print.ts  storageError.ts  storageSpace.ts(저장 유지 요청, 더 저장할 수 있는 크기)
     appUpdate.ts(서비스 워커 켜기, 새 버전 알림)  appInstall.ts(홈 화면에 추가, 설치한 앱인지)  device.ts(아이폰, 안드로이드, PC 구분)
   queries/         저장된 자료의 읽기와 쓰기. {drawing,folder,setting,annotation}/{queries,mutations}.ts  library/mutations.ts(전체 삭제)  backup/mutations.ts  storageSpace/queries.ts  queryClient.ts
   hooks/           두 곳 이상에서 쓰는 훅: useEngineState.ts  useMediaQuery.ts  useHotkey.ts  useGoBack.ts(뒤로 버튼)

@@ -1,5 +1,6 @@
-import { queryOptions, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { queryOptions, useQueryClient, useSuspenseQuery, type QueryClient } from '@tanstack/react-query'
 import { getOriginalFile } from '@/services/files'
+import { closeKeptDrawing, isKept } from '@/services/keptDrawing'
 import { drawingService } from '@/services/storage/drawing'
 import { StorageError } from '@/services/storageError'
 import type { Drawing, DrawingDetail } from '@/types/drawing'
@@ -40,6 +41,12 @@ export function useGetDrawingList() {
 
 export function useGetDrawingDetail(hash: string) {
   return useSuspenseQuery(drawingQueries.getDetail(hash))
+}
+
+// 지운 도면. 뷰어가 남겨 둔 것이면 닫음
+export function forgetDrawing(queryClient: QueryClient, hash: string) {
+  queryClient.setQueryData(drawingQueries.getDetail(hash).queryKey, null)
+  if (isKept(hash)) closeKeptDrawing()
 }
 
 // 목록의 도면에는 파일의 내용이 없어 누를 때 한 번 읽음

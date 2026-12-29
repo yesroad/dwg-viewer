@@ -46,17 +46,19 @@ export const folderService = {
       return changed
     }),
 
-  remove: (id: string): Promise<void> =>
+  // 안에 있던 도면까지 지우고, 지운 도면의 해시를 돌려줌
+  remove: (id: string): Promise<string[]> =>
     withDb(async (db) => {
       const tx = db.transaction(LIBRARY_STORES, 'readwrite')
       const folders = tx.objectStore('folders')
       const folderIds = getSubtreeIds(await folders.getAll(), id)
       const drawingsByFolder = tx.objectStore('files').index('folderId')
-      const hashes = await Promise.all(folderIds.map((folderId) => drawingsByFolder.getAllKeys(folderId)))
+      const hashes = (await Promise.all(folderIds.map((folderId) => drawingsByFolder.getAllKeys(folderId)))).flat()
       await Promise.all([
         ...folderIds.map((folderId) => folders.delete(folderId)),
-        ...deleteDrawings(tx, hashes.flat()),
+        ...deleteDrawings(tx, hashes),
         tx.done,
       ])
+      return hashes
     }),
 }

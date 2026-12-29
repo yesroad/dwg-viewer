@@ -145,6 +145,10 @@ export function setLazyEntities(database: AcDbDatabase, source: Source): void {
   sources.set(database, source)
 }
 
+export function dropLazyEntities(database: AcDbDatabase): void {
+  sources.delete(database)
+}
+
 // 엔진은 도면의 객체를 모두 만들어 들고 있음. 객체가 100만 개인 도면은 이것만 600MB라, 원본에서 읽는 도면은 엔진이 블록을 훑거나 핸들로 찾을 때마다 그 객체를 새로 만들어 줌. 만드는 데는 하나에 1µs쯤
 export function setupLazyEntities(): void {
   const { newIterator } = AcDbBlockTableRecord.prototype
