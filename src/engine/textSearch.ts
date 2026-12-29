@@ -1,4 +1,11 @@
-import { AcApDocManager, acapFindHitBox, acapFindText, type AcApFindLayoutHit } from '@mlightcad/cad-simple-viewer'
+import {
+  AcApDocManager,
+  acapFindHitBox,
+  acapFindText,
+  type AcApFindLayoutHit,
+  acapMTextToPlainText,
+  acapNormalizeFindText,
+} from '@mlightcad/cad-simple-viewer'
 import {
   AcDbBlockReference,
   AcDbMLeader,
@@ -8,12 +15,13 @@ import {
   AcGeBox2d,
   AcGePoint3d,
 } from '@mlightcad/data-model'
-import { AcTrMTextRenderer } from '@mlightcad/three-renderer'
 import type { Box } from '@/types/engine'
 import { includesText, normalizeText, removeFormatCodes } from '@/utils/searchText'
 import { getTextView } from '@/utils/textView'
 import { switchLayout } from './layout'
+import { getSearchedDatabase } from './searchedDatabase'
 import { getFittedPixelSize, layoutState } from './status'
+import { findTextBox } from './textBatch'
 
 export type TextMatch = AcApFindLayoutHit
 
@@ -36,7 +44,12 @@ export function findTexts(query: string, firstLayoutId: string): TextMatch[] {
   const [firstLetter] = normalizeText(query)
   if (!firstLetter) return []
 
-  const { database } = AcApDocManager.instance.curDocument
+  const letter = acapNormalizeFindText(firstLetter)
+  // 한 줄 문자의 서식 코드(%%)는 엔진이 풀어 보게 둠
+  const isMatch = (text: string, isMText: boolean) =>
+    acapNormalizeFindText(isMText ? acapMTextToPlainText(text) : text).includes(letter) ||
+    (!isMText && text.includes('%%'))
+  const database = getSearchedDatabase(AcApDocManager.instance.curDocument.database, isMatch)
   const { hits } = acapFindText(database, firstLetter, { currentLayoutId: firstLayoutId, maxResults: Infinity })
   for (const hit of hits) hit.text = readText(hit)
 
@@ -64,7 +77,7 @@ function getLetterHeight({ textEntityId }: TextMatch): number {
 // 문자가 다 들어가는 범위. 실제로 그려진 범위를 아는 것은 블록과 치수 밖의 문자뿐. 나머지는 엔진이 어림한 값이 글자 폭의 절반 넘게 어긋나기도 해, 넉넉히 넓힌 범위를 씀
 function getTextBox(match: TextMatch): Box {
   const { database } = AcApDocManager.instance.curDocument
-  const drawnBox = AcTrMTextRenderer.getInstance().getMeshGlyphWorldPickBoxes().get(match.textEntityId)
+  const drawnBox = findTextBox(match.textEntityId)
   if (drawnBox) return drawnBox
 
   const box = acapFindHitBox(database, match.layoutId, match)

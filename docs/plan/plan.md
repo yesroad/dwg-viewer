@@ -44,6 +44,7 @@
 | 1단계 `deploy` | Vercel에 저장소 연결 |
 | 2단계 `export-pdf`, `export-sheets` | 저장한 PDF의 숫자 자간과 도곽별 결과 확인 |
 | 2단계 `phase2-check` | PC에서 2단계 기능을 써 봄 |
+| 4단계 `large-drawing` | 아이폰 사파리와 갤럭시 크롬에서 100MB급 도면이 열리는지 알려 줌 |
 
 ## 실제 휴대폰에서 문제가 나올 때
 

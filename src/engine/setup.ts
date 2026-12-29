@@ -11,14 +11,17 @@ import { AcTrMTextRenderer } from '@mlightcad/three-renderer'
 import { MEDIA } from '@/constants/media'
 import { canFetch } from './canFetch'
 import { setupDimensionSnap } from './dimensionSnap'
+import { setupRedraw } from './drawLayouts'
+import { DwgConverter } from './dwgConverter'
 import { setupInput } from './input'
+import { setupLazyEntities } from './lazyEntities'
 import { setupMarkup } from './markup'
 import { setupMeasure } from './measure'
 import { setupMemory } from './memory'
 import { OpenError } from './openError'
 import { setupStatus } from './status'
 import { setupTextBatch } from './textBatch'
-import { DwgConverter, setupTransparency } from './transparency'
+import { setupTransparency } from './transparency'
 import { keepSizeWhenTurned, redrawOnContextRestored, refitOnResize, releaseControlsOnReset } from './view'
 import './engine.css'
 
@@ -72,6 +75,8 @@ function createEngine(): AcApDocManager {
   )
   // 엔진이 만들어지면서 생기는 배치에도 적용되게 먼저 부름
   setupMemory()
+  setupLazyEntities()
+  setupRedraw()
   AcApDocManager.createInstance({
     container: host,
     autoResize: true,

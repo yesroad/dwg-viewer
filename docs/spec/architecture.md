@@ -41,8 +41,10 @@ src/
                    StateMessage/(빈 화면과 오류 문구) StorageBoundary/(저장된 자료를 읽는 동안과 읽지 못했을 때)
                    Help/(도움말 창) HelpButton/(위 막대의 ?) TermTip/(낱말 설명 ⓘ)
   engine/          엔진 초기화, 조작 함수, 상태 구독, 도면 자료 읽기(레이어, 문자, 블록, 선). React를 import하지 않음
-    setup.ts(초기화)  drawing.ts(열기와 닫기)  transparency.ts(투명도를 바로 읽기)  textBatch.ts(문자 묶음 합치기와 거르기)  memory.ts(큰 도면의 메모리 줄이기)  openError.ts(열기 실패의 이유)  summary.ts(목록에 남길 요약)  info.ts(도면 정보)  engine.css(엔진 화면 숨기기)
-    view.ts(다시 그리기, 전체 보기)  layout.ts(배치)  layer.ts(레이어 목록, 켜기와 끄기)  textSearch.ts(문자 찾기와 이동)  background.ts(배경)  input.ts(끌기, 확대, 글쇠)  measure.ts(측정 명령과 잰 값)  measureRecord.ts(측정 기록 읽기, 연속 거리 그리기)  dimensionSnap.ts(치수선 끝에 붙기)  capture.ts(이미지)  canvas.ts(캔버스 만들기, 비우기, PNG로 바꾸기)  pdfExport.ts(PDF)  pdfRenderer.ts(저장할 때 불러오는 PDF 부품)  sheets.ts(도곽 찾기, 장별 이미지와 PDF)  marks.ts(내보내는 그림에 마크업과 측정 덧그리기)  measureMarks.ts(그 그림의 측정선과 잰 값)  painter.ts(선과 화살촉)  badge.ts(글 상자)  markBounds.ts(마크업과 측정의 범위)
+    setup.ts(초기화)  drawing.ts(열기와 닫기)  transparency.ts(투명도를 바로 읽기)  textBatch.ts(글자 묶음 올리기와 거르기)  glyphGroups.ts(같은 글자끼리 묶기)  memory.ts(쓰이지 않는 값을 만들지 않기)  pickIndex.ts(누른 자리로 객체 찾기)  pickBox.ts(그때 쓰는 상자 계산)  rowIndex.ts(이름으로 줄 찾기)  numberRows.ts(숫자를 한 줄씩 적는 표)  openError.ts(열기 실패의 이유)  summary.ts(목록에 남길 요약)  info.ts(도면 정보)  engine.css(엔진 화면 숨기기)
+    dwgConverter.ts(DWG를 도면 자료로 바꾸기)  lazyEntities.ts(원본에서 객체를 그때그때 만들기)  drawLayouts.ts(배치의 객체를 조금씩 그리기)
+    dwg/(2000 형식의 DWG를 직접 읽기. 뷰어에 기대지 않음): splitDrawing.ts(파일을 둘로 나누기)  fileLayout.ts(파일의 구역 읽기와 쓰기)  objectMap.ts(객체의 위치표)  objectHeader.ts(객체마다 앞에 붙는 값)  blockChain.ts(블록 안의 순서)  entityDecoder.ts(객체 하나 읽기)  entityFields.ts  curveFields.ts  annotationFields.ts  oleFields.ts(종류마다 다른 값)  packEntities.ts(직접 읽을 객체 모으기)  packedEntities.ts(모은 객체 꺼내기, 문자 찾기)  bitReader.ts(비트 단위로 읽기)  lowerBound.ts(차례로 놓인 값에서 찾기)  model.ts(파서가 읽은 자료의 타입)
+    view.ts(다시 그리기, 전체 보기)  layout.ts(배치)  layer.ts(레이어 목록, 켜기와 끄기)  textSearch.ts(문자 찾기와 이동)  searchedDatabase.ts(찾는 문자가 든 객체만 고르기)  background.ts(배경)  input.ts(끌기, 확대, 글쇠)  measure.ts(측정 명령과 잰 값)  measureRecord.ts(측정 기록 읽기, 연속 거리 그리기)  dimensionSnap.ts(치수선 끝에 붙기)  capture.ts(이미지)  canvas.ts(캔버스 만들기, 비우기, PNG로 바꾸기)  pdfExport.ts(PDF)  pdfRenderer.ts(저장할 때 불러오는 PDF 부품)  sheets.ts(도곽 찾기, 장별 이미지와 PDF)  marks.ts(내보내는 그림에 마크업과 측정 덧그리기)  measureMarks.ts(그 그림의 측정선과 잰 값)  painter.ts(선과 화살촉)  badge.ts(글 상자)  markBounds.ts(마크업과 측정의 범위)
     markup.ts(마크업 명령, 표시, 다시 그릴 때 맡아 두기)  annotation.ts(저장할 마크업과 측정을 읽고 되돌려 놓기)
     status.ts(화면이 구독하는 값)  store.ts(구독할 수 있는 값 하나를 만드는 함수)  canFetch.ts(앱의 파일을 지금 받을 수 있는지)
   pdf/             PDF 열어 보기에서 PDF.js에 기대는 코드. React를 import하지 않음. 설정값을 켠 빌드에만 들어감
@@ -58,12 +60,12 @@ src/
   utils/           React 없는 순수 함수. 테스트는 바로 옆에
     searchText.ts(공백과 서식 코드를 지우고 맞춰 보기)  textView.ts(찾은 문자를 보여 줄 범위)  touchDrag.ts(손가락과 휠로 옮기고 확대한 만큼)  pageView.ts(PDF 쪽의 자리와 배율)  textLines.ts(PDF의 글자 조각을 줄로 묶기)  sheetFrame.ts  sheetPages.ts(도곽마다의 PDF 쪽 크기와 자리)  region.ts(여백 더하기, 겹치는 범위)  fileName.ts(경로에서 이름만, 저장할 이름)  measure.ts(거리와 면적)  unit.ts(단위 환산)
     folderTree.ts(경로, 안의 개수, 옮길 수 있는 위치, 이름 검사)  contentHash.ts(도면의 ID가 되는 내용 해시)
-    drawingFile.ts(확장자와 머리글로 도면 판별)  searchName.ts(이름 검색)  format.ts(크기와 날짜 표시)  addResult.ts(여러 파일을 넣은 결과 문구)  dwgFormat.ts(형식 이름과 설명)  replacedFonts.ts(대체된 폰트 고르기)  helpItems.ts(지금 쓰는 기기에 해당하는 도움말만 고르기)  inOrder.ts(하나씩 차례로 돌리기)
+    drawingFile.ts(확장자와 머리글로 도면 판별)  searchName.ts(이름 검색)  format.ts(크기와 날짜 표시)  addResult.ts(여러 파일을 넣은 결과 문구)  dwgFormat.ts(형식 이름과 설명)  replacedFonts.ts(대체된 폰트 고르기)  helpItems.ts(지금 쓰는 기기에 해당하는 도움말만 고르기)  inOrder.ts(하나씩 차례로 돌리기)  runInSlices.ts(긴 계산을 나눠 하며 화면에 차례 넘기기)
     backupFormat.ts(백업 형식 검사, 가져올 때 합치는 계획 세우기)  backupText.ts(미리보기 문구)
   constants/       routes.ts  fileFormat.ts(여는 파일의 형식. PDF 열어 보기를 켰는지)  media.ts(배치가 바뀌는 폭, 손가락으로 쓰는 화면)  shortcut.ts(Ctrl 자리에 적을 글쇠 이름)  background.ts(배경 이름)  measure.ts(측정 안내 문구)  markup.ts(마크업 이름과 안내 문구)  unit.ts  storage.ts  query.ts  limits.ts  fileOutput.ts(저장과 공유의 알림 문구)  help.ts(도움말 주제와 낱말 설명 문구)  dwgFormat.ts(형식과 AutoCAD 연도 표)  objectLabel.ts(객체 종류의 이름)  app.ts(소스 코드 주소)  licenses.ts(앱에 든 부품의 라이선스)  backup.ts(백업의 오류 문구)
   types/           drawing.ts  folder.ts  setting.ts  storage.ts  engine.ts  pdf.ts  measure.ts  markup.ts  annotation.ts  command.ts(점을 받는 동안의 안내)  export.ts(내보낼 때의 선택)  backup.ts(백업 파일의 모양과 미리보기)  help.ts  device.ts  env.d.ts(빌드할 때 넣는 값의 타입)
   providers/       queryProvider.tsx
-  test/            setup.ts  screenWidth.ts(테스트에서 화면 폭 바꾸기)  storage.ts(메모리에서 도는 저장소와 시험 자료)  fixtures/(직접 만든 작은 DXF)
+  test/            setup.ts  screenWidth.ts(테스트에서 화면 폭 바꾸기)  storage.ts(메모리에서 도는 저장소와 시험 자료)  dwg.ts(테스트에서 2000 형식의 작은 DWG 만들기)  fixtures/(직접 만든 작은 DXF)
 public/
   cad-data/fonts/  도면 폰트(noto-sans-kr.woff)와 fonts.json
   workers/         엔진의 워커 둘과 wasm. 스크립트로 복사
@@ -212,14 +214,14 @@ export function useCreateFolder() {
 
 | 구분 | 방법 | 언제 |
 |---|---|---|
-| 순수 함수 | 단위 테스트(Vitest). 문자 정규화, 거리와 면적, 단위 환산, 도곽 인식, 파일 이름, 폴더 트리(경로, 안의 개수, 옮길 수 있는 위치), 백업 형식과 합치는 계획 | 작업마다 |
+| 순수 함수 | 단위 테스트(Vitest). 문자 정규화, 거리와 면적, 단위 환산, 도곽 인식, 파일 이름, 폴더 트리(경로, 안의 개수, 옮길 수 있는 위치), 백업 형식과 합치는 계획, 2000 형식의 DWG 읽기 | 작업마다 |
 | 화면 조각 | Testing Library. 직접 만든 부품의 키보드 동작과 화면 폭별 모양, 화면 흐름으로 만들기 어려운 상태 | 그 조각을 만들 때 |
 | 화면 흐름 | Playwright로 도면을 여는 자동 테스트. 열기 → 폴더로 이동 → 레이어 → 측정 → 저장. PDF 열어 보기를 끈 상태에서 전체, 켠 상태에서 달라지는 화면만 | 화면 동작을 바꿀 때, 단계 끝 |
 | 화면 폭 | 360, 390, 가로 모드, 768, 1024, 1280, 1440, 1920px에서 넘침과 오류 확인 | 화면 작업마다 |
 | 엔진 회귀 | `docs/spec/stack.md`의 버전 절에 적힌 확인 항목 | 엔진 버전을 올릴 때 |
 | 에뮬레이터 | 안드로이드 에뮬레이터의 크롬과 아이폰 시뮬레이터의 사파리에서 그 단계의 기능을 써 봄 | 단계 끝 |
 
-- 자동 테스트가 쓰는 도면은 직접 만든 작은 DXF(`src/test/fixtures/`). 저장소에 넣는 도면은 이것뿐
+- 자동 테스트가 쓰는 도면은 직접 만든 작은 DXF(`src/test/fixtures/`). 저장소에 넣는 도면은 이것뿐. DWG를 읽는 함수의 테스트는 `src/test/dwg.ts`가 그때그때 만든 파일을 씀
 - 실제 도면으로 하는 확인은 `samples/`의 도면으로 함. `samples/`가 비어 있으면 사용자에게 도면을 요청하고, 받지 못하면 그 확인을 건너뛰고 사용자에게 알림
 - 화면 흐름 테스트는 `e2e/`에 두고 설정은 `playwright.config.ts`. `pdfView*.spec.ts`는 PDF 열어 보기를 켠 상태에서만, `library.spec.ts`와 `flow.spec.ts`는 두 상태 모두, `pdfViewOff.spec.ts`와 나머지는 끈 상태에서만 돎. 켜고 끄는 데 따라 달라지는 화면의 테스트를 더하면 켠 상태의 목록에도 넣음. 시험용 PDF는 `e2e/pdfFile.ts`가 그때그때 만듦
 - 에뮬레이터로 볼 때는 `pnpm build` 뒤 `pnpm preview`로 띄운 `http://localhost:4173`을 엶. 안드로이드는 `adb reverse tcp:4173 tcp:4173`을 먼저 실행함

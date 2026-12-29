@@ -26,6 +26,7 @@ import { MM_PER_INCH } from '@/constants/unit'
 import type { Point } from '@/types/engine'
 import type { MeasuredShape, Measurement, MeasureKind } from '@/types/measure'
 import { getDistance, isCrossing } from '@/utils/measure'
+import { keepWalkedBlocks } from './lazyEntities'
 import { LINE_COLOR, placePath, placeRecord, readShape } from './measureRecord'
 import { changeAnnotation, measureDraft, measurement } from './status'
 
@@ -186,7 +187,7 @@ export async function startMeasuring(kind: MeasureKind, isSnapOn: boolean): Prom
 
   const current: Session = { kind, points: [], isCrossing: false, isFinished: false, isCancelled: false }
   session = current
-  await engine.executeCommandString(COMMAND[kind])
+  await keepWalkedBlocks(engine.curDocument.database, () => engine.executeCommandString(COMMAND[kind]))
   // 엔진은 취소해도 점을 세 개 넘게 찍었으면 면적을 남김
   if (current.isCancelled && current.points.length > 0) removeMeasurements()
   else if (kind === 'path' && canFinish(current)) placePath(current.points)

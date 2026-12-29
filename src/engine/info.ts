@@ -13,6 +13,7 @@ import { OBJECT_LABELS, OTHER_OBJECT_LABEL } from '@/constants/objectLabel'
 import { DRAWING_UNIT_LABELS } from '@/constants/unit'
 import type { DrawingInfo, UndrawnObject } from '@/types/engine'
 import { getBaseName } from '@/utils/fileName'
+import { listParsedEntities } from './lazyEntities'
 import { unknownObjectCount } from './status'
 import { readReplacedFonts } from './summary'
 
@@ -32,7 +33,7 @@ function countUndrawnObjects({ tables }: AcDbDatabase): UndrawnObject[] {
   const counts = new Map<string, number>()
   const add = (label: string, count: number) => counts.set(label, (counts.get(label) ?? 0) + count)
   for (const block of tables.blockTable.newIterator()) {
-    for (const entity of block.newIterator()) {
+    for (const entity of listParsedEntities(block)) {
       if (isUndrawn(entity)) add(OBJECT_LABELS[entity.dxfTypeName] ?? OTHER_OBJECT_LABEL, 1)
     }
   }

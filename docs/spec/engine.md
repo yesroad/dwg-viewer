@@ -24,7 +24,7 @@ import {
 } from '@mlightcad/cad-simple-viewer'
 import { AcDbDatabaseConverterManager, AcDbFileType } from '@mlightcad/data-model'
 import { AcTrMTextRenderer } from '@mlightcad/three-renderer'
-import { DwgConverter } from './transparency'
+import { DwgConverter } from './dwgConverter'
 
 const parserWorkerUrl = `/workers/${LIBREDWG_PARSER_WORKER_FILE}`
 const mtextWorkerUrl = `/workers/${MTEXT_RENDERER_WORKER_FILE}`
@@ -80,16 +80,10 @@ await docManager.curView.waitUntilIdle(600_000)
 - 한 번에 처리하는 객체 수(`minimumChunkSize`)는 1,000. 기본값 10은 작은 도면도 잘게 나눠 매번 화면을 기다리므로 3~4배 느림
 - 제한 시간(`timeout`)은 10분. 기본값은 30초에 1MB마다 1초를 더한 것이라 느린 휴대폰에서 큰 도면이 실패함
 - 그리는 도중의 화면 갱신(`progressiveRendering`)은 끔. 켜면 엔진이 그리는 동안 도면 전체의 범위를 거듭 다시 재서 화면을 맞추는데, 객체가 수십만 개인 도면은 그리는 시간의 85%가 여기에 들어 10분 안에 열리지 않음. 다 그릴 때까지 진행 화면이 도면을 가리므로 도중의 그림은 쓰이지 않음
-- 엔진은 문자를 하나 그릴 때마다 같은 문자의 앞선 글자를 지우려고, 아직 화면에 올리지 않은 글자 전체를 훑음(`AcTrMeshGlyphWorldBatch`의 `clearPending`). 글자는 다 그린 뒤에 한꺼번에 올리므로 훑는 양이 문자 수의 제곱으로 늚. `enqueue`, `clearPending`, `flush`를 감싸, 쌓아 둔 적이 없는 문자는 훑지 않고 넘김(`src/engine/textBatch.ts`). 빼면 문자와 치수가 10만 개인 99MB 도면을 여는 시간이 38초에서 191초로 늚
-- 엔진은 글자를 자리와 모양별 묶음(`InstancedMesh`)으로 그리고, 묶음은 화면 밖에 있어도 그리게 해 둠(`frustumCulled`가 꺼짐). 묶음을 화면에 올릴 때 엔진이 잰 상자(`boundingBox`)로 범위(`boundingSphere`)를 채우고 `frustumCulled`를 켬. 범위를 three가 재게 두면 엔진이 크기를 0으로 바꿔 숨겨 둔 문자가 빠짐. 또 `AcTrRenderer`의 `render`를 감싸, 그릴 때마다 화면에서 1px(`MIN_TEXT_PIXELS`)보다 작은 문자의 묶음을 숨김. 문자 높이는 묶음에 든 글자 행렬의 세로 축 길이, 화면의 px 수는 여기에 카메라 배율(`camera.zoom`)을 곱한 값. 배치의 뷰포트도 같은 `render`를 거치므로 뷰포트마다 그 배율로 정해짐. 빼면 글자 묶음이 10만 개인 도면에서 화면을 끌 때 한 장에 0.2초가 걸림
+- 글자 묶기: 엔진은 글자를 모양과 자리별 묶음(`InstancedMesh`)으로 그리는데, 같은 글자도 한 변이 4096인 칸마다 따로 묶고 글자마다 64비트 행렬과 고르기용 상자를 둠. mm로 그린 도면에서는 칸이 문자 몇 개 크기라 묶음이 글자 수의 3분의 1에 이름. `AcTrMeshGlyphWorldBatch`의 `enqueue`를 바꿔, 글자의 자리를 바로 32비트로 적고 모양, 머티리얼, 레이어, 배치, 문자 크기(두 배 단위), 칸이 같은 글자끼리 모음(`src/engine/glyphGroups.ts`). 칸의 한 변은 문자 높이의 32,768배. 더 넓히면 32비트로 적은 자리가 거칠어져, 크게 확대했을 때 글자가 어긋남
+- 글자 올리기: 화면에 올릴 때(`flush`) 묶음마다 글자가 하나만 든 것을 엔진에 넘겨 만들게 하고, 만든 묶음에 글자의 자리를 채움(`src/engine/textBatch.ts`). 쌓아 둔 글자가 엔진의 목록에 없으므로, 문자를 하나 그릴 때마다 쌓인 글자를 모두 훑는 일(`clearPending`)도 없음. 빼면 글자가 35만 자인 99MB 도면에서 묶음이 8천 개에서 10만 개로 늘고, 그 도면을 여는 시간이 2분 30초 늚
+- 글자 거르기: 엔진은 묶음이 화면 밖에 있어도 그리게 해 둠(`frustumCulled`가 꺼짐). 묶음에 범위(`boundingSphere`)를 채우고 `frustumCulled`를 켬. 또 `AcTrRenderer`의 `render`를 감싸, 그릴 때마다 화면에서 1px(`MIN_TEXT_PIXELS`)보다 작은 문자의 묶음을 숨김. 화면의 px 수는 묶음에서 가장 큰 문자의 높이에 카메라 배율(`camera.zoom`)을 곱한 값. 배치의 뷰포트도 같은 `render`를 거치므로 뷰포트마다 그 배율로 정해짐. 빼면 문자가 많은 도면에서 화면을 끌 때 멈칫거림
 - 이미지 저장, 인쇄, 목록의 미리보기를 그리는 동안에는 작은 문자도 모두 그림(`drawEveryText`). 빼면 문자가 촘촘한 곳이 그림에서 비어 보임. 조각 밖의 묶음은 이때도 거름
-- 엔진은 같은 글자도 한 변이 4096인 칸마다 따로 묶음(`AcTrMeshGlyphWorldBatch`의 `enqueue`). mm로 그린 도면에서는 칸이 문자 몇 개 크기라 묶음이 글자 수의 3분의 1에 이르고, 묶음마다 `InstancedMesh`와 복제한 머티리얼, three가 머티리얼마다 만드는 유니폼이 딸림. 화면에 올리기 직전(`flush`)에 칸을 문자 높이의 4096배(2의 거듭제곱으로 내림)까지 넓혀 묶음을 합침(`src/engine/textBatch.ts`). 빼면 99MB 도면의 묶음이 1.8만 개에서 10만 개로 늘고 JS 힙을 0.6GB 더 씀. 칸을 더 넓히지 않는 것은 묶음 안의 글자 자리가 32비트 실수라, 칸이 넓을수록 크게 확대했을 때 글자가 어긋나기 때문
-- 변환기는 블록을 도면 자료로 바꾼 뒤에도 파서가 읽어 낸 원본을 변환이 모두 끝날 때까지 들고 있음. `DwgConverter`가 블록 변환(`processBlockTables`) 뒤에 모형 공간을 뺀 블록의 원본을 비움. 모형 공간은 그 뒤에 변환하므로 남김
-- 안드로이드 크롬의 JS 힙 한도는 크롬 버전과 RAM에 따라 다름. 크롬 133 에뮬레이터는 RAM 6GB와 12GB 모두 1,078MB(`jsHeapSizeLimit`)이고, 한도에 가까워지면 탭이 꺼짐. V8 소스로는 크롬 138까지 1GB, 143~148은 RAM이 8GB 이상이면 2GB이고 그 미만은 1GB, 149부터 64비트는 RAM의 4분의 1(256MB~4GB). 보기만 하는 앱에서 쓰이지 않는 값을 엔진이 만들지 않게 해 큰 도면의 JS 힙을 줄임(`src/engine/memory.ts`). 아래 넷을 모두 빼면 99MB 도면을 연 뒤의 JS 힙이 0.84GB에서 1.15GB로 늘어, 한도가 1GB인 크롬에서 열리지 않음
-  - 치수 정의점: 치수의 익명 블록(`*D`)에 든 `POINT` 가운데 엔진이 그리지 않는 레이어(`database.isLayerDrawable`이 거짓, 보통 `Defpoints`)의 것을 `DwgConverter`가 블록 변환 앞에서 뺌. 레이어 목록의 객체 수에는 뺀 수를 레이어별로 다시 더함. 읽는 도중에 닫은 도면도 엔진이 끝까지 읽으므로, 그 수는 도면 자료(`database`)마다 따로 둠. 치수에 따로 적은 문자로만 찾은 검색 결과로 이동할 때의 범위는 점이 빠진 만큼 좁아짐. 객체 스냅에 노드(`Node`)를 넣게 되면 치수의 정의점에 붙지 않으므로 되돌림
-  - xdata: `AcDbObject`의 `setImportedXData`를 감싸, 엔진이 이름으로 찾아 읽는 앱(`ACAD`, `AcadAnnotative`, `AcDbBlockRepBTag`, `HATCHBACKGROUNDCOLOR`, `MLIGHT_VIEW_LAYER_SNAP`)의 것만 도면 자료에 넣음. 나머지는 DXF로 저장할 때만 쓰임. 엔진 버전을 올릴 때 `getXData`, `iterateXData`를 부르는 앱 이름이 늘었는지 확인
-  - 3D 상자: 엔진이 객체마다 적어 두는 3D 상자(`AcTrLayout`의 `rememberEntityBox3d`)를 적지 않음. `AcTrLayout`을 내보내지 않아 `AcTrScene`의 `addEmptyLayout`이 돌려주는 배치마다 바꾸므로, 엔진을 만들기(`createInstance`) 전에 걸어 둠. 읽는 곳은 모형을 입체로 돌려 볼 때의 고르기(`pickFromScreen`, `selectByProjected3dBox`)뿐이라, 뷰 큐브나 입체 보기를 켜게 되면 되돌림
-  - 글자 묶음: 한 번의 `flush`와 `syncCompareMaterials`(흑백) 동안 같은 머티리얼의 `clone`이 복제 하나를 돌려주게 해 묶음들이 같이 쓰고, 글자마다 둔 고르기용 상자(`worldPickBox`)를 문자(객체와 `sourceId`)마다 하나로 합침. 합친 뒤에는 문자의 글자 사이와 줄 사이, 기울어진 문자는 문자를 둘러싼 사각형 전체에서 그 문자가 든 객체가 집힘(스냅 결과는 같음). 눌러서 객체를 고르거나 호버로 표시하게 되면 되돌림. 엔진은 묶음을 치울 때 그 묶음의 머티리얼을 `dispose`함. 늦게 받은 폰트로 문자를 다시 그릴 때와 객체를 고치거나 지울 때는 문자 하나의 묶음만 치워, 같이 쓰는 머티리얼이 쓰이는 중에 버려짐. 이 앱은 도면 폰트를 먼저 받고 객체를 고치지 않으므로, 다시 그리거나 닫을 때 모두 함께 치움
 - 도면을 닫기 전과 다시 그리기 전에 화면에 있는 도형의 `geometry.dispose()`를 모두 부름. 글자 묶음을 하나 지울 때마다 three가 그려 둔 도형 전체를 훑고 엔진이 일부 도형을 지우지 않고 남기므로, 빼면 도면을 이어 열거나 배치를 오갈수록 느려짐
 - 엔진은 도면을 닫거나 다시 그릴 때 화면을 움직이는 장치(three의 `OrbitControls`)를 배치와 뷰포트마다 새로 붙이고 앞의 것을 떼지 않음. 남은 장치마다 `viewChanged`를 보내 마크업과 측정선을 겹쳐 그리므로, `curView`의 `resetScene`을 감싸 앞의 장치부터 `dispose()`함. 빼면 배경이나 배치를 바꿀수록 확대와 이동이 느려짐
 - `openDocument()`는 깨진 파일과 도면이 아닌 파일에도 빈 도면을 주고 `true`로 답함. 모형과 배치에 객체가 하나도 없으면 열기 실패로 처리
@@ -109,6 +103,58 @@ await docManager.curView.waitUntilIdle(600_000)
 | `damaged` | 다 읽었는데 모형과 배치에 객체가 하나도 없음 | 함 |
 | `connection` | 도면 폰트를 받지 못함. 또는 DWG를 열지 못했고 파서 워커와 wasm을 다시 받아도 받아지지 않음 | 하지 않음 |
 | `unknown` | 그 밖. 메모리 부족과 파일 손상을 엔진이 같은 오류로 알려 나눌 수 없음 | 하지 않음 |
+
+## 메모리
+
+휴대폰 브라우저는 메모리를 많이 쓰는 페이지를 끔. 한도는 기기와 브라우저마다 다름.
+
+- 안드로이드 크롬: JS 힙의 한도가 크롬 버전과 RAM에 따라 다르고, 가까워지면 탭이 꺼짐. 크롬 133 에뮬레이터는 RAM 6GB와 12GB 모두 1,078MB(`jsHeapSizeLimit`). V8 소스로는 크롬 138까지 1GB, 143~148은 RAM이 8GB 이상이면 2GB이고 그 미만은 1GB, 149부터 64비트는 RAM의 4분의 1(256MB~4GB)
+- 아이폰 사파리: 페이지 프로세스가 쓰는 메모리 전체(JS 힙, wasm, 파일)가 한도를 넘으면 페이지를 새로 고침. 한도는 기기마다 다르고 공개되어 있지 않음
+
+### 보기에 쓰이지 않는 값 빼기
+
+보기만 하는 앱에서 쓰이지 않는 값을 엔진이 만들지 않게 함(`src/engine/memory.ts`, `src/engine/textBatch.ts`). 형식과 상관없이 모든 도면에 적용.
+
+- 치수 정의점: 치수의 익명 블록(`*D`)에 든 `POINT` 가운데 엔진이 그리지 않는 레이어(`database.isLayerDrawable`이 거짓, 보통 `Defpoints`)의 것을 도면 자료로 바꾸기 전에 뺌. 레이어 목록의 객체 수에는 뺀 수를 레이어별로 다시 더함. 읽는 도중에 닫은 도면도 엔진이 끝까지 읽으므로, 그 수는 도면 자료(`database`)마다 따로 둠. 치수에 따로 적은 문자로만 찾은 검색 결과로 이동할 때의 범위는 점이 빠진 만큼 좁아짐. 객체 스냅에 노드(`Node`)를 넣게 되면 치수의 정의점에 붙지 않으므로 되돌림
+- xdata: `AcDbObject`의 `setImportedXData`를 감싸, 엔진이 이름으로 찾아 읽는 앱(`ACAD`, `AcadAnnotative`, `AcDbBlockRepBTag`, `HATCHBACKGROUNDCOLOR`, `MLIGHT_VIEW_LAYER_SNAP`)의 것만 도면 자료에 넣음. 나머지는 DXF로 저장할 때만 쓰임. 엔진 버전을 올릴 때 `getXData`, `iterateXData`를 부르는 앱 이름이 늘었는지 확인
+- 3D 상자: 엔진이 객체마다 적어 두는 3D 상자(`AcTrLayout`의 `rememberEntityBox3d`)를 적지 않음. `AcTrLayout`을 내보내지 않아 `AcTrScene`의 `addEmptyLayout`이 돌려주는 배치마다 바꾸므로, 엔진을 만들기(`createInstance`) 전에 걸어 둠. 읽는 곳은 모형을 입체로 돌려 볼 때의 고르기(`pickFromScreen`, `selectByProjected3dBox`)뿐이라, 뷰 큐브나 입체 보기를 켜게 되면 되돌림
+- 고르기용 색인: 엔진이 객체와 그 부분(블록과 치수 안의 선, 글자)마다 상자를 객체로 두는 색인(`AcTrLayout`의 `_spatialIndex`)을 숫자 표에 적는 것(`src/engine/pickIndex.ts`)으로 바꿈. 3D 상자처럼 `addEmptyLayout`에서 바꾸고, 이미 있던 배치가 돌아온 때는 그대로 둠. 상자를 끌어 고르는 방식(`selectionMode`)은 앱에 없어 받지 않으므로, 넣게 되면 함께 만듦
+- 고르기의 답: 누른 자리에서 가까운 100개까지만 돌려줌(`src/engine/pickBox.ts`의 `NEAR_COUNT`). 누른 자리를 덮은 객체는 세지 않고 모두 돌려줌. 스냅은 가장 가까운 점 하나만 쓰는데, 99MB 도면을 전체 보기로 두면 커서 둘레 20px에 객체가 3만 개 들어와, 모두 돌려주면 커서를 옮길 때마다 몇 초씩 멈춤
+- 글자 묶음의 머티리얼: 한 번의 `flush`와 `syncCompareMaterials`(흑백) 동안 같은 머티리얼의 `clone`이 복제 하나를 돌려주게 해 묶음들이 같이 씀
+- 글자마다의 고르기용 상자와 객체를 찾는 자리: 묶음을 만들고 나면 비움(`_worldPickBoxByObjectId`, `_slotsByObjectId`). 그래서 문자는 눌러서 집히지 않고(스냅에는 원래 쓰이지 않음), 문자 하나만 숨기거나 지우거나 다시 그릴 수 없음. 엔진은 폰트를 늦게 받으면 문자를 다시 그리며 앞의 글자를 지우는데(`removeBySourceId`), 이 앱은 도면 폰트를 먼저 받고 도면을 열므로 그럴 일이 없음. 객체를 고르거나 고치는 기능을 넣게 되면 되돌림
+- 이미 그린 객체인지 보기: 엔진은 객체를 그리기 전에 레이어 전체를 두 번씩 훑어 이미 그린 것인지 봄(`AcTrView2d`의 `hasEntity`). 그리기로 하고 적어 둔 이름(`_claimedConvertObjectIds`)에 없으면 훑지 않음. 빼면 레이어가 1,000개인 99MB 도면에서 메모리 14GB를 만들었다 버림
+- 여는 시간 기록: 엔진이 열 때마다 그린 블록의 이름을 모두 적는 기록(`AcApOpenFileProfiler`)을 켜지 않음. 콘솔 명령으로만 보는 값
+- 변환기는 블록을 도면 자료로 바꾼 뒤에도 파서가 읽어 낸 원본을 변환이 모두 끝날 때까지 들고 있음. `DwgConverter`가 블록 변환(`processBlockTables`) 뒤에 모형 공간을 뺀 블록의 원본을 비움. 모형 공간은 그 뒤에 변환하므로 남김
+
+### 2000 형식의 DWG
+
+파서(wasm)는 파일 전체를 객체마다 큰 구조체로 펼친 뒤 JS 값으로 바꿔 한꺼번에 넘기고, 엔진은 그것을 모두 도면 자료의 객체로 만들어 들고 있음. 이대로 99MB 도면을 열면 사파리의 페이지가 메모리를 5GB 넘게 써서 아이폰이 페이지를 새로 고침. 2000 형식(AC1015)은 파일을 압축하지 않아 객체를 파일에서 바로 읽을 수 있으므로, 자주 나오는 객체는 파서에 넘기지 않고 원본 바이트로 들고 있다가 엔진이 찾을 때 만듦. 뒤의 형식은 파일을 압축해 담아 파서가 모두 읽음.
+
+| 하는 일 | 파일(`src/engine/` 아래) |
+|---|---|
+| 파일을 둘로 나누기. 파서에 넘길 작은 DWG를 만들고 나머지 객체는 모아 둠 | `dwg/splitDrawing.ts`. 파일의 구역과 객체의 위치표는 `dwg/fileLayout.ts`와 `dwg/objectMap.ts`, 블록 안의 순서는 `dwg/blockChain.ts`, 모으기는 `dwg/packEntities.ts` |
+| 객체 하나를 파서와 같은 모양으로 읽기 | `dwg/entityDecoder.ts`. 종류마다 다른 값은 `dwg/entityFields.ts`, `dwg/curveFields.ts`, `dwg/annotationFields.ts`, `dwg/oleFields.ts` |
+| 엔진이 블록을 훑거나 핸들로 찾을 때 객체를 만들어 주기 | `dwg/packedEntities.ts`, `lazyEntities.ts` |
+| 찾는 문자가 든 객체만 고르기 | `searchedDatabase.ts` |
+| 파서와 변환기에 잇기 | `dwgConverter.ts` |
+| 배치의 객체를 조금씩 그리기, 꺼져 있던 레이어의 객체 그리기 | `drawLayouts.ts` |
+
+- 직접 읽는 종류: 선, 점, 원, 호, 타원, 스플라인, LWPOLYLINE, OLE, TEXT, MTEXT, INSERT, 치수(선형, 정렬, 각도, 반지름, 지름). 속성이 딸린 INSERT와 확장 사전이 딸린 치수는 파서가 읽음
+- 값의 이름과 모양은 파서가 만드는 것과 같게 함. 엔진의 변환기에 그대로 넘기므로, 파서가 다르게 채우는 값(치수의 줄 간격 방식 자리에 든 줄 간격)도 따름
+- 읽고 난 자리가 객체에 적힌 끝과 다르면 그 객체는 파서에 넘김. 파일의 구역, 위치표, 객체의 크기가 맞지 않으면 나누지 않고 파일을 통째로 파서에 넘김
+- 블록 안의 순서: 이 형식은 블록에 첫 객체와 마지막 객체만 적고, 그 사이는 객체마다 다음 객체를 적거나 위치표의 다음 객체로 이어짐. 이어진 객체에 적힌 소유가 그 블록이 아니면 순서가 깨진 것으로 봄(속성과 꼭짓점은 딸린 객체를 소유로 적으므로 넘어감). 마지막 객체까지 이어지지 않는 블록은 파서가 읽음
+- 파서에 넘길 파일: 블록마다 첫 객체를 지움. 파서는 첫 객체가 없는 블록의 객체를 소유로 찾아 넣고, 순서는 앱이 앞에서 읽은 대로 맞춤. 빼면 파서가 끊긴 순서를 따라 다른 블록의 객체로 넘어감
+- 치수마다 딸린 블록(`*D`): 안의 객체를 모두 직접 읽고 파서가 읽을 객체가 그 블록을 가리키지도 않으면 블록까지 파서에 넘기지 않음. 파서가 블록 하나에 메모리를 1.5KB씩 쓰기 때문. 이름은 `*D#핸들`로 붙이고, 엔진이 그 이름이나 핸들로 찾을 때 블록을 만들어 줌
+- 엔진이 찾을 때마다 객체를 새로 만드므로, 같은 핸들로 두 번 찾으면 서로 다른 객체가 나옴. 찾은 객체를 `===`로 견주거나 고쳐 두고 다시 찾지 않음. 엔진이 들고 있는 객체(파서가 읽은 것)만 볼 때는 `listParsedEntities`를 씀
+- 그리기: 엔진은 넘겨받은 객체를 모두 그릴 때까지 하나도 놓지 않음. 1,000개씩 넘기고, 다 그린 뒤에 다음을 넘김. 엔진이 문자를 배치하며 모아 두는 값도 그때마다 버림
+- 문자 검색: 찾는 글자가 든 객체만 골라 엔진의 찾기 함수에 넘김(`getSearchedDatabase`). 빼면 글자를 넣을 때마다 객체를 모두 새로 만들어 99MB 도면에서 2초가 걸림
+- 스냅: 재는 동안 훑은 블록의 객체를 10만 개까지 들고 있음(`keepWalkedBlocks`). 엔진은 커서를 옮길 때마다, 닿은 선마다 그 블록을 처음부터 훑어 선을 찾으므로, 빼면 선이 2만 개인 블록 위에서 수십 초씩 멈춤
+- 지시선: 엔진은 글이 이어져 있지 않은 지시선마다 같은 블록의 MTEXT를 모두 견주어 가까운 것을 찾음(`AcDbLeader`의 `resolveAssociatedMText`). MTEXT만 만들어 넘기고, 만든 목록은 `WeakRef`로 들고 있음. 빼면 지시선이 많은 도면에서 화면이 20초 멈춤
+- 꺼진 레이어: 엔진은 레이어를 켜고 끌 때마다 도면의 객체를 모두 훑어 아직 그리지 않은 것을 찾음(`AcTrView2d`의 `convertMissingEntitiesOnLayer`). 여는 동안 레이어가 꺼졌거나 동결돼 그리지 않은 객체의 핸들을 적어 두고, 켤 때 그것만 그림(`drawHiddenEntities`)
+- 다 그린 뒤의 점검: 엔진은 화면이 비어 있지 않은지 보려고, `AcApDocManager`의 `isOpenSceneCurrent`를 부르고 바로 도면의 객체를 모두 훑어 셈. 이때는 파서가 읽은 객체만 넘김. 빼면 99MB 도면에서 메모리 1.4GB를 만들었다 버림
+- 해치의 경계: 경계를 이루는 객체를 모두 훑어 적는 일(`AcDbHatchAssociationIndex`의 `rebuildIndex`)을 하지 않음. 그 객체를 고칠 때 해치도 고치거나 둘을 함께 고를 때만 쓰임. 객체를 고르거나 고치는 기능을 넣게 되면 되돌림
+- 나누기와 모으기는 50ms마다 화면에 차례를 넘김(`src/utils/runInSlices.ts`). 빼면 휴대폰에서 화면이 2초 넘게 멈춤
+- 원본 파일: 다 모으면 `structuredClone`의 `transfer`로 메모리를 비움. 엔진은 도면을 다 그릴 때까지 파일을 들고 있음. 저장과 공유에는 저장소의 사본을 씀
 
 ## 정적 파일
 
@@ -188,7 +234,7 @@ await docManager.curView.waitUntilIdle(600_000)
 - 문자는 엔진의 찾기 함수(`acapFindText`)로 모음. 모형과 모든 배치의 문자, 블록 속성, 블록 안의 문자, 치수, 지시선, 표를 봄. 꺼지거나 동결된 레이어의 문자와 Xref는 빠짐. 명령 `find`는 엔진의 패널에 묶여 있어 쓰지 않음
 - 엔진은 글자 사이의 공백을 구분하는데, 도면에는 글자를 띄어 쓴 문자("사 무 실")가 흔함. 엔진에는 검색어의 첫 글자만 넘겨 넉넉히 받고, 공백을 지운 글로 앱이 다시 거름
 - 엔진이 돌려주는 글은 ㎡가 m2로, ㈜가 (주)로 풀려 있음. 한 줄 문자는 원문(`textString`)을 다시 읽어 서식 코드(`%%u`, `%%c` 등)를 지우고 보여 줌. MTEXT의 서식 코드(`{\fGulim|b0|i0|c129|p50;...}`)는 엔진이 지워서 줌
-- 이동할 자리는 실제로 그려진 범위(`AcTrMTextRenderer.getInstance().getMeshGlyphWorldPickBoxes()`)를 씀. `geometricExtents`는 어림한 값이라 글자 폭의 절반 넘게 어긋나기도 함. 블록, 치수, 지시선, 표 안의 문자는 그려진 범위가 없어 엔진이 넓혀 준 범위(`acapFindHitBox`)를 씀
+- 이동할 자리는 실제로 그려진 범위(`src/engine/textBatch.ts`의 `findTextBox`)를 씀. `geometricExtents`는 어림한 값이라 글자 폭의 절반 넘게 어긋나기도 함. 블록, 치수, 지시선, 표 안의 문자는 그려진 범위가 없어 엔진이 넓혀 준 범위(`acapFindHitBox`)를 씀
 - 표 안의 문자는 표의 기준점에서 잰 값으로 나옴. 표의 `blockTransform`을 곱하지 않으면 엉뚱한 곳으로 이동함
 - 배율은 글자 높이가 화면에서 `constants/limits.ts`의 `FOUND_LETTER_PX`가 되는 값. 엔진의 기본(문자가 화면 폭의 1/3)을 쓰면 글자만 보이고 어느 방인지 알 수 없음. 긴 문자는 다 보일 때까지 줄이고, 전체 보기보다 작아지지는 않게 함
 
@@ -298,5 +344,5 @@ PC에서의 값.
 | 항목 | 값 | 쓰는 곳 |
 |---|---|---|
 | 메모리 | 8MB 도면(객체 14.6만 개)에서 약 760MB | 큰 도면을 열기 전에 경고하는 이유 |
-| 글자 묶음 | 99MB 도면(글자 35만 자)에서 엔진 그대로는 10만 개, 칸을 넓혀 합치면 1.8만 개. 모두 그리면 묶음 수만큼 그림 | 묶음을 합치고, 화면 밖의 문자와 작은 문자를 거르는 이유 |
+| 글자 묶음 | 99MB 도면(글자 35만 자)에서 엔진 그대로는 10만 개, 칸을 넓혀 합치면 7,900개. 모두 그리면 묶음 수만큼 그림 | 묶음을 합치고, 화면 밖의 문자와 작은 문자를 거르는 이유 |
 | 빌드 크기 | wasm 7.5MB, 뷰어 5.4MB, PDF 부품 1.2MB, 워커 1.6MB | 오프라인 캐시의 파일 크기 한도 |

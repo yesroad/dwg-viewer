@@ -1,18 +1,17 @@
 import { AcApDocManager, AcEdCorsorType, acgiIsLightBackground } from '@mlightcad/cad-simple-viewer'
 import { AcGeBox2d } from '@mlightcad/data-model'
-import { AcTrLineMaterialManager, AcTrMTextRenderer } from '@mlightcad/three-renderer'
+import { AcTrLineMaterialManager } from '@mlightcad/three-renderer'
 import { DRAW_TIMEOUT_MS, WIDE_DRAWING_RATIO } from '@/constants/limits'
 import { keepMarkups, restoreMarkups } from './markup'
 import { keepMeasurement, restoreMeasurement } from './measure'
 import { background, isFitted, markFitted } from './status'
+import { listTextBoxes } from './textBatch'
 
 // 엔진에 딸려 온 three의 타입은 가져올 수 없어, 쓰는 값만 적은 모양
 type SceneObject = {
   geometry?: { dispose: () => void }
   material?: { uniforms?: Record<string, unknown> }
 }
-
-const EVERYWHERE = { minX: -Infinity, minY: -Infinity, maxX: Infinity, maxY: Infinity }
 
 function listUniforms(): Record<string, unknown>[] {
   const list: Record<string, unknown>[] = []
@@ -81,15 +80,8 @@ export function redrawOnContextRestored(): void {
 
 // 엔진의 범위에 문자를 더함. 엔진은 문자를 빼고 세어, 문자만 있는 배치가 빈 화면으로 나오고 가장자리의 문자가 전체 보기에서 잘리는 문제
 export function getDrawingExtents(): AcGeBox2d | undefined {
-  const { curView } = AcApDocManager.instance
-  const extents = curView.getDrawingExtents() ?? new AcGeBox2d()
-  const texts = AcTrMTextRenderer.getInstance()
-  const textBoxes = texts.getMeshGlyphWorldPickBoxes()
-  // 꺼진 레이어의 문자는 빼고, 배치의 뷰포트로 비쳐 보이는 모형의 문자도 뺌
-  for (const id of texts.queryMeshGlyphObjectIdsIntersectingBox(EVERYWHERE)) {
-    const box = textBoxes.get(id)
-    if (box && curView.cadScene.activeLayout?.hasEntity(id)) extents.expandByPoint(box.min).expandByPoint(box.max)
-  }
+  const extents = AcApDocManager.instance.curView.getDrawingExtents() ?? new AcGeBox2d()
+  for (const { min, max } of listTextBoxes()) extents.expandByPoint(min).expandByPoint(max)
   return extents.isEmpty() ? undefined : extents
 }
 

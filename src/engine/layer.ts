@@ -1,4 +1,6 @@
 import { AcApDocManager } from '@mlightcad/cad-simple-viewer'
+import { drawHiddenEntities } from './drawLayouts'
+import { getLazySource, listParsedEntities } from './lazyEntities'
 import { getDroppedPointCounts } from './memory'
 import { layerList } from './status'
 import { waitUntilDrawn } from './view'
@@ -8,9 +10,11 @@ let objectCounts = new Map<string, number>()
 // 블록 정의 속까지 세는 것은 블록에만 쓰인 레이어가 0개로 나와 빈 레이어로 보이기 때문. 메모리를 줄이려고 도면 자료에서 뺀 점도 같은 이유로 더함
 function countObjects(): Map<string, number> {
   const { database } = AcApDocManager.instance.curDocument
-  const counts = new Map(getDroppedPointCounts(database))
+  const counts = new Map(getLazySource(database)?.packed.layerCounts)
+  const add = (layer: string, count: number) => counts.set(layer, (counts.get(layer) ?? 0) + count)
+  getDroppedPointCounts(database)?.forEach((count, layer) => add(layer, count))
   for (const block of database.tables.blockTable.newIterator()) {
-    for (const { layer } of block.newIterator()) counts.set(layer, (counts.get(layer) ?? 0) + 1)
+    for (const { layer } of listParsedEntities(block)) add(layer, 1)
   }
   return counts
 }
@@ -48,5 +52,7 @@ export async function switchLayers(names: string[], isOn: boolean): Promise<void
   }
   publishLayers()
   // 꺼진 채 열린 레이어의 객체는 켤 때 비로소 그려짐
-  if (isOn) await waitUntilDrawn()
+  if (!isOn) return
+  await drawHiddenEntities(names)
+  await waitUntilDrawn()
 }
