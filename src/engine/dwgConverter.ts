@@ -8,15 +8,12 @@ import {
 } from '@mlightcad/data-model'
 import { AcDbLibreDwgConverter } from '@mlightcad/libredwg-converter'
 import { runInSlices } from '@/utils/runInSlices'
+import { correctEntity } from './correctEntity'
 import { drawLayouts } from './drawLayouts'
 import type { Model, ParsedEntity } from './dwg/model'
 import { type SplitDrawing, splitDrawing } from './dwg/splitDrawing'
 import { hasLazyEntities, setLazyEntities } from './lazyEntities'
 import { dropUndrawnDimensionPoints, isUndrawnDimensionPoint } from './memory'
-
-// DWG 파서가 적는 투명도 방식의 번호
-const BY_BLOCK = 1
-const BY_VALUE = 3
 
 // 엔진의 변환기는 바꾼 객체를 블록에 넣기만 하고 돌려주지 않음. 도면에 없는 블록을 넘겨 객체만 받음
 class EntityReceiver extends AcDbBlockTableRecord {
@@ -34,15 +31,6 @@ class EntityReceiver extends AcDbBlockTableRecord {
   }
 }
 
-// 엔진의 변환기가 두 번호를 거꾸로 알아, 투명도를 직접 정한 객체의 값을 버리고 불투명하게 그리는 문제
-function swapTransparencyType({ tables }: Model) {
-  for (const { entities } of tables.BLOCK_RECORD.entries) {
-    for (const entity of entities) {
-      if (entity.transparencyType === BY_VALUE) entity.transparencyType = BY_BLOCK
-    }
-  }
-}
-
 export class DwgConverter extends AcDbLibreDwgConverter {
   // 파서에 일부만 넘긴 도면의 나머지
   private readonly drawings = new WeakMap<Model, SplitDrawing>()
@@ -52,7 +40,7 @@ export class DwgConverter extends AcDbLibreDwgConverter {
     const drawing = await runInSlices(splitDrawing(data))
     const result = await super.parse(drawing?.rest ?? data, timeout)
     if (result.model) {
-      swapTransparencyType(result.model)
+      for (const { entities } of result.model.tables.BLOCK_RECORD.entries) entities.forEach(correctEntity)
       if (drawing) this.drawings.set(result.model, drawing)
     }
     return result
@@ -103,6 +91,7 @@ export class DwgConverter extends AcDbLibreDwgConverter {
   }
 
   private convert(parsed: ParsedEntity): AcDbEntity | undefined {
+    correctEntity(parsed)
     // 엔진의 함수는 async지만 안에서 기다리는 곳이 없어, 부르고 나면 객체가 바로 들어 있음
     void this['processEntitiesInBlock']([parsed], this.receiver)
     const entity = this.receiver.take()
