@@ -37,6 +37,8 @@
 
 배포한 주소를 크롬으로 여는 앱(TWA). 화면과 기능은 웹 그대로이고, 파일 앱에서 누르거나 공유한 파일을 받는 액티비티만 더함. 스토어에 올리지 않고 GitHub 릴리스에 올린 설치 파일(APK)로 설치함.
 
+사용자가 설치하고 도면을 여는 순서는 [안드로이드 앱 설치 가이드](../guide/android-install.md)에 적음.
+
 - 만들기: `node scripts/buildAndroidApp.ts`. 맥에서만 됨. 결과는 `dist-android/dwg-viewer.apk`
 - 만들 때 넣는 환경 변수: `ANDROID_APP_HOST`(배포한 주소의 호스트. 아이콘을 여기서 받음), `ANDROID_KEYSTORE`(서명 키 파일), `ANDROID_KEYSTORE_PASSWORD`
 - 도구: `npx @bubblewrap/cli@1.28.1 doctor`를 한 번 실행해 JDK 17과 Android SDK를 `~/.bubblewrap`에 받음. 나머지는 만들 때 받음

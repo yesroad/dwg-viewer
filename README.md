@@ -48,6 +48,7 @@ pnpm dev
 
 - 무엇을 만드는지와 문서 목록: [docs/spec/overview.md](docs/spec/overview.md)
 - 기능과 기기별 차이: [docs/spec/features.md](docs/spec/features.md)
+- [안드로이드 앱 설치 가이드](docs/guide/android-install.md)
 - 폴더 구조와 코드 규칙: [docs/spec/architecture.md](docs/spec/architecture.md)
 
 ## 라이선스
