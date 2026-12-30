@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { addFolder, enterFolder, openFiles } from './library.ts'
-import { expectFitted, getBox, openFixture, readScreen, switchLayout, waitForDrawing } from './screen.ts'
+import { expectFitted, getBox, openFixture, readPixels, readScreen, switchLayout, waitForDrawing } from './screen.ts'
 
 const LARGE_BYTES = 8 * 1024 * 1024
 
@@ -56,10 +56,17 @@ test('흑백인 채로 배치를 바꿔도 선에 색이 남지 않는다', asyn
   expect((await readScreen(page)).line).toBe(0)
 })
 
-test('처음 열면 목록의 행에 썸네일이 생긴다', async ({ page }) => {
-  await openFixture(page, 'basic.dxf')
-  const thumbnail = page.getByRole('link', { name: /basic\.dxf/ }).locator('img')
-  await expect.poll(() => thumbnail.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(240)
+test.describe('고해상도 휴대폰의 첫 도면', () => {
+  test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2.75, isMobile: true, hasTouch: true })
+
+  test('처음 그린 도면이 화면과 240px 썸네일에 모두 보인다', async ({ page }) => {
+    await openFixture(page, 'basic.dxf')
+    await expect.poll(async () => (await readScreen(page)).line).toBeGreaterThan(0)
+    await page.getByRole('button', { name: '도면 목록' }).click()
+    const thumbnail = page.getByRole('link', { name: /basic\.dxf/ }).locator('img')
+    await expect.poll(() => thumbnail.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(240)
+    expect((await readPixels(page, await thumbnail.screenshot())).line).toBeGreaterThan(0)
+  })
 })
 
 test('깨진 도면이면 이유와 해결 방법을 알리고 목록의 행에 표시한다', async ({ page }) => {

@@ -13,6 +13,8 @@ const THUMBNAIL_RATIO = THUMBNAIL_WIDTH / THUMBNAIL_HEIGHT
 const THUMBNAIL_PADDING = 1.1
 // 목록의 크기로 바로 그리면 선끼리 뭉쳐, 크게 그린 뒤 줄이는 배수
 const THUMBNAIL_OVERSAMPLING = 4
+// 화면의 그림을 줄여 쓸 수 있는 배수. 이보다 작으면 선끼리 뭉치고, 크면 선이 흐려짐. 휴대폰을 세로로 들면 3.0~3.7
+const SCREEN_OVERSAMPLING = { min: 2.5, max: 5 }
 // 저장하고 인쇄할 큰 그림을 GPU가 아닌 일반 메모리에 두는 값. GPU에 둔 채 PNG로 바꾸면 안드로이드 에뮬레이터의 크롬이 그 메모리를 돌려주지 않고, 그 뒤로 도면을 여는 시간이 몇 배로 늘어나는 문제.
 // 목록의 작은 그림에 쓰지 않는 것은 사파리가 줄여 그린 선이 어두워지기 때문
 const LARGE_IMAGE_SETTINGS: CanvasRenderingContext2DSettings = { willReadFrequently: true }
@@ -141,15 +143,37 @@ export async function captureMonochromeView(longSide: number, marks: MarkOptions
   return toPng(canvas)
 }
 
+// 화면에 보일 그림을 그려 그 자리에서 잘라 냄. 큰 도면은 한 번 그리는 데 오래 걸려, 썸네일을 따로 그리면 도면이 그만큼 늦게 보이는 문제
+function cutScreen({ x, y, width, height }: Region, scale: number): HTMLCanvasElement {
+  const { curView } = AcApDocManager.instance
+  const screen = curView.renderer.internalRenderer.domElement
+  const { canvas, context } = createCanvas(width * scale, height * scale)
+  // 이 그림이 화면에 그대로 보이므로 엔진이 또 그리지 않게 함
+  curView.isDirty = curView.activeLayoutView.render(curView.cadScene)
+  curView.isHtmlDirty = true
+  // 도면 둘레의 여백은 화면 밖으로 나갈 수 있어, 화면 구석의 바탕색으로 먼저 채움
+  context.drawImage(screen, 0, 0, 1, 1, 0, 0, canvas.width, canvas.height)
+  context.drawImage(screen, Math.round(-x * scale), Math.round(-y * scale))
+  return canvas
+}
+
+// 전체 보기로 맞춘 화면에서 부름
 export async function captureThumbnail(): Promise<Blob | null> {
   const drawing = getDrawingRegion()
   if (!drawing) return null
 
+  const { curView } = AcApDocManager.instance
   const width = Math.max(drawing.width, drawing.height * THUMBNAIL_RATIO) * THUMBNAIL_PADDING
   const height = width / THUMBNAIL_RATIO
   const x = drawing.x - (width - drawing.width) / 2
   const y = drawing.y - (height - drawing.height) / 2
-  const large = drawRegion({ x, y, width, height }, THUMBNAIL_WIDTH * THUMBNAIL_OVERSAMPLING)
+  const region = { x, y, width, height }
+  const screenScale = curView.renderer.internalRenderer.domElement.width / curView.width
+  const oversampling = (width * screenScale) / THUMBNAIL_WIDTH
+  const large =
+    oversampling >= SCREEN_OVERSAMPLING.min && oversampling <= SCREEN_OVERSAMPLING.max
+      ? cutScreen(region, screenScale)
+      : drawRegion(region, THUMBNAIL_WIDTH * THUMBNAIL_OVERSAMPLING)
 
   const { canvas, context } = createCanvas(THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT)
   context.imageSmoothingQuality = 'high'

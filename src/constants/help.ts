@@ -102,7 +102,7 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
       {
         Icon: HardDrivesIcon,
         name: '사본 저장',
-        text: '연 도면은 이 기기에만 저장돼서 다음에 바로 열려요. 원본 파일은 따로 보관해 주세요.',
+        text: '도면을 처음 열면 목록에 미리보기가 생겨요. 연 도면은 이 기기에만 저장돼서 다음에 바로 열려요. 원본 파일은 따로 보관해 주세요.',
       },
       {
         Icon: FolderIcon,
