@@ -7,6 +7,7 @@ export function useSavedDrawing(hash: string) {
   const { data: drawing } = useGetDrawingDetail(hash)
 
   const [isLargeConfirmed, setIsLargeConfirmed] = useState(false)
+  const [startedAt, setStartedAt] = useState(() => Date.now())
 
   // 요약은 이 기기에서 한 번이라도 다 열었을 때 남는 자료
   const isLarge = drawing !== null && drawing.size >= LARGE_DRAWING_BYTES && !drawing.summary
@@ -16,5 +17,10 @@ export function useSavedDrawing(hash: string) {
     if (!isKept(hash)) closeKeptDrawing()
   }, [hash])
 
-  return { drawing, shouldConfirm: isLarge && !isLargeConfirmed, confirmLarge: () => setIsLargeConfirmed(true) }
+  const confirmLarge = () => {
+    setStartedAt(Date.now())
+    setIsLargeConfirmed(true)
+  }
+
+  return { drawing, shouldConfirm: isLarge && !isLargeConfirmed, confirmLarge, startedAt }
 }

@@ -24,9 +24,9 @@ import { WorkingPill } from '../WorkingPill'
 import { EngineProgress } from './components/EngineProgress'
 import { useDrawingViewer } from './useDrawingViewer'
 
-type Props = { drawing: DrawingDetail }
+type Props = { drawing: DrawingDetail; startedAt: number }
 
-export function DrawingViewer({ drawing }: Props) {
+export function DrawingViewer({ drawing, startedAt }: Props) {
   const {
     containerRef,
     state,
@@ -137,7 +137,7 @@ export function DrawingViewer({ drawing }: Props) {
           <FitButton className="absolute right-2 bottom-2 lg:hidden" onClick={fitDrawing} />
         )}
       </DrawingStage>
-      {!isOpened && <EngineProgress />}
+      {!isOpened && <EngineProgress startedAt={startedAt} />}
       <WorkingPill text={progressText} />
       {isOpened && !isFixed && (
         <PanelSheet ref={panelRef} panelId={panelId} isOpen={isSheetOpen} onOpenChange={setIsSheetOpen}>

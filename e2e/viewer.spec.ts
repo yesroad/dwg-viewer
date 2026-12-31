@@ -90,6 +90,7 @@ test('기준 크기를 넘는 도면은 열기 전에 알리고, 한 번 연 뒤
   await page.goto('/')
   await openFiles(page, { name: '큰 도면.dxf', content: basic.replace(/ *0\r?\nEOF/, `${comments}$&`) })
   await expect(page.getByText('큰 도면이에요')).toBeVisible()
+  await expect(page.getByText('약 10~30초')).toBeVisible()
   await expect(page.getByText('도면을 열었어요')).toHaveCount(0)
 
   await page.getByRole('button', { name: '도면 열기' }).click()

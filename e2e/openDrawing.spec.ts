@@ -76,6 +76,7 @@ test.describe('도면 폰트', () => {
     await page.goto('/')
     await openFiles(page, 'numbers.dxf')
     await expect(page.getByRole('progressbar', { name: '도면 읽기' })).toBeVisible()
+    await expect(page.getByRole('timer')).toHaveText('1초 지났어요', { timeout: 3000 })
     await waitForDrawing(page)
 
     expect((await readScreen(page)).text).toBeGreaterThan(10_000)
